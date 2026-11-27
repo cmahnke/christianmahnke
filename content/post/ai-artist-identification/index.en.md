@@ -25,7 +25,7 @@ This time with the help of AI. In both cases, it was helpful that I always inclu
 * A [woodcut by Juan Castells Martí (1906–1980)](/post/print-unknown-6/)
 * A [drawing by Hartmut Eing (1938–2021)](/post/drawing-art-brut/)
 
-Both attributions come from Google Images" AI. Incidentally, it handles such tasks far better than Gemini, which, unfortunately, is [unable to interact with Google Images on its own](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search). Both results were visually confirmed.
+Both attributions come from Google Images" AI. Incidentally, it handles such tasks far better than Gemini, which, unfortunately, is [unable to interact with Google Images on its own](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search).  I was able to visually verify both results (style and signature). A reference image is linked in each post.
 Attempts to get other models to use Google Image Search directly have so far failed due to anti-bot measures. However, DeepSeek V4.1 Flash 1017, in conjunction with [Omkarcloud Camoufox scraper](https://github.com/omkarcloud/google-scraper), managed to find both names as the top candidates in each case.
 
 ## Further investigations

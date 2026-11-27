@@ -25,7 +25,7 @@ Diesmal mit Hilfe von KI. Grundsätzlich hat bei beiden geholfen, dass ich (sofe
 * Ein [Holzschnitt von Juan Castells Martí (1906-1980)](/post/print-unknown-6/)
 * Eine [Zeichnung von Hartmut Eing (1938-2021)](/post/drawing-art-brut/)
 
-Beide Zuschreibungen stammen von der KI der Google-Bildersuche. Die erledigt solche Aufgaben übrigens deutlich besser als Gemini, das ist von alleine leider [nicht in der Lage mit der Google Bildersuche zu interagieren](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search). Beide Ergebnisse wurden visuell bestätigt.
+Beide Zuschreibungen stammen von der KI der Google-Bildersuche. Die erledigt solche Aufgaben übrigens deutlich besser als Gemini, das ist von alleine leider [nicht in der Lage mit der Google Bildersuche zu interagieren](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search). Ich konnte beide Ergebnisse visuell verifizieren (Stil und Signatur). Ein Vergleichsobjekt ist jeweils in dem Beitrag verlinkt.
 Versuche, andere Modelle direkt dazu zu bringen, die Google-Bildersuche zu nutzen, sind an einem Bot-Schutz gescheitert. Allerdings hat es DeepSeek V4.1 Flash 1017 in Verbindung mit [Omkarcloud Camoufox scraper](https://github.com/omkarcloud/google-scraper) geschafft beide Namen als jeweils ersten Kandidaten zu finden.
 
 ## Weitere Versuche
