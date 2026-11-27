@@ -16,7 +16,7 @@ Today I gave my talk about the infrastructure of my blogs at this year's IIIF co
 
 <!--more-->
 {{< pdf file="./Scaling%20down.pdf" download="false" >}}
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14169349.svg)](https://doi.org/10.5281/zenodo.14169349)
+{{< zenodo doi="10.5281/zenodo.14169349" >}}
 
 ## Recording
 

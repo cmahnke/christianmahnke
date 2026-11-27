@@ -886,6 +886,17 @@ a {
   padding-left: 3em;
   text-indent: -3em;
 
+  /* Badge-style images (linked markdown images like the Zenodo DOI badge)
+     render beside the footnote text in print; keep only the DOI text.
+     Alt text is its meaningful caption (already in the footnote). */
+  img {
+    width: 0 !important;
+    height: 0 !important;
+    border: 0 !important;
+    opacity: 0;
+    vertical-align: baseline;
+  }
+
   a {
     word-break: break-all;
     font-style: normal;

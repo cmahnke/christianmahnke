@@ -75,8 +75,7 @@ Als Beispiel dient hier der Cordsamt:
 
 {{< figure src="./page031-1.webp" caption="Reduktion auf eine Pixelkantenlänge von 1mm" class="img-center" >}}
 
-<details>
-  <summary>Beispiel: Das Ergebnis der Vorverarbeitung als JSON-Array</summary>
+{{< details summary="Beispiel: Das Ergebnis der Vorverarbeitung als JSON-Array" >}}
 <pre>
 {{< highlight json >}}
 [
@@ -119,7 +118,7 @@ Als Beispiel dient hier der Cordsamt:
   [1,0,1,1,0,0,0,0,0,1,0,0,1,1,0,1,0,0,0,0,1,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1]
 ]
 {{< / highlight >}}
-</details>
+{{< /details >}}
 
 ## Präsentation
 
@@ -133,8 +132,7 @@ Dafür war allerdings ein weiterer Datenaufbereitungsschritt notwendig: Selbst w
 
 Diese SVG Polygone ließen sich dann in [Webannotationen](https://www.w3.org/TR/annotation-model/) übersetzen und so direkt in das IIIF Manifest einbetten. Da ein solcher Inhaltstyp bisher nicht vorgesehen ist, musste er noch definiert werden.
 
-<details>
-  <summary>Beispiel: Das zweite Polygon als Annotation</summary>
+{{< details summary="Beispiel: Das zweite Polygon als Annotation" >}}
   {{< highlight json >}}
   {
     "id": "http://localhost:5173/canvas/page031/annotation/0/touch/1",
@@ -157,7 +155,7 @@ Diese SVG Polygone ließen sich dann in [Webannotationen](https://www.w3.org/TR/
   {{< / highlight >}}
 
   Die notwendige Extension ist [hier](https://christianmahnke.de/iiif/touch/) definiert.
-</details>
+{{< /details >}}
 
 Zur Darstellung kommt hier dann [OpenSeadragon](https://openseadragon.github.io/) zusammen mit [Annotorious](https://annotorious.dev/) zum Einsatz.
 

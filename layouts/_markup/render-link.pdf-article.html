@@ -23,4 +23,18 @@
 {{ .Page.Store.SetInMap "footnotes" (string $id) $val }}
 */}}
 
-<a href="{{ $target | safeURL }}"{{ with $title}} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ .Text | safeHTML }}: <a href="{{ $target | safeURL }}"{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ $target | safeURL }}</a></span>
+{{- /* Linked images (e.g. the Zenodo DOI badge) are not rendered as images
+    inside the footnote — the footnote should carry the link title (the
+    image's alt text), not badge markup. Fall back to the raw link text if
+    no alt is present. */}}
+{{- $badgeAlt := "" -}}
+{{- with $found := (findRE `<img[^>]*alt="([^"]*)"` .Text 1) -}}
+  {{- /* findRE returns full matches; strip the tags to recover the alt */ -}}
+  {{- $badgeAlt = replaceRE `^<img[^>]*alt="([^"]*)".*$` "$1" (index $found 0) -}}
+{{- end -}}
+{{- $footnoteText := .Text | safeHTML -}}
+{{- with $badgeAlt -}}
+  {{- $footnoteText = . -}}
+{{- end -}}
+
+<a href="{{ $target | safeURL }}"{{ with $title}} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ $footnoteText }}: <a href="{{ $target | safeURL }}"{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ $target | safeURL }}</a></span>

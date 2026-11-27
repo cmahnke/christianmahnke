@@ -25,7 +25,7 @@ The slides of my presentation on HDR content via IIIF are now available...
 ## Slides
 
 {{< pdf file="./IIIF 2024 Lightning Talk.pdf" download="false" >}}
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14168673.svg)](https://doi.org/10.5281/zenodo.14168673)
+{{< zenodo doi="10.5281/zenodo.14168673" >}}
 
 ## Links to example posts
 

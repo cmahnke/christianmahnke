@@ -46,13 +46,12 @@ In meinem Büro befindet sich eine kleine Sammlung von orangener Keramik, der 60
 ## Digitalisierung
 Das Verfahren nennt sich [Photogrammetrie](https://de.wikipedia.org/wiki/Photogrammetrie), dabei wird ein 3D Modell (und die Textur) aus Einzelbildern aus verschiedenen Blickrichtungen rekonstruiert. Für jedes der gezeigten Exponate waren trotz der relative einfachen Geometrie und geringen (gezeigten) räumlichen Auflösung zwischen 50 und 70 Bilder notwendig.
 
-<details>
-<summary>Datenbearbeitung und -konversion</summary>
+{{< details summary="Datenbearbeitung und -konversion" >}}
 
 * Die erstellten Modelle wurden in [Blender](https://www.blender.org/) nachbearbeitet.
 * Die Konvertierung in das GLTF/GLB-Format wurde mit [`obj2gltf`](https://github.com/CesiumGS/obj2gltf) gemacht.
 * Die Metadaten mit [`gltf-transform`](https://gltf-transform.dev/) hinzugefügt.
-</details>
+{{< /details >}}
 
 ## Präsentation
 

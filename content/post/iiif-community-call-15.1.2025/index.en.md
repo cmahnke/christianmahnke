@@ -22,7 +22,7 @@ After the [Lightning Talk](/post/iiif-online-meeting-2024-slides/) last year, no
 ## Slides
 
 {{< pdf file="./IIIF Community Call 15.1.2025.pdf" download="false" >}}
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14652193.svg)](https://doi.org/10.5281/zenodo.14652193)
+{{< zenodo doi="10.5281/zenodo.14652193" >}}
 
 ## Recording
 

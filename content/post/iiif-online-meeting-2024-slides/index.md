@@ -25,7 +25,7 @@ Die Folien meiner Präsentation zu HDR Inhalten über IIIF sind nun verfügbar..
 ## Folien
 
 {{< pdf file="./IIIF 2024 Lightning Talk.pdf" download="false" >}}
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14168673.svg)](https://doi.org/10.5281/zenodo.14168673)
+{{< zenodo doi="10.5281/zenodo.14168673" >}}
 
 ## Links zu Beiträgen mit Beispielen
 
