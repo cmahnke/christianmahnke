@@ -39,4 +39,4 @@ Leider ist das Bild nicht signiert. Am Rand sind Bleistiftlinien zur Begrenzung 
 
 Das Motiv ist ein abstrahiertes Zifferblatt, das einer leichten Spirale (von innen - bei 1 Uhr - nach außen - bei 12 Uhr) folgt.
 
-Übrigens hat sich das Bild bisher einer KI-gestützten Analyse entzogen, da bisher kein Modell in der Lage war, das Motiv zu erkennen.
+Übrigens hat sich das Bild bisher einer KI-gestützten Analyse entzogen, da bisher kein Modell in der Lage war, das Motiv zu erkennen. Damit dürfte es auch schwer werden, die bisherigen Ansätze zur [KI-unterstützten Zuschreibung](/post/ai-artist-identification/) zu nutzen. Dadurch wird dieses Bild zu einem interessanten Fall, um solche Probleme zu untersuchen.

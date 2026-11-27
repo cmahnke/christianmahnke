@@ -39,4 +39,4 @@ Unfortunately, the drawing is not signed. Pencil lines marking the edges are vis
 
 The motif is an abstracted clock face that follows a gentle spiral (from the inside—at 1 o’clock—to the outside—at 12 o’clock).
 
-Incidentally, the painting has so far eluded AI-based analysis, as no model has yet been able to recognize the motif.
+Incidentally, the painting has so far eluded AI-based analysis, as no model has yet been able to recognize the motif. This is also likely to make it difficult to apply existing approaches to [AI-assisted attribution](/en/post/ai-artist-identification/). As a result, this image becomes an interesting case study for examining such problems.
