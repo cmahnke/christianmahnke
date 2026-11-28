@@ -21,9 +21,7 @@ PDF_NAME = "article.pdf"
 HTML_NAME = "article.html"
 BATCH_CLI = REPO_ROOT / "node_modules" / "@projektemacher" / "vivliostyle-batch-cli" / "dist" / "vivliostyle-batch-cli.js"
 PDF_LEVELS = ("1a", "1b", "2a", "2b", "2u", "3a", "3b", "3u", "4", "off")
-DOI_PATTERN = re.compile(r"https://doi\.org/10\.[0-9]+/[A-Za-z0-9._-]+")
 DOI_HREF_PATTERN = re.compile(r'href="(https://doi\.org/10\.[0-9]+/[A-Za-z0-9._-]+)"')
-CITATION_DOI_PATTERN = re.compile(r'<meta[^>]*name="citation_doi"[^>]*content="(https://doi\.org/10\.[0-9]+/[^"]+)"')
 
 logger = logging.getLogger(__name__)
 
@@ -122,10 +120,54 @@ def repo_relative(path):
         return path.as_posix()
 
 
-def verify_doi_links(html_path, pdf_path):
-    """Warn when a DOI link in the article HTML has no clickable PDF annotation."""
+def bare_doi(doi):
+    """Canonical bare DOI (10..../...) for the DocInfo custom keys."""
+    if not doi:
+        return ""
+    bare = re.sub(r"^(https?://(doi\.org/|dx\.doi\.org/)|doi:)", "", doi.strip(), flags=re.I)
+    return bare.strip()
+
+
+def write_custom_properties(job):
+    """Write plain-DOI and document-URL DocInfo keys into a built PDF, in place.
+
+    Custom /DOI (plain bare DOI) and /URL keys in the information dictionary
+    so readers can find the canonical identifier without parsing XMP:
+    /DOI holds the bare DOI, /URL holds the DOI resolver
+    (https://doi.org/10...) when a DOI exists, else the canonical page URL.
+    The vendored vivliostyle-batch-cli only writes XMP dc:identifier and
+    does not write these DocInfo keys, so the post-step lives here.
+
+    The DOI is the Zenodo struct DOI only (front matter zenodo.doi).
+    A bare params.doi or a DOI linked in the body is never used here.
+    """
+    try:
+        import pikepdf
+    except ImportError:
+        logger.warning("pikepdf unavailable - cannot write custom properties in '%s'", repo_relative(job.pdf))
+        return
+    bare = bare_doi(job.doi)
+    try:
+        with pikepdf.open(job.pdf, allow_overwriting_input=True) as doc:
+            doc.docinfo["/URL"] = pikepdf.String(f"https://doi.org/{bare}" if bare else job.page_url)
+            if bare:
+                doc.docinfo["/DOI"] = pikepdf.String(bare)
+            elif "/DOI" in doc.docinfo:
+                del doc.docinfo["/DOI"]
+            doc.save(job.pdf)
+    except Exception as exc:
+        logger.warning("Could not write custom properties in '%s': %s", repo_relative(job.pdf), exc)
+
+
+def verify_doi_links(html_path, pdf_path, job=None):
+    """Warn when a DOI link in the article HTML has no clickable PDF annotation.
+
+    When a job is given, also verify the custom /DOI and /URL DocInfo keys
+    match the page URL / DOI and that /Author and /Keywords carry no
+    surrounding quotes as content characters.
+    """
     expected = set(DOI_HREF_PATTERN.findall(html_path.read_text(encoding="utf-8", errors="replace")))
-    if not expected:
+    if not expected and job is None:
         return
     try:
         import pikepdf
@@ -156,6 +198,38 @@ def verify_doi_links(html_path, pdf_path):
             repo_relative(pdf_path),
             ", ".join(sorted(missing)),
         )
+    if job is not None:
+        quote = chr(34)
+        try:
+            with pikepdf.open(pdf_path) as document:
+                info = document.docinfo
+                bare = bare_doi(job.doi)
+                expected_url = f"https://doi.org/{bare}" if bare else job.page_url
+                if str(info.get("/URL", "")) != expected_url:
+                    logger.warning(
+                        "Custom /URL in '%s' is %r, expected %r",
+                        repo_relative(pdf_path),
+                        str(info.get("/URL", "")),
+                        expected_url,
+                    )
+                if bare and str(info.get("/DOI", "")) != bare:
+                    logger.warning(
+                        "Custom /DOI in '%s' is %r, expected %r",
+                        repo_relative(pdf_path),
+                        str(info.get("/DOI", "")),
+                        bare,
+                    )
+                for key in ("/Author", "/Keywords"):
+                    value = str(info.get(key, ""))
+                    if value.startswith(quote) or value.endswith(quote):
+                        logger.warning(
+                            "Custom %s in '%s' carries surrounding quotes: %r",
+                            key,
+                            repo_relative(pdf_path),
+                            value,
+                        )
+        except Exception as exc:
+            logger.warning("Could not verify custom properties in '%s': %s", repo_relative(pdf_path), exc)
 
 
 def delete_matching_pdfs(docs_root, post):
@@ -173,7 +247,54 @@ def pairwise_order_key(html, docs_root):
     return html.parent.name.lower(), language, html.as_posix()
 
 
-def collect_jobs(docs_root, post, base_url, force=False):
+def _zenodo_struct_doi(site_root, html_path, docs_root):
+    """Return the Zenodo struct DOI (front matter zenodo.doi) for a built article page.
+
+    This is the only DOI source article_pdfs.py uses. Front matter is read
+    via PyHugo's Content like zenodo.py does. Returns '' when the post has
+    no zenodo struct DOI (params.doi and body DOI links are never used).
+    """
+    try:
+        sys.path.append(str(REPO_ROOT / "themes" / "projektemacher-base" / "scripts"))
+        from PyHugo import Config, Content
+    except Exception as exc:
+        logger.debug("PyHugo unavailable for Zenodo DOI lookup: %s", exc)
+        return ""
+    try:
+        conf = Config(str(site_root))
+        # sub_path is the first component below content (e.g. 'post')
+        try:
+            rel = html_path.relative_to(docs_root)
+            sub_path = rel.parts[0] if len(rel.parts) > 1 else "post"
+        except ValueError:
+            sub_path = "post"
+        content = Content(str(site_root / conf.contentDir()), sub_path=sub_path, config=conf, sections=False)
+        for post in content:
+            # Match by output dir (post/{slug}/article.html)
+            try:
+                outputs = post.getOutputDirs()
+                if any(Path(p).resolve() == html_path.parent.resolve() for p in outputs.values()):
+                    for lang in conf.langs:
+                        try:
+                            metadata = post.getMetadata(lang)
+                        except Exception:
+                            continue
+                        block = metadata.get("zenodo")
+                        if not isinstance(block, dict):
+                            params = metadata.get("params")
+                            if isinstance(params, dict) and isinstance(params.get("zenodo"), dict):
+                                block = params["zenodo"]
+                        if isinstance(block, dict) and block.get("doi"):
+                            return str(block["doi"]).strip()
+                    return ""
+            except Exception:
+                continue
+    except Exception as exc:
+        logger.debug("Zenodo DOI lookup failed for '%s': %s", repo_relative(html_path), exc)
+    return ""
+
+
+def collect_jobs(docs_root, post, base_url, force=False, site_root=None):
     jobs = []
     skipped_existing = skipped_redirect = skipped_filter = 0
     for html in sorted(docs_root.rglob(HTML_NAME)):
@@ -193,13 +314,14 @@ def collect_jobs(docs_root, post, base_url, force=False):
             skipped_redirect += 1
             logger.debug("Skipping '%s' (alias redirect page)", repo_relative(html))
             continue
-        doi_match = CITATION_DOI_PATTERN.search(text) or DOI_PATTERN.search(text)
+        # Zenodo struct DOI only: never params.doi, never a body DOI link.
+        doi = _zenodo_struct_doi(site_root, html, docs_root) if site_root is not None else ""
         jobs.append(
             Job(
                 html=html,
                 pdf=pdf,
                 page_url=page_url_for(html, docs_root, base_url),
-                doi=doi_match.group(0) if doi_match else "",
+                doi=doi,
             )
         )
     jobs.sort(key=lambda job: pairwise_order_key(job.html, docs_root))
@@ -273,7 +395,8 @@ def convert_jobs(jobs, args):
             result = subprocess.run(build_command(job, args), cwd=REPO_ROOT)
             if result.returncode == 0:
                 logger.info("'%s' created successfully", repo_relative(job.pdf))
-                verify_doi_links(job.html, job.pdf)
+                write_custom_properties(job)
+                verify_doi_links(job.html, job.pdf, job)
             else:
                 logger.error("Error converting '%s'", repo_relative(job.html))
                 failures.append(job)
@@ -290,7 +413,8 @@ def convert_jobs(jobs, args):
                 text=True,
             )
             if result.returncode == 0:
-                verify_doi_links(job.html, job.pdf)
+                write_custom_properties(job)
+                verify_doi_links(job.html, job.pdf, job)
             else:
                 logger.error("Error converting '%s':\n%s", repo_relative(job.html), result.stdout)
                 failures.append(job)
@@ -318,7 +442,7 @@ def main(argv=None):
     docs_root = Path(args.docs_dir).resolve() if Path(args.docs_dir).is_absolute() else (REPO_ROOT / args.docs_dir).resolve()
 
     if docs_root.is_dir() and not args.force and not args.post:
-        jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url)
+        jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, site_root=REPO_ROOT)
         if not jobs:
             logger.info(
                 "Nothing to do: %d article page(s) already have PDFs, %d alias redirect page(s) skipped - skipping hugo",
@@ -335,7 +459,7 @@ def main(argv=None):
         deleted = delete_matching_pdfs(docs_root, args.post)
         logger.info("Single-post mode: regenerating only '%s' (%d existing PDF(s) deleted)", args.post, deleted)
 
-    jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, args.force)
+    jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT)
     logger.info(
         "Searching '%s' for 'article.html': %d to convert, %d already exist, %d alias redirect page(s), %d filtered",
         repo_relative(docs_root),

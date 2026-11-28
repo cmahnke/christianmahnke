@@ -666,13 +666,23 @@ def patch_pdf_metadata(pdf_path, doi_url, title, entry):
     """Write the DOI and descriptive metadata into a PDF in place.
 
     XMP and DocInfo are written consistently (pikepdf's update_docinfo) to keep
-    the PDF/A conformance intact; PDFs already carrying the DOI and title are
-    left untouched."""
+    the PDF/A conformance intact. The plain DOI and its resolver URL also go
+    into the custom /DOI and /URL DocInfo keys (mirroring article_pdfs.py);
+    PDFs already carrying the DOI and title are left untouched.
+
+    The DOI is the Zenodo struct DOI only (front matter zenodo.doi). The
+    reserved DOI returned by the RDM API is written back into that struct by
+    zenodo_push(); a bare params.doi is never used here."""
+    bare_doi = doi_url[len("doi:"):] if doi_url.startswith("doi:") else doi_url
     with pikepdf.open(pdf_path, allow_overwriting_input=True) as pdf:
         with pdf.open_metadata() as meta:
             if meta.get("dc:identifier") == doi_url and meta.get("dc:title") == title:
-                logging.info(f"{pdf_path} already carries {doi_url} and title '{title}', not patching.")
-                return
+                try:
+                    if str(pdf.docinfo.get("/DOI", "")) == bare_doi:
+                        logging.info(f"{pdf_path} already carries {doi_url} and title '{title}', not patching.")
+                        return
+                except Exception:
+                    pass
         with pdf.open_metadata(set_pikepdf_as_editor=False, update_docinfo=True) as meta:
             meta["dc:title"] = title
             meta["dc:creator"] = [_format_creator_name(a["name"]) for a in entry.authors]
@@ -680,6 +690,8 @@ def patch_pdf_metadata(pdf_path, doi_url, title, entry):
             meta["dc:identifier"] = doi_url
             if entry.keywords:
                 meta["pdf:Keywords"] = ", ".join(entry.keywords)
+        pdf.docinfo["/DOI"] = pikepdf.String(bare_doi)
+        pdf.docinfo["/URL"] = pikepdf.String(f"https://doi.org/{bare_doi}")
         pdf.save(pdf_path)
     logging.info(f"Patched {pdf_path} with DOI {doi_url} and title '{title}'")
 

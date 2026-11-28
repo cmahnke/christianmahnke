@@ -834,9 +834,11 @@ p {
         /* Zenodo badges (.zenodo-badge, from the zenodo shortcode) align to
            the end/right edge in print: the web sheet sets text-align: end
            under .post, but article-pdf.scss never imports zenodo.scss, so
-           the print build needs its own rule. */
+           the print build needs its own rule. break-inside: avoid keeps the
+           badge image and its footnote call on the same line fragment. */
         .zenodo-badge {
           text-align: end;
+          break-inside: avoid;
 
           a {
             &:before,

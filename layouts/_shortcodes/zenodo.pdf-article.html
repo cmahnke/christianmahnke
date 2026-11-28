@@ -1,0 +1,19 @@
+{{- $doi := "" -}}
+
+{{- with .Get "doi" -}}
+    {{- $doi = . -}}
+{{- end -}}
+{{- with $doi -}}
+  {{- if partialCached "doi-published.html" . -}}
+    {{- /* The badge image and its footnote call occupy ONE .zenodo-badge
+         block, so pagination cannot fragment them onto separate lines:
+         the marker paints as the same item as the image. The footnote
+         title carries the DOI value followed by the DOI resolver link,
+         matching render-link.pdf-article.html's format. */ -}}
+    <div class="zenodo-badge">
+      <a href="https://doi.org/{{ . }}" target="_blank">
+        <img src="https://zenodo.org/badge/DOI/{{ . }}.svg" alt="DOI">
+      </a><span class="footnote"><span class="footnote-title">DOI {{ . }}</span>: <a href="https://doi.org/{{ . }}" target="_blank">https://doi.org/{{ . }}</a></span>
+    </div>
+  {{- end -}}
+{{- end -}}
