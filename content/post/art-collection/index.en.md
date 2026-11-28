@@ -34,3 +34,7 @@ In addition, the following regional groupings:
 * [Czechia](/art-collection/czechia/)
 
 And an overview of all [works by unknown artists](/en/art-collection/unknownartist/).
+
+{{< zoom-link link="/art-collection/" title="Art collection" >}}
+    {{< figure src="screenshot.png" alt="Screenshot art collection" class="post-image link-caption" caption=`Screenshot art collection` >}}
+{{< /zoom-link >}}

@@ -445,7 +445,14 @@ p {
 
         /* The print twin renders expandables as .details divs (always
            expanded); summary carries the title and preserves the exact
-           spacing/column behaviour the former <summary> had. */
+           spacing/column behaviour the former <summary> had. The block must
+           never straddle a page edge with only the summary painted on one
+           page and the body shifted to the next: a single fragment carrying
+           both keeps Vivliostyle from emitting that dangling empty page. */
+        .details {
+          break-inside: avoid;
+        }
+
         .details-summary {
           break-inside: avoid;
           break-after: avoid-column;
@@ -453,6 +460,7 @@ p {
 
         .details-summary:has(+ .highlight) {
           break-inside: avoid;
+          break-after: avoid-column;
           column-span: all;
         }
 
@@ -816,8 +824,24 @@ p {
             & ~ h2,
             & ~ h3,
             & ~ ul,
-            & ~ ol {
+            & ~ ol,
+            & ~ div {
               column-span: all;
+            }
+          }
+        }
+
+        /* Zenodo badges (.zenodo-badge, from the zenodo shortcode) align to
+           the end/right edge in print: the web sheet sets text-align: end
+           under .post, but article-pdf.scss never imports zenodo.scss, so
+           the print build needs its own rule. */
+        .zenodo-badge {
+          text-align: end;
+
+          a {
+            &:before,
+            &:after {
+              content: "" !important;
             }
           }
         }

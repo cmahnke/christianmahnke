@@ -34,3 +34,7 @@ Zusätzlich die folgenden regionalen Gruppierungen:
 * [Tschechien](/art-collection/czechia/)
 
 Und eine Übersicht aller [Werke unbekannter Urherberschaft](/art-collection/unknownartist/).
+
+{{< zoom-link link="/art-collection/" title="Kunstsammlung" >}}
+    {{< figure src="screenshot.png" alt="Screenshot Kunstsammlung" class="post-image link-caption" caption=`Screenshot Kunstsammlung` >}}
+{{< /zoom-link >}}

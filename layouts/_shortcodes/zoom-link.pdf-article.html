@@ -1,0 +1,25 @@
+{{- /* Print-only twin of zoom-link.html. In print, the web-only zoom-link
+ * wrapper (click-and-zoom clone, prefetch, DOMContentLoaded handler) never
+ * fires and would sit between the <figure> and the post body, fragmenting
+ * the figure across pages and misnumbering figcaptions (counter(figure)
+ * scopes to direct children). Emitting the inner image figure directly
+ * keeps it byte-identical to every other printed figure and skips the
+ * scripting logic Vivliostyle drops anyway.
+ * The web shortcode is untouched. */}}
+{{- $image := .Inner | safeHTML -}}
+{{- $href := "" -}}
+{{- $title := "" -}}
+
+{{- with .Get "link" -}}
+    {{- $href = . -}}
+{{- end -}}
+
+{{- with .Get "title" -}}
+    {{- $title = . -}}
+{{- end -}}
+
+{{- /* $image is already-rendered HTML (a <figure> element wrapping the
+    zoomable image + optional <figcaption>). Emitting it verbatim inside
+    .post-body lets the print sheet's figure rules (spanner, break-inside,
+    counter) apply exactly as to every other figure. */ -}}
+{{- $image -}}
