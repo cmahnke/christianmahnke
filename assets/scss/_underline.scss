@@ -32,6 +32,13 @@
       text-underline-offset: calc(var(--underline-baseline-shift, 0.077em) - var(--underline-height, 0.434em));
       text-decoration-skip-ink: none;
 
+      // Hide the bar while selected (Chrome/Firefox decoration path).
+      // Safari keeps the box-shadow fallback, which cannot be cleared
+      // inside ::selection (box-shadow is not an allowed property there).
+      &::selection {
+        text-decoration: none;
+      }
+
       @if $kill-mobile-shadow {
         @media (max-width : 35em) {
           box-shadow: none;

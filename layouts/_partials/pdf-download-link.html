@@ -1,0 +1,20 @@
+{{- /* PDF download link for the post footer (web only).
+    Rendered unless the page opts out with `pdfDownload: false`. If the
+    page already carries a `params.zenodo.doi` (the Zenodo record) the link
+    is never rendered in the footer — the Zenodo record, not the local PDF,
+    is the citable artefact; an explicit `pdfDownload: true` on such a page
+    is a misconfiguration and warns. */}}
+{{- $optOut := false -}}
+{{- with .Params.pdfDownload -}}
+  {{- if eq . false -}}{{- $optOut = true -}}{{- end -}}
+{{- end -}}
+{{- with .Params.zenodo.doi -}}
+  {{- if not $optOut -}}
+    {{- warnf "[pdf-download-link.html] Zenodo DOI present on %s; PDF download disabled (pdfDownload is ignored)" $.RelPermalink -}}
+  {{- end -}}
+  {{- $optOut = true -}}
+{{- end -}}
+{{- if not $optOut -}}
+  {{- $pdfUrl := path.Join (path.Dir .RelPermalink) "article.pdf" -}}
+  {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $pdfUrl "label" (i18n "zenodoPdfLink")) -}}
+{{- end -}}

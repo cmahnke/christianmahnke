@@ -4,6 +4,7 @@
 $marker-color: #ff073a;
 
 $external-link-icon: icon("link", $marker-color) !default;
+$collection-arrow-icon: icon("arrow", $marker-color);
 .content-container ul {
     .post-body a.blog,
     a.blog,
@@ -43,8 +44,10 @@ $external-link-icon: icon("link", $marker-color) !default;
         }
 
         &:before {
-            content: '🡒';
-            color: $marker-color;
+            content: url($collection-arrow-icon);
+            height: .8em;
+            width: .8em;
+            display: inline-block;
             margin: 0 7px;
 
         }
