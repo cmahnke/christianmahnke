@@ -1,20 +1,18 @@
-{{- /* Print-only twin of details.html.
- * The web shortcode renders its inner content via Page.RenderString
- * ({{ .Inner | .Page.RenderString (dict "display" "block") }}), which in the
- * pdf-article segment turns a nested {{< html/iframe-consent >}} into
- * escaped <pre><code> text, so nested embeds never become live iframes for
- * the print rasterizer. In print, details are force-opened by
- * layouts/single.pdf-article.html, so the collapsed-state concern does not
- * apply here. Strategy: render the inner markdown through RenderString (so
- * code fences get chroma-highlighted exactly like the web output), then
- * move any shortcode markup that RenderString escaped back into the tree
- * where the pdf-article twin for that shortcode can resolve it in the
- * print segment. Both patterns occur in the corpus:
+{{- /* Print-only twin of details.html. In print, details are always expanded
+ * statically, so the element itself is unnecessary: emit the same block as
+ * a <div class="details"> with a <div class="details-summary"> title, which
+ * renders identically via article-pdf.scss without any disclosure marker
+ * or JS. The web shortcode (details.html, which stays <details>) is
+ * untouched. Render the inner markdown through RenderString (so code fences
+ * get chroma-highlighted exactly like the web output), then move any
+ * shortcode markup that RenderString escaped back into the tree where the
+ * pdf-article twin for that shortcode can resolve it in the print segment.
+ * Both patterns occur in the corpus:
  *  - code fences as Markdown: RenderString leaves real <pre> markup alone;
  *  - nested shortcode with arguments: {{< html/iframe-consent >}} becomes
  *    &lt;pre&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt; after the fences.
  * The un-escaping below restores that fragment as a live shortcode for the
- * print twin. The web shortcode is untouched. */}}
+ * print twin. */}}
 {{- $class := or (.Get "class") "" }}
 {{- $id := or (.Get "id") "" }}
 {{- $name := or (.Get "name") "" }}
@@ -26,15 +24,20 @@
 {{- else if in (slice "true" true 1) (.Get "open") }}
   {{- $open = true }}
 {{- end }}
+{{- /* Print is always expanded, so interactive names/ids are decorative
+    data instead of native attributes. Domain classes survive so stylesheet
+    hooks keep matching. */ -}}
+{{- $detailsClass := "details" -}}
+{{- with $class -}}
+  {{- $detailsClass = printf "%s %s" $detailsClass . -}}
+{{- end -}}
 
-<details
-  {{- with $class }} class="{{ . }}" {{- end }}
-  {{- with $name }} name="{{ . }}" {{- end }}
-  {{- with $open }} open {{- end }}
+<div class="{{ $detailsClass }}"
+  {{- with $name }} data-name="{{ . }}" {{- end }}
   {{- with $title }} title="{{ . }}" {{- end -}}
-  {{- with $id }} id="{{ . }}" {{- end -}}
+  {{- with $id }} data-id="{{ . }}" {{- end -}}
 >
-  <summary>{{ $summary | .Page.RenderString }}</summary>
+  <div class="details-summary">{{ $summary | .Page.RenderString }}</div>
   {{- /* Render markdown fences (chroma <pre>) through RenderString, then
    * restore any shortcode that RenderString escaped: RenderString only
    * resolves shortcodes it knows about in the current output segment, and
@@ -44,4 +47,4 @@
   {{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
   {{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
   {{ $inner | safeHTML }}
-</details>
+</div>

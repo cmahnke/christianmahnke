@@ -1,5 +1,5 @@
 ---
-date: 2026-02-18T19:22:44+02:00
+date: 2026-11-28T10:22:44+02:00
 title: "Blog Beiträge bei Zenodo"
 params:
   cite: true
@@ -12,16 +12,24 @@ tags:
   - Zenodo
 ---
 
-Aufwendigere Blogbeiträge werden nun auch auf Zenodo veröffentlicht...
+Ausgewählte Blogbeiträge werden nun auch auf Zenodo veröffentlicht...
 <!--more-->
 
-...nachdem Exerimente seitens der DNB zur Webarchivierung meiner Blogs Anfang 2024 nicht erfolgreich waren und die Limits des Internetarchivs in letzter Zeit immer weiter reduziert wurden, sodass die Archivierung dieses Blogs (und der verlinkten Seiten) nicht mehr zuverlässig funktioniert, werden nun ausgewählte Beiträge als PDF auf Zenodo veröffentlicht.
+...nachdem Experimente seitens der DNB zur Webarchivierung meiner Blogs Anfang 2024 nicht erfolgreich waren und die Limits des Internetarchivs in letzter Zeit immer weiter reduziert wurden, sodass die Archivierung dieses Blogs (und der verlinkten Seiten) nicht mehr immer zuverlässig funktioniert, werden nun ausgewählte Beiträge als PDF auf Zenodo veröffentlicht.
 
-Die technische Umsetzung nutzt [Vivliostyle](https://vivliostyle.org/) für die Erzeugung der einzelnen PDFs und das Python-Modul [`zenodo-client`](https://github.com/cthoyt/zenodo-client) um die PDFs hochzuladen.
+Für die technische Umsetzung werden [Vivliostyle](https://vivliostyle.org/) für die Erzeugung der einzelnen PDFs, [`pikepdf`](https://github.com/pikepdf/pikepdf) für die Anpassung der PDF-Metadaten und das Python-Modul [`invenio-rest-api-client`](https://github.com/Terradue/invenio-rest-api-client) zum Hochladen der PDFs genutzt.
 
 Für die Metadatenmodellierung habe ich mich am Artikel ["Making your blog FAIR"](https://drmowinckels.io/blog/2024/fair-blog/) von Athanasia Mo Mowinckel orientiert.
 
 ## Technische Umsetzung
 
-Für die Umsetzung wurde ein eigenes Hugo-Ausgabeformat für die PDF-Generierung definiert. Der einzige Unterschied besteht darin, ein angepasstes CSS für HTML bereitzustellen. Die erzeugten Ausgabedaten werden dann mit einem einfachen Skript im Ausgabeverzeichnis gesucht und an Vivliostyle übergeben, um daraus PDFs zu generieren.
-Im nächsten Schritt werden die entstandenen Dateien dann mit den Metadaten der jeweiligen Blogbeiträge abgeglichen.
+Zur Umsetzung wurde ein eigenes Hugo-Ausgabeformat für die PDF-Generierung definiert. Die Unterschiede bestehen darin, einige HTML-Konstrukte zu ersetzen und angepasstes CSS für HTML bereitzustellen. Die erzeugten Ausgabedaten werden dann mit einem einfachen Skript im Ausgabeverzeichnis gesucht und an einen Wrapper für Vivliostyle übergeben, um daraus PDFs zu generieren. Dieser Wrapper ist auch via NPM unter dem Namen [`vivliostyle-batch-cli`](https://www.npmjs.com/package/@projektemacher/vivliostyle-batch-cli)) verfügbar. Seine Hauptaufgabe besteht darin, das Rendering von komplexeren Inhalten (wie iFrames, JavaScript-Komponenten und Canvas) zu ermöglichen, da diese häufig ein spezifisches Timing für asynchron geladene und generierte Inhalte benötigen.
+
+Da Vivliostyle jedoch keine komplexen Metadaten (wie XMP) unterstützt, ist vor dem Upload noch eine Bearbeitung mit [`pikepdf`](https://github.com/pikepdf/pikepdf) notwendig.
+
+Der letzte Schritt ist dann der Upload zu Zenodo. Dafür existieren verschiedene Python-Module, aber viele unterstützen nur die „alte” (Deposit-)API. Da das Datenmodell jedoch etwas komplexer geworden ist (Dateien und Links in Englisch und Deutsch sowie Links zum Internetarchiv), kann nur die Invenio API (über [`invenio-rest-api-client`](https://github.com/Terradue/invenio-rest-api-client)) genutzt werden.
+
+## Beiträge
+
+Diese Beiträge sind derzeit auch über Zenodo verfügbar:
+{{< zenodo-list >}}

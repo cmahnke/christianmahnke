@@ -117,10 +117,6 @@ p {
   }
 }
 
-::details-content {
-  content-visibility: visible;
-}
-
 .content-container {
   max-width: 100%;
 
@@ -425,31 +421,37 @@ p {
           background-color: unset;
         }
 
-        details > :not(summary) {
+        /* The print twin renders expandables as .details divs (always
+           expanded, no collapsible state). Its structural rules mirror the
+           former <details>/<summary> rules so rendering stays the same: */
+        .details > :not(.details-summary) {
           margin-left: 1rem;
         }
 
         /* Code spans the full text width like div.highlight does. Bare <pre>
-           blocks and <details> containing code have to span themselves:
-           column-span only works on direct children of the multicol
-           container. Plain <details> stay in the current column. */
+           blocks and .details blocks containing code have to span
+           themselves: column-span only works on direct children of the
+           multicol container. Plain .details stay in the current column. */
         > pre,
-        > details:has(pre),
-        > details:has(.highlight) {
+        > .details:has(pre),
+        > .details:has(.highlight) {
           column-span: all;
           break-inside: auto;
         }
 
-        > details:not(:has(pre), :has(.highlight)) {
+        > .details:not(:has(pre), :has(.highlight)) {
           break-inside: auto;
         }
 
-        summary {
+        /* The print twin renders expandables as .details divs (always
+           expanded); summary carries the title and preserves the exact
+           spacing/column behaviour the former <summary> had. */
+        .details-summary {
           break-inside: avoid;
           break-after: avoid-column;
         }
 
-        summary:has(+ .highlight) {
+        .details-summary:has(+ .highlight) {
           break-inside: avoid;
           column-span: all;
         }

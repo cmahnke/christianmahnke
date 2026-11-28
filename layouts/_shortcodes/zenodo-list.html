@@ -1,0 +1,31 @@
+{{- /* zenodo-list: lists every page whose front matter opts in via
+       params.zenodo.publish: true. Each entry shows the post title, a
+       HEAD-checked PDF link (exists-link) and a DOI text link rendered
+       through the doi partial only when doi-published.html resolves. */}}
+{{- $zenodoPages := where site.RegularPages "Params.zenodo.publish" true -}}
+{{- with $zenodoPages -}}
+  <ul class="zenodo-list">
+    {{- range . -}}
+      {{- /* Pages with a DOI that does not resolve are hidden entirely;
+         pages without a DOI keep the PDF-level behavior below. */ -}}
+      {{- $show := true -}}
+      {{- with .Params.zenodo.doi -}}
+        {{- if not (partialCached "doi-published.html" .) -}}{{- $show = false -}}{{- end -}}
+      {{- end -}}
+      {{- if $show -}}
+        {{- $pdfUrl := path.Join (path.Dir .RelPermalink) "article.pdf" -}}
+        <li>
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $pdfUrl "label" (i18n "zenodoPdfLink")) -}}
+          {{- with .Params.zenodo.doi -}}
+            {{- partial "doi.html" (dict "doi" . "labelKey" "zenodoDoiPrefix") -}}
+          {{- end -}}
+        </li>
+      {{- end -}}
+    {{- end -}}
+  </ul>
+{{- end -}}
+
+{{- define "_partials/shortcodes/zenodo-list-metadata.html" -}}
+  {{- (dict "css" slice "js" (slice "js/shortcodes/exists-link.js") "scss" slice) | jsonify -}}
+{{- end -}}
