@@ -8,6 +8,7 @@ tags:
   - Architecture
   - _ArtCollection
 params:
+  pdfDownload: false
   preview: img/sheet1.jpg
   linkedart:
     artist:

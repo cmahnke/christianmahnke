@@ -4,6 +4,7 @@ title: "Ultraviolet Photogrammetry"
 keywords: photogrammetry, UV, UV photogrammetry, ultraviolet, ultraviolet photogrammetry, uranium glass, 3D, Three.js
 description: "3D model of a uranium glass object exposed to UV light"
 params:
+  pdfDownload: false
   iiif:
     presentationVersion: 4
     behavior: individuals

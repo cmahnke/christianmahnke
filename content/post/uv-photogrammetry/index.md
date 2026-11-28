@@ -4,6 +4,7 @@ title: "UV-Photogrammetrie"
 keywords: Photogrammetrie, UV, UV-Photogrammetrie, Ultraviolet, Ultraviolet-Photogrammetrie, Uranglas
 description: "3D Modell eines UV-Licht bestrahlten Uranglasobjekts"
 params:
+  pdfDownload: false
   iiif:
     presentationVersion: 4
     behavior: individuals

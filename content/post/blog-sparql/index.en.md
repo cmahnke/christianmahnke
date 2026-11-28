@@ -8,6 +8,7 @@ tags:
   - Python
   - Website
 params:
+  pdfDownload: false
   cite: true
   wikidata:
     - https://www.wikidata.org/wiki/Q3539533

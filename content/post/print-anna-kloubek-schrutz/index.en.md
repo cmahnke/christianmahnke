@@ -8,6 +8,7 @@ tags:
   - _ArtCollection
   - _Czechia
 params:
+  pdfDownload: false
   preview: img/print.jpg
   linkedart:
     artist:

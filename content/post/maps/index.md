@@ -5,6 +5,7 @@ tags:
 - Projektemacher.org
 - Geodata
 params:
+  pdfDownload: false
   wikidata:
     - https://www.wikidata.org/wiki/Q116859588
     - https://www.wikidata.org/wiki/Q936

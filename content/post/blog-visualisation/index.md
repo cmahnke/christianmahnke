@@ -8,6 +8,7 @@ tags:
   - Visualisation
   - Website
 params:
+  pdfDownload: false
   preview: preview.jpg
   cite: true
   wikidata:

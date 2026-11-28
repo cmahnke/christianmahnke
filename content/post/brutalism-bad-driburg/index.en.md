@@ -2,6 +2,7 @@
 date: 2026-10-20T18:52:22+02:00
 title: 'Brutalist Architecture in Bad Driburg'
 params:
+  pdfDownload: false
   cite: true
   preview: img/004_N3.jpg
   wikidata:

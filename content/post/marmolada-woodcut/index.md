@@ -4,6 +4,7 @@ title: 'Der Klimawandel in der Kunst...'
 keywords: Marmolata, Dolomiten, Alpen, Gletscher, Höhenprofil
 description: "Kamerapositionen visuell bestimmen mit Geodaten in Blender"
 params:
+  pdfDownload: false
   cite: true
   preview: img/print.jpg
   linkedart:

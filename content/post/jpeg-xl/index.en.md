@@ -7,6 +7,7 @@ tags:
 - IIIF
 - VIPS
 params:
+  pdfDownload: false
   iiifcontext: http://iiif.io/api/presentation/3/context.json
   wikidata:
     - https://www.wikidata.org/wiki/Q7907037

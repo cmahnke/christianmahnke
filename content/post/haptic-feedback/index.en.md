@@ -4,6 +4,7 @@ title: "Haptic Feedback"
 description: 'A page from "Textil-Atlas: ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung: Textilwarenkunde und Gewebemuster" by Wilhelm Spitschka made tangible with IIIF'
 keywords: Touch, Haptic Internet
 params:
+  pdfDownload: false
   cite: true
   wikidata:
     - https://www.wikidata.org/wiki/Q29405157

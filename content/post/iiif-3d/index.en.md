@@ -9,6 +9,7 @@ tags:
   - Photogrammetry
   - Digitisation
 params:
+  pdfDownload: false
   cite: true
   wikidata:
     - https://www.wikidata.org/wiki/Q22682088

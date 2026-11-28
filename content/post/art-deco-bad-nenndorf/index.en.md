@@ -2,6 +2,7 @@
 date: 2026-10-05T15:52:22+02:00
 title: 'Art Deco architecture in Bad Nenndorf'
 params:
+  pdfDownload: false
   cite: true
   preview: wincklerbad-detail.jpg
   wikidata:

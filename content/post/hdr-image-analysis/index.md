@@ -4,6 +4,7 @@ title: "Kontrasterhöhung für UV Aufnahmen mittels HDR Darstellung"
 keywords: UV, Ultraviolet, Bildanalyse, Northeim, Kopierbuch, Briefe
 description: "Ein altes Kopierbuch aus Northeim als Beispiel für HDR Visualisierung von UV Aufnahmen"
 params:
+  pdfDownload: false
   cite: true
   preview:
     image: img/front.jpg

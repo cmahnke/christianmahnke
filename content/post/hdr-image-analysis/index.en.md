@@ -4,6 +4,7 @@ title: "Contrast enhancement for UV images using HDR"
 keywords: UV, ultraviolet, image analysis, Northeim, copy book, letters
 description: "An old copy book from Northeim as an example of HDR visualisation of UV images"
 params:
+  pdfDownload: false
   cite: true
   preview:
     image: img/front.jpg

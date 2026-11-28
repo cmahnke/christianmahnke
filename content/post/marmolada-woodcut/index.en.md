@@ -4,6 +4,7 @@ title: 'Climate change in art...'
 keywords: Marmolada, Dolomites, Alps, Glacier, Elevation profile
 description: "Visually determine camera positions with geodata in Blender"
 params:
+  pdfDownload: false
   cite: true
   preview: img/print.jpg
   linkedart:
