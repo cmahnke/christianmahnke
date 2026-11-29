@@ -100,6 +100,13 @@ def parse_args(argv):
         default=DEFAULT_BASE_URL,
         help="Canonical site URL written into the PDF metadata (default: %(default)s)",
     )
+    parser.add_argument(
+        "--pdf-name",
+        default="article",
+        choices=("article", "slug"),
+        help="Output file name: 'article' (article.pdf) or 'slug' (<slug>.pdf). "
+        "'slug' uses the post directory name. (default: %(default)s)",
+    )
     args = parser.parse_args(argv)
     if args.pixel_ratio is not None and args.pixel_ratio <= 0:
         parser.error(f"--pixel-ratio must be > 0 (got {args.pixel_ratio})")
@@ -232,9 +239,28 @@ def verify_doi_links(html_path, pdf_path, job=None):
             logger.warning("Could not verify custom properties in '%s': %s", repo_relative(pdf_path), exc)
 
 
-def delete_matching_pdfs(docs_root, post):
+def pdf_path_for(html, pdf_name):
+    """Return the output PDF path for a built article.html.
+
+    In 'slug' mode the output file is named after the post directory
+    (<slug>.pdf, e.g. docs/post/<slug>/<slug>.pdf); in 'article' mode it
+    is article.pdf next to the HTML. html.parent.name is the slug in
+    both docs/post/<slug>/ and docs/en/post/<slug>/.
+    """
+    if pdf_name == "slug":
+        return html.parent / f"{html.parent.name}.pdf"
+    return html.with_suffix(".pdf")
+
+
+def delete_matching_pdfs(docs_root, post, pdf_name="article"):
+    """Delete PDFs for a single post in the output-name mode in use.
+
+    Only the file matching the active mode is removed: in 'slug' mode the
+    legacy article.pdf next to it is left untouched.
+    """
     deleted = 0
-    for pdf in sorted(docs_root.rglob(PDF_NAME)):
+    name = f"{post}.pdf" if pdf_name == "slug" else PDF_NAME
+    for pdf in sorted(docs_root.rglob(name)):
         if f"/{post}/" in pdf.as_posix():
             pdf.unlink()
             deleted += 1
@@ -294,14 +320,14 @@ def _zenodo_struct_doi(site_root, html_path, docs_root):
     return ""
 
 
-def collect_jobs(docs_root, post, base_url, force=False, site_root=None):
+def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_name="article"):
     jobs = []
     skipped_existing = skipped_redirect = skipped_filter = 0
     for html in sorted(docs_root.rglob(HTML_NAME)):
         if post and f"/{post}/" not in html.as_posix():
             skipped_filter += 1
             continue
-        pdf = html.with_suffix(".pdf")
+        pdf = pdf_path_for(html, pdf_name)
         if pdf.exists():
             if not force:
                 skipped_existing += 1
@@ -442,7 +468,7 @@ def main(argv=None):
     docs_root = Path(args.docs_dir).resolve() if Path(args.docs_dir).is_absolute() else (REPO_ROOT / args.docs_dir).resolve()
 
     if docs_root.is_dir() and not args.force and not args.post:
-        jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, site_root=REPO_ROOT)
+        jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, site_root=REPO_ROOT, pdf_name=args.pdf_name)
         if not jobs:
             logger.info(
                 "Nothing to do: %d article page(s) already have PDFs, %d alias redirect page(s) skipped - skipping hugo",
@@ -456,10 +482,10 @@ def main(argv=None):
         return 1
 
     if args.post:
-        deleted = delete_matching_pdfs(docs_root, args.post)
+        deleted = delete_matching_pdfs(docs_root, args.post, pdf_name=args.pdf_name)
         logger.info("Single-post mode: regenerating only '%s' (%d existing PDF(s) deleted)", args.post, deleted)
 
-    jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT)
+    jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT, pdf_name=args.pdf_name)
     logger.info(
         "Searching '%s' for 'article.html': %d to convert, %d already exist, %d alias redirect page(s), %d filtered",
         repo_relative(docs_root),

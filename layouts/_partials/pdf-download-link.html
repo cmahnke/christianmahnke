@@ -15,6 +15,9 @@
   {{- $optOut = true -}}
 {{- end -}}
 {{- if not $optOut -}}
-  {{- $pdfUrl := path.Join (path.Dir .RelPermalink) "article.pdf" -}}
-  {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $pdfUrl "label" (i18n "zenodoPdfLink")) -}}
+  {{- $slug := .Slug | default (path.Base (strings.TrimSuffix "/" .File.Dir)) -}}
+  {{- $articlePdf := path.Join (path.Dir .RelPermalink) "article.pdf" -}}
+  {{- $slugPdf := path.Join (path.Dir .RelPermalink) (printf "%s.pdf" $slug) -}}
+  {{- $pdfUrls := slice $articlePdf $slugPdf | uniq -}}
+  {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink")) -}}
 {{- end -}}

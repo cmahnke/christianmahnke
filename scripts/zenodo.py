@@ -708,15 +708,17 @@ def _patch_entry_pdfs(entry, doi):
 def _prepare_upload_paths(entry, workdir):
     """Return the paths to upload for an entry.
 
-    Language versions share the basename article.pdf, and the Zenodo bucket is
-    keyed by filename – without renaming, the last upload silently replaces the
-    previous ones. Multilingual entries therefore get renamed copies
-    (article-<lang>.pdf) in workdir; single language entries upload the file as-is."""
+    Language versions share the basename (article.pdf or <slug>.pdf), and the
+    Zenodo bucket is keyed by filename – without renaming, the last upload
+    silently replaces the previous ones. Multilingual entries therefore get
+    renamed copies (<stem>-<lang>.pdf) in workdir; single language entries
+    upload the file as-is."""
     if len(entry.upload_files) <= 1:
         return list(entry.upload_files.values())
     paths = []
     for lang, path in entry.upload_files.items():
-        target = Path(workdir) / f"article-{lang}.pdf"
+        stem = Path(path).stem
+        target = Path(workdir) / f"{stem}-{lang}.pdf"
         shutil.copyfile(path, target)
         paths.append(target)
     return paths
@@ -989,13 +991,28 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
         for lang, search_path in post.getOutputDirs().items():
             search_path = os.path.join(site_root, search_path)
             logging.info(f"Checking for files in {search_path} for language '{lang}'")
-            files = list(Path(search_path).rglob(pattern))
-            if len(files) > 1:
-                logging.warning(f"Multiple files match '{pattern}' for language '{lang}' in {search_path}, using last: {files}")
-            for file in files:
-                #relative_path = file.relative_to(content_root)
-                entry.upload_files[lang] = str(file)
+            # Try article.pdf first, then the slug-named PDF (<slug>.pdf);
+            # the first existing file wins for this language.
+            slug = Path(str(post.path)).name
+            found_file = None
+            for candidate in dict.fromkeys(["article.pdf", f"{slug}.pdf"]):
+                candidate_path = Path(search_path) / candidate
+                if candidate_path.is_file():
+                    found_file = candidate_path
+                    break
+            if found_file is None:
+                files = list(Path(search_path).rglob(pattern))
+                if files:
+                    found_file = files[-1]
+                    logging.info(f"Using fallback file '{found_file}' for language '{lang}'")
+                if found_file:
+                    entry.upload_files[lang] = str(found_file)
+                    entry.posts[lang] = post
+                    logging.info(f"Using PDF candidate file '{found_file}' for language '{lang}'")
+            else:
+                entry.upload_files[lang] = str(found_file)
                 entry.posts[lang] = post
+                logging.info(f"Using PDF candidate file '{found_file}' for language '{lang}'")
             post_relative_path = Path(post.getFile(lang)).relative_to(post_root)
             url_path = f"{subdir.strip('/')}/{os.path.dirname(post_relative_path)}".strip("/")
             if lang == conf.defaultLanguage:

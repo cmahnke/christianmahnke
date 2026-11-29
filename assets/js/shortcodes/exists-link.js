@@ -16,8 +16,8 @@
 (function () {
   "use strict";
 
-  function renderLink(placeholder) {
-    var url = placeholder.getAttribute("data-exists-link-url");
+  function renderLink(placeholder, wonUrl) {
+    var url = wonUrl || placeholder.getAttribute("data-exists-link-url");
     var label = placeholder.getAttribute("data-exists-link-label");
     if (!url) {
       placeholder.remove();
@@ -37,21 +37,59 @@
     placeholder.replaceWith(link);
   }
 
-  function check(placeholder) {
-    var url = placeholder.getAttribute("data-exists-link-url");
-    fetch(url, { method: "HEAD" })
-      .then(function (response) {
-        if (response.ok) {
-          renderLink(placeholder);
-        } else {
-          console.warn("[exists-link] " + response.status + " — removing: " + url);
-          placeholder.remove();
+  function candidateUrls(placeholder) {
+    try {
+      var raw = placeholder.getAttribute("data-exists-link-urls");
+      if (raw) {
+        // Template emits URL-safe JSON (percent-encoded quotes/brackets);
+        // normalize opaque % encodings and then parse.
+        var parsed = JSON.parse(decodeURIComponent(raw));
+        if (Array.isArray(parsed)) {
+          return parsed.filter(Boolean).map(function (u) {
+            return decodeURIComponent(u);
+          });
         }
-      })
-      .catch(function (err) {
-        console.warn("[exists-link] unreachable: " + url, err);
+      }
+    } catch (err) {
+      /* invalid JSON — fall through to the single-url attribute */
+    }
+    var single = placeholder.getAttribute("data-exists-link-url");
+    return single ? [decodeURIComponent(single)] : [];
+  }
+
+  function check(placeholder) {
+    var urls = candidateUrls(placeholder);
+    if (!urls.length) {
+      placeholder.remove();
+      return;
+    }
+    var index = 0;
+    function tryNext() {
+      var url = urls[index];
+      fetch(url, { method: "HEAD" })
+        .then(function (response) {
+          if (response.ok) {
+            renderLink(placeholder, url);
+          } else {
+            console.warn("[exists-link] " + response.status + " — trying next: " + url);
+            advance();
+          }
+        })
+        .catch(function (err) {
+          console.warn("[exists-link] unreachable: " + url, err);
+          advance();
+        });
+    }
+    function advance() {
+      index += 1;
+      if (index < urls.length) {
+        tryNext();
+      } else {
+        console.warn("[exists-link] no candidate exists, removing: " + urls.join(", "));
         placeholder.remove();
-      });
+      }
+    }
+    tryNext();
   }
 
   function run() {
