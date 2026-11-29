@@ -16,10 +16,12 @@ citeable and permanently archived (see the background in
 2. [Vivliostyle](https://vivliostyle.org/) (`scripts/article_pdfs.py`) converts that HTML
    into a PDF, extracting title/author/subject/keywords from the `<head>` and writing
    them to both the DocInfo dictionary and the XMP packet. It always receives `--url`
-   (the canonical HTML page URL) and `--doi` when `citation_doi` is present (fallback:
-   first DOI URL in the body). XMP `dc:identifier` is then `doi:{bare DOI}` when a DOI
-   exists, otherwise the HTML page URL. This is the same metadata `zenodo.py` patches
-   locally, so GitHub Actions rebuilds keep it without needing pikepdf.
+   (the canonical HTML page URL) and `--doi` only when the post's Zenodo struct
+   (`zenodo.doi` in the front matter) carries one — a bare `params.doi` or a DOI
+   linked in the body is never used. XMP `dc:identifier` is then `doi:{bare DOI}`
+   when a DOI exists, otherwise the HTML page URL. This is the same metadata
+   `zenodo.py` patches locally, so GitHub Actions rebuilds keep it without
+   needing pikepdf.
 3. [`zenodo-client`](https://github.com/cthoyt/zenodo-client) reserves a DOI on a draft
    deposit, writes it into the PDF's XMP metadata/DocInfo ([pikepdf](https://pikepdf.readthedocs.io/))
    in the matching `doi:` form, then uploads the PDF with proper metadata (author,
@@ -216,7 +218,10 @@ For a post without a `zenodo.doi`/`deposition_id` the script runs three steps in
    (matching the `vivliostyle-batch-cli` form so CI rebuilds don't churn), plus
    `dc:title`, `dc:creator`, `dc:description` and `pdf:Keywords`; DocInfo
    (Title/Author/Subject/Keywords) is kept in sync via `update_docinfo=True` so the
-   PDF/A-2b conformance stays valid. PDFs that already carry the DOI are left untouched
+   PDF/A-2b conformance stays valid. The custom DocInfo keys `/DOI`
+   (plain bare DOI) and `/URL` (`https://doi.org/{doi}`) mirror
+   `scripts/article_pdfs.py`, so freshly reserved DOIs are findable without
+   parsing XMP. PDFs that already carry the DOI and `/DOI` are left untouched
 3. **Publish**: the patched PDFs are uploaded to the draft and the deposit is published,
    activating the DOI
 
@@ -235,6 +240,12 @@ Notes:
   can never be updated on production)
 * The patched PDFs under `docs/` are committed build artifacts – commit them together
   with the front-matter changes written by `--update`
+* `scripts/article_pdfs.py` writes the same custom DocInfo keys at build
+  time: `/DOI` = plain bare DOI and `/URL` = `https://doi.org/{doi}` when a
+  DOI is known — only from the Zenodo struct (`zenodo.doi` in the front matter,
+  read via PyHugo, never from `params.doi` or a body DOI link) — otherwise
+  `/URL` alone = the canonical page URL. `zenodo.py` back-fills `/DOI`+`/URL`
+  for freshly reserved DOIs, so both paths are indistinguishable to readers.
 
 **`check_hugo_posts()`** collects one `ZenodoEntry` per post (all languages):
 
