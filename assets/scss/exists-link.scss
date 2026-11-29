@@ -1,0 +1,17 @@
+@use "icons" as *;
+
+.exists-link {
+  white-space: nowrap;
+  font-size: 1.4em;
+  font-weight: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+}
+
+.post .meta a.pdf::before {
+  content: url($pdf-dark);
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+}

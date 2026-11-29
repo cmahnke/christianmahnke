@@ -19,5 +19,5 @@
   {{- $articlePdf := path.Join (path.Dir .RelPermalink) "article.pdf" -}}
   {{- $slugPdf := path.Join (path.Dir .RelPermalink) (printf "%s.pdf" $slug) -}}
   {{- $pdfUrls := slice $articlePdf $slugPdf | uniq -}}
-  {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink")) -}}
+  {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink") "class" "pdf") -}}
 {{- end -}}

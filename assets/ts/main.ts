@@ -2,6 +2,7 @@
 import { addConsent } from './iframe-consent.ts';
 // @ts-expect-error Resolved through the merged Hugo assets filesystem (theme submodule) at build time
 import { initMap } from './maps/osm-map.ts';
+import { initExistsLinks } from './exists-link.ts';
 import { checkLinksForQClasses } from './wikidata';
 
 import stickybits from 'stickybits'
@@ -166,6 +167,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const contentSelector = ".content-container";
   const postBody = document.querySelector(contentSelector);
+
+  initExistsLinks();
 
   /*
   function scrollProgress() {

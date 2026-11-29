@@ -1,7 +1,7 @@
 {{/* Renders the exists-link placeholder. Called from the exists-link shortcode
    (layouts/_shortcodes/exists-link.html), which passes the page context, the
    url and an optional label. The frontend check lives in
-   js/shortcodes/exists-link.js — until one of the urls answers a HEAD request
+   ts/exists-link.ts (bundled into main.ts) — until one of the urls answers a HEAD request
    with a success status, the browser replaces this placeholder with the actual
    link or removes it entirely.
 
@@ -12,6 +12,7 @@
 {{- $url := .url -}}
 {{- $urls := .urls -}}
 {{- $label := .label -}}
+{{- $class := .class | default "" -}}
 {{- if eq $label "" -}}
   {{- if $url -}}
     {{- $label = path.Base $url -}}
@@ -22,9 +23,9 @@
 {{- if $urls -}}
   {{- $url = index $urls 0 -}}
   {{- $jsonUrls := $urls | jsonify -}}
-  <span class="exists-link" data-exists-link-url="{{ $url | safeURL }}" data-exists-link-urls="{{ $jsonUrls | safeURL }}" data-exists-link-label="{{ $label }}"></span>
+  <span class="exists-link{{ with $class }} {{ . }}{{ end }}" data-exists-link-url="{{ $url | safeURL }}" data-exists-link-urls="{{ $jsonUrls | safeURL }}" data-exists-link-label="{{ $label }}"></span>
 {{- else if $url -}}
-  <span class="exists-link" data-exists-link-url="{{ $url | safeURL }}" data-exists-link-label="{{ $label }}"></span>
+  <span class="exists-link{{ with $class }} {{ . }}{{ end }}" data-exists-link-url="{{ $url | safeURL }}" data-exists-link-label="{{ $label }}"></span>
 {{- else -}}
   {{- warnf "[partials/shortcodes/exists-link.html] No url given (used in %s)" $.context.File.Path -}}
 {{- end -}}

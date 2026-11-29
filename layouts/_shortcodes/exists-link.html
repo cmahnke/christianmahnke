@@ -2,7 +2,7 @@
        that the url is reachable (for files that are not available at build time).
        Usage: {{< exists-link url="https://example.org/file.pdf" >}}
               {{< exists-link "https://example.org/file.pdf" "Label" >}}
-       The check runs in the browser (js/shortcodes/exists-link.js); until the
+       The check runs in the browser (ts/exists-link.ts, bundled into main.ts); until the
        url answers with 2xx the shortcode renders nothing. */}}
 {{- $url := "" -}}
 {{- with .Get "url" -}}
@@ -22,5 +22,5 @@
 {{- partial "shortcodes/exists-link.html" (dict "context" .Page "url" $url "label" $label) -}}
 
 {{- define "_partials/shortcodes/exists-link-metadata.html" -}}
-  {{- (dict "css" slice "js" (slice "js/shortcodes/exists-link.js") "scss" slice) | jsonify -}}
+  {{- (dict "css" slice "js" slice "scss" slice) | jsonify -}}
 {{- end -}}

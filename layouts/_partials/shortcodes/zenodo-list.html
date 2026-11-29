@@ -40,7 +40,7 @@
         <li>
           <a href="{{ .RelPermalink }}">{{ .Title }}</a>
           {{- if not $strict -}}
-            {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink")) -}}
+            {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink") "class" "pdf") -}}
           {{- end -}}
           {{- with .Params.zenodo.doi -}}
             {{- partial "doi.html" (dict "doi" . "labelKey" "zenodoDoiPrefix") -}}
