@@ -19,4 +19,8 @@ Die Seite selbst ist auch zu einem guten Teil vibe-gecodet, allerdings waren ein
 
 Ich werde die Seite nach und nach erweitern, neue Inhalte ergänzen und vielleicht auch das eine oder andere Feature ausprobieren. Mal sehen, wohin die Reise geht.
 
+{{< zoom-link link="https://plastikwarenfabrik.projektemacher.org/" title="Klaus-Ingo's Plastikwarenfabrik" >}}
+    {{< figure src="screenshot.png" alt="Screenshot Klaus-Ingo's Plastikwarenfabrik" class="post-image link-caption" caption=`Screenshot Klaus-Ingo's Plastikwarenfabrik` >}}
+{{< /zoom-link >}}
+
 **P.S.: Auch dieser Post ist zur Hälfte generiert.**

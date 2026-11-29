@@ -19,4 +19,8 @@ The site itself is largely coded using AI, though some manual tweaks were necess
 
 I’ll be expanding the site bit by bit, adding new content and perhaps trying out the odd feature or two. Let’s see where the journey takes us.
 
+{{< zoom-link link="https://plastikwarenfabrik.projektemacher.org/" title="Klaus-Ingo's Plastikwarenfabrik" >}}
+    {{< figure src="screenshot.png" alt="Screenshot Klaus-Ingo's Plastikwarenfabrik" class="post-image link-caption" caption=`Screenshot Klaus-Ingo's Plastikwarenfabrik` >}}
+{{< /zoom-link >}}
+
 **P.S.: Half of this post is also generated.**
