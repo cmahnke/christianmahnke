@@ -18,9 +18,9 @@ I have once again found an interesting object...
 
 {{< gallery >}}
 [
-  {"src": "img/front.jpg", "alt": "Vorderansicht"},
-  {"src": "img/side.jpg", "alt": "Seitenansicht"},
-  {"src": "img/label.jpg", "alt": "Typenschild"}
+  {"src": "img/front.jpg", "alt": "Front view"},
+  {"src": "img/side.jpg", "alt": "Side view"},
+  {"src": "img/label.jpg", "alt": "Type plate"}
 ]
 {{</ gallery >}}
 

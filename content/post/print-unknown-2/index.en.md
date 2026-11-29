@@ -32,3 +32,7 @@ I bought an unsigned linocut; I liked the contrast...
 {{</ gallery >}}
 
 The image shows a cityscape featuring a (presumably) Mediterranean church. Not much has been discovered about it (so far).
+
+# Update 29.11.2026
+
+Another approach to AI-assisted identification has also yielded an interesting interim result here: using a relatively standardised textual description, a candidate for the motif was identified: the [Theatinerkirche in Munich](https://en.wikipedia.org/wiki/Theatine_Church,_Munich). The buildings on the right also fit in with this (more or less). However, this church has a dome, whereas none can be seen in the picture. Nor are the mountains in the background likely to be visible when looking west from Munich.
