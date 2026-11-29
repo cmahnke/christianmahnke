@@ -450,7 +450,7 @@ p {
            page and the body shifted to the next: a single fragment carrying
            both keeps Vivliostyle from emitting that dangling empty page. */
         .details {
-          break-inside: avoid;
+          break-inside: auto;
         }
 
         .details-summary {
