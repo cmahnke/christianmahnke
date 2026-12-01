@@ -1,6 +1,8 @@
 ---
 date: 2024-12-24T12:00:00+02:00
 title: 'Linoleum cut by Malte Sartorius (1933-2017)'
+aliases:
+  - /en/post/print-malte-satorius/
 params:
   class: sepia
   cite: true

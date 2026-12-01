@@ -1,6 +1,8 @@
 ---
 date: 2024-12-24T12:00:00+02:00
 title: 'Linolschitt von Malte Sartorius (1933-2017)'
+aliases:
+  - /post/print-malte-satorius/
 params:
   class: sepia
   cite: true
