@@ -16,6 +16,39 @@
     <div class="content-container blog" id="main-content">
       {{- $pages := where site.Pages "Section" "post" -}}
       {{- $updatedPages := where $pages "Lastmod" "!=" nil -}}
+      {{- $filtered := slice -}}
+      {{- range $updatedPages -}}
+        {{- $hide := false -}}
+        {{- if .HasShortcode "comment" -}}
+          {{- $lastmod := (time .Params.Lastmod).Format "2006-01-02" -}}
+          {{- $comment := "" -}}
+          {{- range (findRESubmatch `(?s)\{\{<\s*comment\s*>\}\}(.*?)\{\{</\s*comment\s*>\}\}` .RawContent) -}}
+            {{- $comment = index . 1 -}}
+          {{- end -}}
+          {{- range (findRE `(?m)^# Update \d{2}\.\d{2}\.\d{4}` $comment) -}}
+            {{- $update := . -}}
+            {{- $day := "" -}}
+            {{- $month := "" -}}
+            {{- $year := "" -}}
+            {{- range (findRESubmatch `^# Update (\d{2})\.` $update) -}}
+              {{- $day = index . 1 -}}
+            {{- end -}}
+            {{- range (findRESubmatch `^# Update \d{2}\.(\d{2})\.` $update) -}}
+              {{- $month = index . 1 -}}
+            {{- end -}}
+            {{- range (findRESubmatch `^# Update \d{2}\.\d{2}\.(\d{4})` $update) -}}
+              {{- $year = index . 1 -}}
+            {{- end -}}
+            {{- if eq (printf "%s-%s-%s" $year $month $day) $lastmod -}}
+              {{- $hide = true -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $hide -}}
+          {{- $filtered = $filtered | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $updatedPages = $filtered -}}
       {{- $mainSite := hugo.Sites.Default -}}
       {{- if ne $mainSite .Site -}}
         {{- $pages = ($pages | lang.Merge (where $mainSite.Pages "Section" $postSection)) -}}

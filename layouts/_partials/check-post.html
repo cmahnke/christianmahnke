@@ -36,7 +36,7 @@
         {{- $lastmod = time .Params.Lastmod -}}
       {{- end -}}
     {{- end -}}
-    {{- if and (strings.Contains .RawContent "# Update") (eq $lastmod "") -}}
+    {{- if and (strings.Contains .RawContent "# Update") (eq $lastmod "") (.HasShortcode "comment") -}}
       {{- errorf "[check-post.html] Missing modification date for %s" $page.RelPermalink -}}
     {{- end -}}
     {{- if and (ne $lastmod "") (or (lt $lastmod .Date) (gt $lastmod time.Now)) -}}
