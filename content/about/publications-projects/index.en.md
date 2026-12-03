@@ -79,6 +79,7 @@ See also <a id="grolink" href="//publications.goettingen-research-online.de/cris
   * [`tify-plugins`](https://cmahnke.github.io/tify-plugins/)
   * [`code-citation-lint`](https://cmahnke.github.io/code-citation-lint/)
   * [`coursereader`](https://cmahnke.github.io/coursereader/)
+  * [`resync-client`](https://cmahnke.github.io/resync-client/)
 * [Forum Wissen](https://www.forum-wissen.de/)
 * [Projects at the SUB Göttingen](https://web.archive.org/web/20260414023632/https://www.sub.uni-goettingen.de/kontakt/personen-a-z/personendetails/person/christian-mahnke/)
 
