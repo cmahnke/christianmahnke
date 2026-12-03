@@ -45,8 +45,9 @@ def parse_args(argv):
     )
     parser.add_argument(
         "post",
-        nargs="?",
-        help="Regenerate only the post matching this URL path segment, e.g. whalebone-arch-levin-park",
+        nargs="*",
+        help="Regenerate only the posts matching these URL path segments, e.g. "
+        "whalebone-arch-levin-park (multiple slugs allowed)",
     )
     parser.add_argument(
         "-f",
@@ -275,16 +276,16 @@ def pdf_path_for(html, pdf_name):
     return html.with_suffix(".pdf")
 
 
-def delete_matching_pdfs(docs_root, post, pdf_name="article"):
-    """Delete PDFs for a single post in the output-name mode in use.
+def delete_matching_pdfs(docs_root, posts, pdf_name="article"):
+    """Delete PDFs for the given posts in the output-name mode in use.
 
     Only the file matching the active mode is removed: in 'slug' mode the
     legacy article.pdf next to it is left untouched.
     """
     deleted = 0
-    name = f"{post}.pdf" if pdf_name == "slug" else PDF_NAME
+    name = f"{posts}.pdf" if pdf_name == "slug" else PDF_NAME
     for pdf in sorted(docs_root.rglob(name)):
-        if f"/{post}/" in pdf.as_posix():
+        if any(f"/{post}/" in pdf.as_posix() for post in posts):
             pdf.unlink()
             deleted += 1
     return deleted
@@ -382,11 +383,15 @@ def _zenodo_info(site_root, html_path, docs_root):
     return "", False
 
 
-def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_name="article", zenodo_only=False, dry_run=False):
+def collect_jobs(docs_root, posts, base_url, force=False, site_root=None, pdf_name="article", zenodo_only=False, dry_run=False):
+    """Collect conversion jobs from a built docs tree.
+
+    posts is a list of slug filters; an empty list collects every page.
+    """
     jobs = []
     skipped_existing = skipped_redirect = skipped_filter = skipped_zenodo = 0
     for html in sorted(docs_root.rglob(HTML_NAME)):
-        if post and f"/{post}/" not in html.as_posix():
+        if posts and not any(f"/{post}/" in html.as_posix() for post in posts):
             skipped_filter += 1
             continue
         pdf = pdf_path_for(html, pdf_name)
@@ -572,11 +577,14 @@ def main(argv=None):
             skipped_filter,
             skipped_zenodo,
         )
-        if args.post and args.zenodo and skipped_zenodo and not jobs:
-            logger.warning(
-                "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
-                args.post,
-            )
+        if args.post and args.zenodo:
+            jobs_by_slug = {job.html.parent.name for job in jobs}
+            for post in args.post:
+                if post not in jobs_by_slug:
+                    logger.warning(
+                        "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
+                        post,
+                    )
         return 0
 
     for tool in ("node", "hugo"):
@@ -607,7 +615,11 @@ def main(argv=None):
 
     if args.post:
         deleted = delete_matching_pdfs(docs_root, args.post, pdf_name=args.pdf_name)
-        logger.info("Single-post mode: regenerating only '%s' (%d existing PDF(s) deleted)", args.post, deleted)
+        logger.info(
+            "Selective mode: regenerating %s (%d existing PDF(s) deleted)",
+            ", ".join(f"'{post}'" for post in args.post),
+            deleted,
+        )
 
     jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
         docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT, pdf_name=args.pdf_name, zenodo_only=args.zenodo
@@ -622,11 +634,14 @@ def main(argv=None):
         skipped_filter,
         skipped_zenodo,
     )
-    if args.post and args.zenodo and skipped_zenodo and not jobs:
-        logger.warning(
-            "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
-            args.post,
-        )
+    if args.post and args.zenodo:
+        jobs_by_slug = {job.html.parent.name for job in jobs}
+        for post in args.post:
+            if post not in jobs_by_slug:
+                logger.warning(
+                    "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
+                    post,
+                )
 
     failures = convert_jobs(jobs, args)
     logger.info("Finished: %d converted, %d failed", len(jobs) - len(failures), len(failures))

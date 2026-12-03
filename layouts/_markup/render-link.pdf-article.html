@@ -1,4 +1,13 @@
 {{- $target := .Destination -}}
+{{- /* Footnotes print the URL as visible text, so a root-relative target
+    (e.g. /art-collection/) must be prefixed with the site base URL - the
+    bare path is unreadable in a PDF. The href gets the same absolute URL.
+    Absolute http(s), fragment (#), and mailto targets pass through. The
+    web renderer (render-link.html) is untouched. */ -}}
+{{- $displayTarget := $target -}}
+{{- if and (not (strings.HasPrefix $target "http")) (not (strings.HasPrefix $target "#")) (not (strings.HasPrefix $target "mailto:")) -}}
+    {{- $displayTarget = $target | absURL -}}
+{{- end -}}
 {{- $id := 1 -}}
 {{- $title := .Title -}}
 {{- if eq $title "" -}}
@@ -37,4 +46,4 @@
   {{- $footnoteText = . -}}
 {{- end -}}
 
-<a href="{{ $target | safeURL }}"{{ with $title}} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ $footnoteText }}: <a href="{{ $target | safeURL }}"{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ $target | safeURL }}</a></span>
+<a href="{{ $target | safeURL }}"{{ with $title}} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ $footnoteText }}: <a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a></span>

@@ -1,8 +1,8 @@
 {{- /* Print-only twin of details.html. In print, details are always expanded
  * statically, so the element itself is unnecessary: emit the same block as
- * a <div class="details"> with a <div class="details-summary"> title, which
- * renders identically via article-pdf.scss without any disclosure marker
- * or JS. The web shortcode (details.html, which stays <details>) is
+ * an <aside class="details"> with a <div class="details-summary"> title,
+ * which renders identically via article-pdf.scss without any disclosure
+ * marker or JS. The web shortcode (details.html, which stays <details>) is
  * untouched. Render the inner markdown through RenderString (so code fences
  * get chroma-highlighted exactly like the web output), then move any
  * shortcode markup that RenderString escaped back into the tree where the
@@ -32,19 +32,28 @@
   {{- $detailsClass = printf "%s %s" $detailsClass . -}}
 {{- end -}}
 
-<div class="{{ $detailsClass }}"
+{{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
+{{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
+{{- /* Code details (chroma div.highlight / bare pre, including code-fence
+    * wrapped shortcode text still pending twin resolution) are emitted as
+    * FLAT SIBLINGS of the summary instead of an <aside> wrapper. Vivliostyle
+    * measures a wrapping spanner as one unit for mid-page placement;
+    * summary + long code exceed a page, so the aside jumped to a fresh page
+    * and then fragmented right after the summary, stranding it alone on an
+    * otherwise empty page (ai-software-renovation p3/6/9,
+    * haptic-feedback p6). As direct children the summary stays with the
+    * preceding text and the code spanner (div.highlight / pre) fragments
+    * from the summary's page on. Non-code details keep the aside. */ -}}
+{{- if or (in $inner `<pre`) (in $inner `class="highlight"`) (in $inner `&lt;pre&gt;`) -}}
+<div class="details-summary">{{ $summary | .Page.RenderString }}</div>
+{{- $inner | safeHTML }}
+{{- else -}}
+<aside class="{{ $detailsClass }}"
   {{- with $name }} data-name="{{ . }}" {{- end }}
   {{- with $title }} title="{{ . }}" {{- end -}}
   {{- with $id }} data-id="{{ . }}" {{- end -}}
 >
   <div class="details-summary">{{ $summary | .Page.RenderString }}</div>
-  {{- /* Render markdown fences (chroma <pre>) through RenderString, then
-   * restore any shortcode that RenderString escaped: RenderString only
-   * resolves shortcodes it knows about in the current output segment, and
-   * leaves others as literal <pre><code> text with &lt; escapes. Un-escaping
-   * the entities exposes the shortcode text to Hugo's shortcode parser,
-   * which then resolves it through the print twin for that shortcode. */ -}}
-  {{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
-  {{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
-  {{ $inner | safeHTML }}
-</div>
+{{- $inner | safeHTML }}
+</aside>
+{{- end -}}

@@ -421,50 +421,69 @@ p {
           background-color: unset;
         }
 
-        /* The print twin renders expandables as .details divs (always
-           expanded, no collapsible state). Its structural rules mirror the
-           former <details>/<summary> rules so rendering stays the same: */
-        .details > :not(.details-summary) {
-          margin-left: 1rem;
-        }
+        /* The print twin renders expandables as .details asides (always
+            expanded, no collapsible state). Bare <pre> blocks and .details
+            blocks containing code span the full text width like
+            div.highlight does; plain .details without code stay in the
+            current column. The summary never straddles a page edge alone. */
+         .details {
+           break-inside: auto;
 
-        /* Code spans the full text width like div.highlight does. Bare <pre>
-           blocks and .details blocks containing code have to span
-           themselves: column-span only works on direct children of the
-           multicol container. Plain .details stay in the current column. */
-        > pre,
-        > .details:has(pre),
-        > .details:has(.highlight) {
-          column-span: all;
-          break-inside: auto;
-        }
+           > :not(.details-summary) {
+             margin-left: 1rem;
+           }
 
-        > .details:not(:has(pre), :has(.highlight)) {
-          break-inside: auto;
-        }
+           &:not(:has(pre), :has(.highlight)) {
+             break-inside: auto;
+           }
+         }
 
-        /* The print twin renders expandables as .details divs (always
-           expanded); summary carries the title and preserves the exact
-           spacing/column behaviour the former <summary> had. The block must
-           never straddle a page edge with only the summary painted on one
-           page and the body shifted to the next: a single fragment carrying
-           both keeps Vivliostyle from emitting that dangling empty page. */
-        .details {
-          break-inside: auto;
-        }
+         /* The print twin (details.pdf-article.html) emits code details as
+            FLAT SIBLINGS (summary div, then div.highlight / pre) instead of
+            an <aside> wrapper: Vivliostyle measured a wrapping spanner
+            (summary + code ~ 1 page) as a unit, jumped it to a fresh page
+            and fragmented right after the summary, stranding it alone on an
+            otherwise empty page (ai-software-renovation p3/6/9,
+            haptic-feedback p6). Flat, the code spanner fragments from the
+            summary's page on (validated with a minimal multicol repro).
+            These sibling rules preserve the aside look: code indented under
+            its summary. */
+         .details-summary + div.highlight,
+         .details-summary + pre {
+           margin-left: 1rem;
+         }
 
-        .details-summary {
-          break-inside: avoid;
-          break-after: avoid-column;
-        }
+         /* Code spans the full text width like div.highlight does. Bare <pre>
+            blocks have to span themselves: column-span only works on direct
+            children of the multicol container. */
+         > pre {
+           column-span: all;
+           break-inside: auto;
+         }
 
-        .details-summary:has(+ .highlight) {
-          break-inside: avoid;
-          break-after: avoid-column;
-          column-span: all;
-        }
+         .details-summary {
+           break-inside: avoid;
+           /* No break-after here on purpose: avoid-column AND avoid-page both
+              make Vivliostyle relocate the summary when the following code
+              spanner needs a fresh page - and when summary + code exceed one
+              page together, the relocation strands the summary alone on an
+              otherwise empty page (ai-software-renovation p3/6/9,
+              haptic-feedback p6; isolated to a 3-rule minimal repro:
+              summary avoid-after x div.highlight column-span x pre code
+              wrapping). Without break-after the summary stays with the
+              preceding text and the code fragments from its page on. */
+           /* break-before: avoid-page keeps the summary from OPENING a page:
+              after a run of full-width figures, the summary otherwise starts
+              the next page alone (its code spanner cannot follow mid-page)
+              - and during that failed placement Vivliostyle even discarded
+              the preceding figure (haptic-feedback: Abb. 9 missing, summary
+              stranded on an otherwise empty p6). Binding the summary to the
+              preceding content lets the figure + summary share the page top
+              and the code fragment below. */
+           break-before: avoid-page;
+         }
 
-        /* A heading that introduces a streetview box must stay in the same
+         /* A heading that introduces a streetview box must stay in the same
            full-width fragment: otherwise Vivliostyle fragments heading +
            box into the following column context and prints the frame at
            column width (art-deco p4/p7, sielken p4: 250pt instead of

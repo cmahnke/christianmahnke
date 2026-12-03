@@ -49,13 +49,13 @@ cascade:
         <ul class="artists-toc" role="list">
           <li><a href="/en/art-collection/goettingen/">Göttingen</a></li>
           <li><a href="/en/art-collection/niedersachsen/">Lower Saxony</a></li>
-          <li><a href="/art-collection/czechia/">Czechia</a></li>
+          <li><a href="/en/art-collection/czechia/">Czechia</a></li>
         </ul>
       </div>
       <div class="toc-group">
         <h2 class="toc-header">Other:</h2>
         <ul class="artists-toc" role="list">
-          <li><a href="/art-collection/unknownartist/">Works by unknown artists</a></li>
+          <li><a href="/en/art-collection/unknownartist/">Works by unknown artists</a></li>
         </ul>
       </div>
     </div>
