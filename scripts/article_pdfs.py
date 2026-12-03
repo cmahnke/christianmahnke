@@ -72,6 +72,25 @@ def parse_args(argv):
         help="Additionally run the verapdf binary (must be on the PATH) against every PDF",
     )
     parser.add_argument(
+        "--zenodo",
+        action="store_true",
+        help="Only convert posts enabled for Zenodo (zenodo.publish: true in every "
+        "language version, the same rule scripts/zenodo.py applies for uploads)",
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="Print the output PDF path of every file as it is created (instead of "
+        "the progress bar); stdout stays pipeable, logs go to stderr",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Only print the PDFs that would be created (based on the current build "
+        "in --docs-dir, honoring --zenodo, --force and <post>) and exit - no hugo "
+        "run, no conversion",
+    )
+    parser.add_argument(
         "--pixel-ratio",
         type=float,
         default=2.0,
@@ -273,33 +292,69 @@ def pairwise_order_key(html, docs_root):
     return html.parent.name.lower(), language, html.as_posix()
 
 
-def _zenodo_struct_doi(site_root, html_path, docs_root):
-    """Return the Zenodo struct DOI (front matter zenodo.doi) for a built article page.
+_ZENODO_CONFIG_CACHE = {}
+_ZENODO_CONTENT_CACHE = {}
 
-    This is the only DOI source article_pdfs.py uses. Front matter is read
-    via PyHugo's Content like zenodo.py does. Returns '' when the post has
-    no zenodo struct DOI (params.doi and body DOI links are never used).
+
+def _zenodo_conf(site_root):
+    """Cached PyHugo Config for a site root."""
+    key = str(site_root)
+    if key not in _ZENODO_CONFIG_CACHE:
+        from PyHugo import Config
+
+        _ZENODO_CONFIG_CACHE[key] = Config(str(site_root))
+    return _ZENODO_CONFIG_CACHE[key]
+
+
+def _zenodo_content(site_root, sub_path):
+    """Cached PyHugo posts for a site root and content sub path.
+
+    Content is a one-shot iterator (its __next__ mutates iterPos), so the
+    posts are materialized into a list once and that list is reused.
+    """
+    key = (str(site_root), sub_path)
+    if key not in _ZENODO_CONTENT_CACHE:
+        from PyHugo import Content
+
+        conf = _zenodo_conf(site_root)
+        _ZENODO_CONTENT_CACHE[key] = list(Content(str(site_root / conf.contentDir()), sub_path=sub_path, config=conf, sections=False))
+    return _ZENODO_CONTENT_CACHE[key]
+
+
+def _zenodo_info(site_root, html_path, docs_root):
+    """Return (Zenodo struct DOI, publish flag) for a built article page.
+
+    The DOI is the front matter zenodo.doi only (params.doi and body DOI
+    links are never used). The publish flag is True only when every language
+    version carries `zenodo.publish: true`, mirroring zenodo.py's upload
+    rule. Front matter is read via PyHugo's Content like zenodo.py does.
+    Returns ('', False) when the post or its zenodo metadata cannot be read.
     """
     try:
         sys.path.append(str(REPO_ROOT / "themes" / "projektemacher-base" / "scripts"))
-        from PyHugo import Config, Content
+        from PyHugo import Config  # noqa: F401  (availability check, real use in _zenodo_conf)
     except Exception as exc:
-        logger.debug("PyHugo unavailable for Zenodo DOI lookup: %s", exc)
-        return ""
+        logger.debug("PyHugo unavailable for Zenodo lookup: %s", exc)
+        return "", False
     try:
-        conf = Config(str(site_root))
-        # sub_path is the first component below content (e.g. 'post')
+        conf = _zenodo_conf(site_root)
+        # sub_path is the first non-language component below the output root
+        # (e.g. 'post'); language-prefixed output dirs (docs/en/post/...) start
+        # with the language code, which Content does not filter by.
         try:
             rel = html_path.relative_to(docs_root)
-            sub_path = rel.parts[0] if len(rel.parts) > 1 else "post"
+            candidates = rel.parts[:-2] if len(rel.parts) > 2 else ()
+            sub_path = next((p for p in candidates if p not in conf.langs), "post")
         except ValueError:
             sub_path = "post"
-        content = Content(str(site_root / conf.contentDir()), sub_path=sub_path, config=conf, sections=False)
+        content = _zenodo_content(site_root, sub_path)
         for post in content:
             # Match by output dir (post/{slug}/article.html)
             try:
                 outputs = post.getOutputDirs()
                 if any(Path(p).resolve() == html_path.parent.resolve() for p in outputs.values()):
+                    doi = ""
+                    publish = {}
                     for lang in conf.langs:
                         try:
                             metadata = post.getMetadata(lang)
@@ -310,19 +365,22 @@ def _zenodo_struct_doi(site_root, html_path, docs_root):
                             params = metadata.get("params")
                             if isinstance(params, dict) and isinstance(params.get("zenodo"), dict):
                                 block = params["zenodo"]
-                        if isinstance(block, dict) and block.get("doi"):
-                            return str(block["doi"]).strip()
-                    return ""
+                        if not isinstance(block, dict):
+                            continue
+                        if not doi and block.get("doi"):
+                            doi = str(block["doi"]).strip()
+                        publish[lang] = block.get("publish") is True
+                    return doi, all(publish.get(lang) is True for lang in conf.langs)
             except Exception:
                 continue
     except Exception as exc:
-        logger.debug("Zenodo DOI lookup failed for '%s': %s", repo_relative(html_path), exc)
-    return ""
+        logger.debug("Zenodo lookup failed for '%s': %s", repo_relative(html_path), exc)
+    return "", False
 
 
-def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_name="article"):
+def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_name="article", zenodo_only=False, dry_run=False):
     jobs = []
-    skipped_existing = skipped_redirect = skipped_filter = 0
+    skipped_existing = skipped_redirect = skipped_filter = skipped_zenodo = 0
     for html in sorted(docs_root.rglob(HTML_NAME)):
         if post and f"/{post}/" not in html.as_posix():
             skipped_filter += 1
@@ -333,15 +391,21 @@ def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_nam
                 skipped_existing += 1
                 logger.debug("Skipping '%s' (already exists)", repo_relative(pdf))
                 continue
-            pdf.unlink()
-            logger.debug("Removing existing '%s'", repo_relative(pdf))
+            # Dry runs list the PDF as "would be created" but never touch the file.
+            if not dry_run:
+                pdf.unlink()
+                logger.debug("Removing existing '%s'", repo_relative(pdf))
         text = html.read_text(encoding="utf-8", errors="replace")
         if 'http-equiv="refresh"' in text:
             skipped_redirect += 1
             logger.debug("Skipping '%s' (alias redirect page)", repo_relative(html))
             continue
         # Zenodo struct DOI only: never params.doi, never a body DOI link.
-        doi = _zenodo_struct_doi(site_root, html, docs_root) if site_root is not None else ""
+        doi, zenodo_enabled = _zenodo_info(site_root, html, docs_root) if site_root is not None else ("", False)
+        if zenodo_only and site_root is not None and not zenodo_enabled:
+            skipped_zenodo += 1
+            logger.debug("Skipping '%s' (not enabled for Zenodo)", repo_relative(html))
+            continue
         jobs.append(
             Job(
                 html=html,
@@ -351,7 +415,7 @@ def collect_jobs(docs_root, post, base_url, force=False, site_root=None, pdf_nam
             )
         )
     jobs.sort(key=lambda job: pairwise_order_key(job.html, docs_root))
-    return jobs, skipped_existing, skipped_redirect, skipped_filter
+    return jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo
 
 
 def docs_prefix(args):
@@ -427,6 +491,25 @@ def convert_jobs(jobs, args):
                 logger.error("Error converting '%s'", repo_relative(job.html))
                 failures.append(job)
         return failures
+    if args.list:
+        # Progress-bar-free listing mode: print every created PDF to stdout
+        # (pipeable), keep logs on stderr.
+        for job in jobs:
+            result = subprocess.run(
+                build_command(job, args),
+                cwd=REPO_ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            if result.returncode == 0:
+                write_custom_properties(job)
+                verify_doi_links(job.html, job.pdf, job)
+                print(repo_relative(job.pdf), flush=True)
+            else:
+                logger.error("Error converting '%s':\n%s", repo_relative(job.html), result.stdout)
+                failures.append(job)
+        return failures
     with logging_redirect_tqdm():
         bar = tqdm(jobs, unit="pdf", desc="Converting")
         for job in bar:
@@ -457,6 +540,36 @@ def main(argv=None):
         format="%(levelname)s: %(message)s",
     )
 
+    docs_root = Path(args.docs_dir).resolve() if Path(args.docs_dir).is_absolute() else (REPO_ROOT / args.docs_dir).resolve()
+
+    if args.dry_run:
+        # Dry run works without node/hugo: inspect the current build, list
+        # what would be converted, exit.
+        if not docs_root.is_dir():
+            logger.error("Docs directory '%s' not found - run a build first", repo_relative(docs_root))
+            return 1
+        jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
+            docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT,
+            pdf_name=args.pdf_name, zenodo_only=args.zenodo, dry_run=True,
+        )
+        for job in jobs:
+            print(repo_relative(job.pdf))
+        logger.info(
+            "Dry run: %d PDF(s) would be created, %d already exist, %d alias redirect page(s), "
+            "%d filtered, %d not Zenodo-enabled",
+            len(jobs),
+            skipped_existing,
+            skipped_redirect,
+            skipped_filter,
+            skipped_zenodo,
+        )
+        if args.post and args.zenodo and skipped_zenodo and not jobs:
+            logger.warning(
+                "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
+                args.post,
+            )
+        return 0
+
     for tool in ("node", "hugo"):
         if shutil.which(tool) is None:
             logger.error("'%s' not found on the PATH", tool)
@@ -465,15 +578,17 @@ def main(argv=None):
         logger.error("vivliostyle-batch-cli not found at '%s', run 'npm install' first", repo_relative(BATCH_CLI))
         return 1
 
-    docs_root = Path(args.docs_dir).resolve() if Path(args.docs_dir).is_absolute() else (REPO_ROOT / args.docs_dir).resolve()
-
     if docs_root.is_dir() and not args.force and not args.post:
-        jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, site_root=REPO_ROOT, pdf_name=args.pdf_name)
+        jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
+            docs_root, args.post, args.base_url, site_root=REPO_ROOT, pdf_name=args.pdf_name, zenodo_only=args.zenodo
+        )
         if not jobs:
             logger.info(
-                "Nothing to do: %d article page(s) already have PDFs, %d alias redirect page(s) skipped - skipping hugo",
+                "Nothing to do: %d article page(s) already have PDFs, %d alias redirect page(s) skipped, "
+                "%d not Zenodo-enabled - skipping hugo",
                 skipped_existing,
                 skipped_redirect,
+                skipped_zenodo,
             )
             return 0
         logger.info("%d article page(s) without PDF found in '%s' - running hugo first", len(jobs), repo_relative(docs_root))
@@ -485,15 +600,24 @@ def main(argv=None):
         deleted = delete_matching_pdfs(docs_root, args.post, pdf_name=args.pdf_name)
         logger.info("Single-post mode: regenerating only '%s' (%d existing PDF(s) deleted)", args.post, deleted)
 
-    jobs, skipped_existing, skipped_redirect, skipped_filter = collect_jobs(docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT, pdf_name=args.pdf_name)
+    jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
+        docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT, pdf_name=args.pdf_name, zenodo_only=args.zenodo
+    )
     logger.info(
-        "Searching '%s' for 'article.html': %d to convert, %d already exist, %d alias redirect page(s), %d filtered",
+        "Searching '%s' for 'article.html': %d to convert, %d already exist, %d alias redirect page(s), "
+        "%d filtered, %d not Zenodo-enabled",
         repo_relative(docs_root),
         len(jobs),
         skipped_existing,
         skipped_redirect,
         skipped_filter,
+        skipped_zenodo,
     )
+    if args.post and args.zenodo and skipped_zenodo and not jobs:
+        logger.warning(
+            "Post '%s' is not enabled for Zenodo (zenodo.publish: true missing in at least one language version)",
+            args.post,
+        )
 
     failures = convert_jobs(jobs, args)
     logger.info("Finished: %d converted, %d failed", len(jobs) - len(failures), len(failures))
