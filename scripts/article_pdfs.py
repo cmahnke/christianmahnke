@@ -72,23 +72,27 @@ def parse_args(argv):
         help="Additionally run the verapdf binary (must be on the PATH) against every PDF",
     )
     parser.add_argument(
+        "-z",
         "--zenodo",
         action="store_true",
         help="Only convert posts enabled for Zenodo (zenodo.publish: true in every "
         "language version, the same rule scripts/zenodo.py applies for uploads)",
     )
     parser.add_argument(
+        "-l",
         "--list",
         action="store_true",
         help="Print the output PDF path of every file as it is created (instead of "
         "the progress bar); stdout stays pipeable, logs go to stderr",
     )
     parser.add_argument(
+        "-n",
         "--dry-run",
         action="store_true",
         help="Only print the PDFs that would be created (based on the current build "
         "in --docs-dir, honoring --zenodo, --force and <post>) and exit - no hugo "
-        "run, no conversion",
+        "run, no conversion. Combined with --list the full target set is printed, "
+        "including PDFs that already exist",
     )
     parser.add_argument(
         "--pixel-ratio",
@@ -548,17 +552,22 @@ def main(argv=None):
         if not docs_root.is_dir():
             logger.error("Docs directory '%s' not found - run a build first", repo_relative(docs_root))
             return 1
+        # With --list the full target set is printed, including PDFs that
+        # already exist; without it only the missing PDFs (what a real run
+        # without --force would convert). dry_run=True guarantees collect_jobs
+        # never deletes existing files.
         jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
-            docs_root, args.post, args.base_url, args.force, site_root=REPO_ROOT,
+            docs_root, args.post, args.base_url, args.force or args.list, site_root=REPO_ROOT,
             pdf_name=args.pdf_name, zenodo_only=args.zenodo, dry_run=True,
         )
         for job in jobs:
             print(repo_relative(job.pdf))
+        existing = sum(1 for job in jobs if job.pdf.exists()) if args.list else skipped_existing
         logger.info(
             "Dry run: %d PDF(s) would be created, %d already exist, %d alias redirect page(s), "
             "%d filtered, %d not Zenodo-enabled",
             len(jobs),
-            skipped_existing,
+            existing,
             skipped_redirect,
             skipped_filter,
             skipped_zenodo,
