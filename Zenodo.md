@@ -161,7 +161,9 @@ The templates involved:
 ### 2. PDF generation: `scripts/article_pdfs.py`
 
 After the segmented Hugo build the script searches `docs/` (the `publishDir`) for every
-`article.html` and converts each one to `article.pdf` via `vivliostyle-batch-cli`:
+`article.html` and converts each one to a PDF via `vivliostyle-batch-cli`. The default
+output name is `<slug>.pdf` (named after the post directory); the legacy `article.pdf`
+naming is available with `--pdf-name article`:
 
 ```shell
 npx vivliostyle-batch-cli -i "$html_file" --static /:./docs/ \
@@ -213,7 +215,8 @@ For a post without a `zenodo.doi`/`deposition_id` the script runs three steps in
    (`create_zenodo(..., publish=False)`). The response contains the reserved DOI
    (`10.5281/zenodo.XXXXXX` in production, `10.5072/...` on the sandbox), which only
    becomes resolvable once the deposit is published
-2. **Patch**: every `article.pdf` of the post is rewritten **in place** with
+2. **Patch**: every generated PDF of the post (`<slug>.pdf` by default,
+   legacy `article.pdf`) is rewritten **in place** with
    [pikepdf](https://pikepdf.readthedocs.io/): XMP `dc:identifier` gets `doi:{doi}`
    (matching the `vivliostyle-batch-cli` form so CI rebuilds don't churn), plus
    `dc:title`, `dc:creator`, `dc:description` and `pdf:Keywords`; DocInfo

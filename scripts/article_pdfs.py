@@ -126,10 +126,11 @@ def parse_args(argv):
     )
     parser.add_argument(
         "--pdf-name",
-        default="article",
+        default="slug",
         choices=("article", "slug"),
-        help="Output file name: 'article' (article.pdf) or 'slug' (<slug>.pdf). "
-        "'slug' uses the post directory name. (default: %(default)s)",
+        help="Output file name: 'slug' names the PDF after the post directory "
+        "(<slug>.pdf, the default) or 'article' keeps the legacy article.pdf "
+        "next to the HTML. (default: %(default)s)",
     )
     args = parser.parse_args(argv)
     if args.pixel_ratio is not None and args.pixel_ratio <= 0:
@@ -276,15 +277,23 @@ def pdf_path_for(html, pdf_name):
     return html.with_suffix(".pdf")
 
 
-def delete_matching_pdfs(docs_root, posts, pdf_name="article"):
+def delete_matching_pdfs(docs_root, posts, pdf_name="slug"):
     """Delete PDFs for the given posts in the output-name mode in use.
 
-    Only the file matching the active mode is removed: in 'slug' mode the
-    legacy article.pdf next to it is left untouched.
+    In 'slug' mode each post's <slug>.pdf is removed per post (a single glob
+    cannot cover multiple slugs); in 'article' mode the article.pdf files
+    are removed. Only the file matching the active mode is touched: the
+    other naming's files are left untouched.
     """
     deleted = 0
-    name = f"{posts}.pdf" if pdf_name == "slug" else PDF_NAME
-    for pdf in sorted(docs_root.rglob(name)):
+    if pdf_name == "slug":
+        for post in posts:
+            for pdf in sorted(docs_root.rglob(f"{post}.pdf")):
+                if f"/{post}/" in pdf.as_posix():
+                    pdf.unlink()
+                    deleted += 1
+        return deleted
+    for pdf in sorted(docs_root.rglob(PDF_NAME)):
         if any(f"/{post}/" in pdf.as_posix() for post in posts):
             pdf.unlink()
             deleted += 1
@@ -383,7 +392,7 @@ def _zenodo_info(site_root, html_path, docs_root):
     return "", False
 
 
-def collect_jobs(docs_root, posts, base_url, force=False, site_root=None, pdf_name="article", zenodo_only=False, dry_run=False):
+def collect_jobs(docs_root, posts, base_url, force=False, site_root=None, pdf_name="slug", zenodo_only=False, dry_run=False):
     """Collect conversion jobs from a built docs tree.
 
     posts is a list of slug filters; an empty list collects every page.

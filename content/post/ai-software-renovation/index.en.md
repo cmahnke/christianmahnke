@@ -49,7 +49,7 @@ Decisions that might be considered controversial (“opinionated”), such as th
 
 ### The Beginning
 
-Firstly, streamlining the user interface (we only need the viewer) and modernising the infrastructure
+Firstly, streamlining the user interface (we only need the viewer) and modernising the infrastructure:
 
 {{< details summary="Prompt" >}}
 ```markdown
@@ -150,7 +150,7 @@ After each step, commit to the working Git branch. Use subagents
 ```
 {{< /details >}}
 
-And then there were the existing issues; the result here was a list that could then be worked through in groups
+And then there were the existing issues; the result here was a list that could then be worked through in groups:
 
 {{< details summary="Prompt" >}}
 ```markdown

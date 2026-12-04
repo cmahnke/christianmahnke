@@ -449,8 +449,19 @@ p {
             These sibling rules preserve the aside look: code indented under
             its summary. */
          .details-summary + div.highlight,
-         .details-summary + pre {
+         .details-summary + pre,
+         .details-summary + table {
            margin-left: 1rem;
+         }
+
+         /* A details whose content BEGINS with a full-width element (code,
+            table - flagged details-summary-fullwidth by the print twin)
+            gets its summary spanned across the full text width too: an
+            in-column title directly above a full-width block reads as a
+            layout error. The spanner summary is small and starts mid-page
+            like any spanner; break-before/break-inside below still apply. */
+         .details-summary-fullwidth {
+           column-span: all;
          }
 
          /* Code spans the full text width like div.highlight does. Bare <pre>
@@ -463,6 +474,11 @@ p {
 
          .details-summary {
            break-inside: avoid;
+           /* Bold, centred within its column: the summary is a title for the
+              expandable block below it (both variants: the flat code-details
+              sibling and the non-code aside child share this class). */
+           font-weight: bold;
+           text-align: center;
            /* No break-after here on purpose: avoid-column AND avoid-page both
               make Vivliostyle relocate the summary when the following code
               spanner needs a fresh page - and when summary + code exceed one
@@ -489,12 +505,36 @@ p {
            column width (art-deco p4/p7, sielken p4: 250pt instead of
            500pt). Scoped to :has() adjacency, so headings before <pre> or
            text-only transitions are unaffected. */
-        h1:has(+ .streetview-print-box),
-        h2:has(+ .streetview-print-box),
-        h3:has(+ .streetview-print-box) {
-          column-span: all;
-          break-inside: avoid;
-        }
+         h1:has(+ .streetview-print-box),
+         h2:has(+ .streetview-print-box),
+         h3:has(+ .streetview-print-box) {
+           column-span: all;
+           break-inside: avoid;
+         }
+
+         /* Same pattern for tables: tables are column-span: all spanners, so
+            a heading directly above a table must span too - otherwise it
+            prints in-column above the full-width table (json-compression:
+            'Ergebnisse' in the right column above the full-width results
+            table). */
+         h1:has(+ table),
+         h2:has(+ table),
+         h3:has(+ table),
+         h4:has(+ table) {
+           column-span: all;
+           break-inside: avoid;
+         }
+
+         /* A heading directly after a table must not add its top margin on
+            top of the table's own 12pt margin - the double gap below the
+            full-width table read as a broken layout (json-compression:
+            'Einbindung' ~35pt below the table). */
+         table + h1,
+         table + h2,
+         table + h3,
+         table + h4 {
+           margin-top: 0;
+         }
 
         figure {
           height: auto;
@@ -854,10 +894,18 @@ p {
            the end/right edge in print: the web sheet sets text-align: end
            under .post, but article-pdf.scss never imports zenodo.scss, so
            the print build needs its own rule. break-inside: avoid keeps the
-           badge image and its footnote call on the same line fragment. */
+           badge image and its footnote call on the same line fragment. The
+           footnote itself is a block and left-aligned: text-align: end on
+           the badge div would otherwise right-align the DOI footnote text,
+           which reads wrong (iiif-community-call-15.1.2025 p1). */
         .zenodo-badge {
           text-align: end;
           break-inside: avoid;
+
+          .footnote {
+            display: block;
+            text-align: left;
+          }
 
           a {
             &:before,

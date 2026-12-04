@@ -49,7 +49,7 @@ Auf Aktionen die eher kontrovers sein könnten ("Opinionated") wie spezifische F
 
 ### Der Anfang
 
-Erstmal die Reduktion der Oberfläche (wir brauchen nur den Viewer) sowie Modernisierung der Infrastruktur
+Erstmal die Reduktion der Oberfläche (wir brauchen nur den Viewer) sowie Modernisierung der Infrastruktur:
 
 {{< details summary="Prompt" >}}
 ```markdown
@@ -150,7 +150,7 @@ After each step, commit to the working Git branch. Use subagents
 ```
 {{< /details >}}
 
-Und dann die bestehenden Issues, hier war das Ergebnis eine Liste die dann in Gruppen abgearbeitet werden konnte
+Und dann die bestehenden Issues, hier war das Ergebnis eine Liste die dann in Gruppen abgearbeitet werden konnte:
 
 {{< details summary="Prompt" >}}
 ```markdown

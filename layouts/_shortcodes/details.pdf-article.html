@@ -34,18 +34,32 @@
 
 {{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
 {{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
+{{- /* Full-width starters: when the details content BEGINS with an element
+    * that prints full width (chroma div.highlight, bare pre, table), the
+    * summary is flagged details-summary-fullwidth so the print sheet spans
+    * it across the full text width - an in-column title above a full-width
+    * block reads as a layout error (ai-software-renovation: 'Prompt'
+    * in-column above full-width prompt code). */ -}}
+{{- $trimmedInner := strings.TrimLeft " \n\t" $inner -}}
+{{- $fullwidthStart := false -}}
+{{- if or (strings.HasPrefix $trimmedInner "<pre") (strings.HasPrefix $trimmedInner `<div class="highlight"`) (strings.HasPrefix $trimmedInner "<table") -}}
+  {{- $fullwidthStart = true -}}
+{{- end -}}
 {{- /* Code details (chroma div.highlight / bare pre, including code-fence
-    * wrapped shortcode text still pending twin resolution) are emitted as
-    * FLAT SIBLINGS of the summary instead of an <aside> wrapper. Vivliostyle
-    * measures a wrapping spanner as one unit for mid-page placement;
-    * summary + long code exceed a page, so the aside jumped to a fresh page
-    * and then fragmented right after the summary, stranding it alone on an
-    * otherwise empty page (ai-software-renovation p3/6/9,
-    * haptic-feedback p6). As direct children the summary stays with the
-    * preceding text and the code spanner (div.highlight / pre) fragments
-    * from the summary's page on. Non-code details keep the aside. */ -}}
-{{- if or (in $inner `<pre`) (in $inner `class="highlight"`) (in $inner `&lt;pre&gt;`) -}}
-<div class="details-summary">{{ $summary | .Page.RenderString }}</div>
+    * wrapped shortcode text still pending twin resolution) and table
+    * details are emitted as FLAT SIBLINGS of the summary instead of an
+    * <aside> wrapper: Vivliostyle measures a wrapping spanner as one unit
+    * for mid-page placement; summary + long code exceed a page, so the
+    * aside jumped to a fresh page and then fragmented right after the
+    * summary, stranding it alone on an otherwise empty page
+    * (ai-software-renovation p3/6/9, haptic-feedback p6). As direct
+    * children the summary stays with the preceding text and the code
+    * spanner (div.highlight / pre) fragments from the summary's page on.
+    * Tables are spanners too (column-span: all), which only takes effect
+    * on direct children of the multicol container. Non-code details keep
+    * the aside. */ -}}
+{{- if or (in $inner `<pre`) (in $inner `class="highlight"`) (in $inner `&lt;pre&gt;`) (in $inner `<table`) -}}
+<div class="details-summary{{ if $fullwidthStart }} details-summary-fullwidth{{ end }}">{{ $summary | .Page.RenderString }}</div>
 {{- $inner | safeHTML }}
 {{- else -}}
 <aside class="{{ $detailsClass }}"
