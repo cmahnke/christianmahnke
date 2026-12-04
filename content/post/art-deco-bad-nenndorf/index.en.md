@@ -47,21 +47,17 @@ As I was already on my way back, there are no photos of my own here, only views 
 
 ## Hidden
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215847229!6m8!1m7!1sqi8cu3ogfTxQSXU6P_ZnKw!2m2!1d52.33683922810668!2d9.373466681609143!3f156.027169235938!4f5.261160305715407!5f2.1520668737983963" >}}
+{{< html/iframe-consent caption="Location: Rodenberger Allee 1" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215847229!6m8!1m7!1sqi8cu3ogfTxQSXU6P_ZnKw!2m2!1d52.33683922810668!2d9.373466681609143!3f156.027169235938!4f5.261160305715407!5f2.1520668737983963" caption="Location: Rodenberger Allee 1" >}}
 {{< /html/iframe-consent >}}
-
-**Location**: Rodenberger Allee 1,
 
 This ornament is rather hidden and only visible from a side street. The arrangement and the surrounding marble wall with rounded edges are also very unusual. The arrangement is most likely not original. It is possible that the reliefs were removed prior to a refurbishment or renovation and arranged in this way so that they could continue to be displayed.
 
 ## Transformed beyond recognition
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791216089173!6m8!1m7!1s9Ebsj0EfQC4Gtz6LHlEWuA!2m2!1d52.33441180687893!2d9.386648438908944!3f174.71798146288518!4f1.8139261467566854!5f2.9365095097190896" >}}
+{{< html/iframe-consent caption="Location: Buchenallee 13" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791216089173!6m8!1m7!1s9Ebsj0EfQC4Gtz6LHlEWuA!2m2!1d52.33441180687893!2d9.386648438908944!3f174.71798146288518!4f1.8139261467566854!5f2.9365095097190896" caption="Location: Buchenallee 13" >}}
 {{< /html/iframe-consent >}}
-
-**Location**: Buchenallee 13
 
 Apart from the ornate entrance, this building, too, looks considerably newer, perhaps dating from the 1990s. If it was a conversion, then the alterations were far more extensive than in the previous example, as can be seen from the window lintels.
 
@@ -81,8 +77,8 @@ And that’s when I asked myself: **“Could it be that architectural style elem
 
 Hindenburgstraße begins across from the Parkhotel Deutsches Haus. The buildings at numbers 2 through 10 feature authentic Art Deco facade elements.
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791331662025!6m8!1m7!1spOm36qZiRQvb2XZ6Ll1SXA!2m2!1d52.33768829490916!2d9.373323823402233!3f304.6748396168073!4f0.2720734960570894!5f1.1924812503605782" >}}
+{{< html/iframe-consent caption="Location: Hindenburgstraße 2–10" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791331662025!6m8!1m7!1spOm36qZiRQvb2XZ6Ll1SXA!2m2!1d52.33768829490916!2d9.373323823402233!3f304.6748396168073!4f0.2720734960570894!5f1.1924812503605782" caption="Location: Hindenburgstraße 2–10" >}}
 {{< /html/iframe-consent >}}
 
 ## Epilog

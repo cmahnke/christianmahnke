@@ -505,12 +505,15 @@ p {
            column width (art-deco p4/p7, sielken p4: 250pt instead of
            500pt). Scoped to :has() adjacency, so headings before <pre> or
            text-only transitions are unaffected. */
-         h1:has(+ .streetview-print-box),
-         h2:has(+ .streetview-print-box),
-         h3:has(+ .streetview-print-box) {
-           column-span: all;
-           break-inside: avoid;
-         }
+        h1:has(+ .streetview-print-box),
+        h2:has(+ .streetview-print-box),
+        h3:has(+ .streetview-print-box),
+        h1:has(+ .streetview-figure),
+        h2:has(+ .streetview-figure),
+        h3:has(+ .streetview-figure) {
+          column-span: all;
+          break-inside: avoid;
+        }
 
          /* Same pattern for tables: tables are column-span: all spanners, so
             a heading directly above a table must span too - otherwise it
@@ -688,6 +691,19 @@ p {
             max-width: none !important;
             border: 0;
             display: block;
+          }
+        }
+
+        /* Captioned streetview embed (streetview.pdf-article.html with
+           caption=): the print box nests inside a figure, which the generic
+           figure rules above already span/keep unbroken; the caption renders
+           as a numbered figure caption via the figcaption rules below. Reset
+           the box margin so it does not stack with the figure margin, and
+           neutralize its now-inert column-span explicitly. */
+        .streetview-figure {
+          .streetview-print-box {
+            margin: 0 !important;
+            column-span: none;
           }
         }
 

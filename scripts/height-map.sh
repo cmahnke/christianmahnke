@@ -12,6 +12,7 @@ OS="`uname`"
 case "$OS" in
   'Darwin')
     SED=gsed
+    export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
     ;;
   'Linux')
     SED=sed

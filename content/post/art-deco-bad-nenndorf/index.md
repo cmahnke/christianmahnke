@@ -47,21 +47,17 @@ Da ich mich bereits auf der Rückreise befand, gibt es hier keine eigenen Fotos,
 
 ## Versteckt
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215847229!6m8!1m7!1sqi8cu3ogfTxQSXU6P_ZnKw!2m2!1d52.33683922810668!2d9.373466681609143!3f156.027169235938!4f5.261160305715407!5f2.1520668737983963" >}}
+{{< html/iframe-consent caption="Standort: Rodenberger Allee 1" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215847229!6m8!1m7!1sqi8cu3ogfTxQSXU6P_ZnKw!2m2!1d52.33683922810668!2d9.373466681609143!3f156.027169235938!4f5.261160305715407!5f2.1520668737983963" caption="Standort: Rodenberger Allee 1" >}}
 {{< /html/iframe-consent >}}
-
-**Standort**: Rodenberger Allee 1,
 
 Dieses Ornament ist ziemlich versteckt und nur von einer Seitenstraße aus sichtbar. Auch die Anordnung und die umgehende Wand aus Marmor mit abgerundeten Kanten sind sehr ungewöhnlich. Die Anordnung ist höchstwahrscheinlich nicht original. Eventuell wurden die Reliefs vor einem Umbau bzw. einer Renovierung abgenommen und in dieser Form arrangiert, um sie weiterhin präsentieren zu können.
 
 ## Bis zur Unkenntlichkeit überformt
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791216089173!6m8!1m7!1s9Ebsj0EfQC4Gtz6LHlEWuA!2m2!1d52.33441180687893!2d9.386648438908944!3f174.71798146288518!4f1.8139261467566854!5f2.9365095097190896" >}}
+{{< html/iframe-consent caption="Standort: Buchenallee 13" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791216089173!6m8!1m7!1s9Ebsj0EfQC4Gtz6LHlEWuA!2m2!1d52.33441180687893!2d9.386648438908944!3f174.71798146288518!4f1.8139261467566854!5f2.9365095097190896" caption="Standort: Buchenallee 13" >}}
 {{< /html/iframe-consent >}}
-
-**Standort**: Buchenallee 13
 
 Auch dieses Gebäude sieht, abgesehen vom ornamentierten Eingang, deutlich jünger aus, vielleicht aus den 1990er Jahren. Wenn es sich um einen Umbau handelte, dann war dieser deutlich tiefgreifender als im vorherigen Beispiel, wie man an den Fensterstürzen erkennt.
 
@@ -81,8 +77,8 @@ Und da stellte ich mir die Frage: **"Kann es sein, dass in Bad Nenndorf einfach 
 
 Gegenüber dem Parkhotel Deutsches Haus beginnt die Hindenburgstraße. Dort befinden sich an den Häusern mit den Hausnummern 2 bis 10 authentische Art-déco-Fassadenelemente.
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791331662025!6m8!1m7!1spOm36qZiRQvb2XZ6Ll1SXA!2m2!1d52.33768829490916!2d9.373323823402233!3f304.6748396168073!4f0.2720734960570894!5f1.1924812503605782" >}}
+{{< html/iframe-consent caption="Standort: Hindenburgstraße 2–10" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791331662025!6m8!1m7!1spOm36qZiRQvb2XZ6Ll1SXA!2m2!1d52.33768829490916!2d9.373323823402233!3f304.6748396168073!4f0.2720734960570894!5f1.1924812503605782" caption="Standort: Hindenburgstraße 2–10" >}}
 {{< /html/iframe-consent >}}
 
 ## Epilog

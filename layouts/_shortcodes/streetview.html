@@ -7,7 +7,23 @@
  *   url=        maps embed (@/pb grammar) or streetview URL
  *   lat= lng= pano= heading= pitch=   explicit override (win over url)
  *   style=      iframe style attribute (default "border:0;")
+ *   caption=    optional figure caption below the embed (styled like an
+ *               image caption, visible together with the embed after
+ *               consent; the print twin renders it below the print box);
+ *               markdown allowed
  * preview= is NOT handled here; it belongs to the outer
  * html/iframe-consent wrapper (e.g. marmolada). */}}
 {{- $vars := partial "functions/streetview-vars.html" . -}}
-<iframe src="https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s{{ $vars.pano }}!2m2!1d{{ $vars.lat }}!2d{{ $vars.lng }}!3f{{ $vars.heading }}!4f{{ $vars.pitch }}!5f2" width="100%" height="450" style="{{ $vars.style }}" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+{{- $caption := "" -}}
+{{- with .Get "caption" -}}
+    {{- $caption = . -}}
+{{- end -}}
+{{- $iframe := printf `<iframe src="https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s%s!2m2!1d%s!2d%s!3f%s!4f%s!5f2" width="100%%" height="450" style="%s" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>` $vars.pano $vars.lat $vars.lng $vars.heading $vars.pitch $vars.style -}}
+{{- if $caption -}}
+<figure class="streetview-figure">
+{{- $iframe | safeHTML }}
+<figcaption class="streetview-caption">{{- $caption | markdownify | replaceRE "<p>(.*?)</p>" "$1" | safeHTML -}}</figcaption>
+</figure>
+{{- else -}}
+{{- $iframe | safeHTML -}}
+{{- end -}}
