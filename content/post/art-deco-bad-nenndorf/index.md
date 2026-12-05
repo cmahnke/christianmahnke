@@ -38,7 +38,7 @@ Auf dem Weg zurück zum Bahnhof, fiel mir dieses Relief auf:
 Es ist Teil des Eingangs des [Winklerbads](https://de.wikipedia.org/wiki/Wincklerbad) ([im Denkmalatlas Niedersachsen](https://denkmalatlas.niedersachsen.de/viewer/metadata/ebf8eb0c-24a9-4fad-a6fa-fa8bb4c400c5/1/-/)), erbaut 1930. Auf Grund der geringen Auslastung 2007 wurde die ehemalige Kureinrichtung verkauft und umgebaut.
 
 {{< html/iframe-consent caption="Standort: Rodenberger Allee 1" >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215765613!6m8!1m7!1s0ciqAx9bflBk3vvPXltd7g!2m2!1d52.33200282779765!2d9.373284955390762!3f250.27791001028018!4f-2.012439838448614!5f2.2392483794957654" >}}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215765613!6m8!1m7!1s0ciqAx9bflBk3vvPXltd7g!2m2!1d52.33200282779765!2d9.373284955390762!3f250.27791001028018!4f-2.012439838448614!5f2.2392483794957654" caption="Standort: Rodenberger Allee 1" >}}
 {{< /html/iframe-consent >}}
 
 Und ich erinnerte mich daran, dass ich in der Stadt noch einige weniger auffällige Fassadenornamente aus dieser Zeit (1920-1930) gesehen hatte. Damals waren Ornamente mit geometrischen oder zumindest abstrahierten Formen bzw. Zacken der letzte Schrei. Sie lassen sich dem Art-déco-Stil der 1920er-Jahre zuordnen. Bettina Vaupel hat im [April 2012 einen Übersichtsartikel in Monumente Online](https://www.monumente-online.de/de/ausgaben/2012/2/die-kunst-der-sinnlichen-strenge.php) veröffentlicht.

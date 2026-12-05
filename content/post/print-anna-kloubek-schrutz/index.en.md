@@ -46,8 +46,8 @@ The location is thought to be the harbour on the island of [Marken](https://en.w
 Comparative images can be found in the [Zuiderzee Collection](https://www.zuiderzeecollectie.nl/) and on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Havenbuurt_(Marken)). One example is [the houses on the right-hand side](https://www.zuiderzeecollectie.nl/object/collect/Zuiderzee_museum-36792). A [further image from 1916](https://www.zuiderzeecollectie.nl/object/collect/Zuiderzee_museum-36199) shows a denser development, suggesting that the illustration was probably created earlier.
 
 {{< details summary="Approximate location on Google Street View" >}}
-  {{< html/iframe-consent caption="Location: Harbour on the island of Marken" >}
-    {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791301779599!6m8!1m7!1sUCEKn1V9A7H2_qNLDmyikQ!2m2!1d52.45847617565635!2d5.10120351274866!3f0!4f0!5f0.7820865974627469" caption="Location: Harbour on the island of Marken" >}
+  {{< html/iframe-consent caption="Location: Harbour on the island of Marken" >}}
+    {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791301779599!6m8!1m7!1sUCEKn1V9A7H2_qNLDmyikQ!2m2!1d52.45847617565635!2d5.10120351274866!3f0!4f0!5f0.7820865974627469" caption="Location: Harbour on the island of Marken" >}}
   {{< /html/iframe-consent >}}
 {{< /details >}}
 
