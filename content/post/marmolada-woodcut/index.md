@@ -66,7 +66,7 @@ Diesen Holzschnitt habe ich vor einigen Wochen erworben und es lies sich nichts 
 
 ## Perspektive
 
-{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/render.jpg" caption2="3D Bild aus Höhenprofil" >}}
+{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/render.jpg" caption2="3D Bild aus Höhenprofil" caption="Vergleich: Holzschnitt und 3D-Ansicht aus dem Höhenprofil" >}}
 
 Das Bild zeigt den Berg [Marmolata](https://de.wikipedia.org/wiki/Marmolata), der z.B. im Ersten Weltkrieg eine bewegte Geschichte hatte, aus nördlicher Richtung, sehr wahrscheinlich aus der Nähe von "falesia Col Rodella" bei [Canazei](https://de.wikipedia.org/wiki/Canazei). Zur genaueren Bestimmung der Perspektive half ein mit Hilfe von [Blender](https://www.blender.org/) in eine 3D Ansicht umgewandeltes Höhenprofil. Kleinere Ungereimtheiten fallen sicher unter künstlerische Freiheit. Zum Vergleich hier eine aktuelle Rundumansicht aus der bestimmten Position:
 
@@ -82,7 +82,7 @@ Dieser Gletscher ist, wie die meisten in den Alpen, vom ["Gletscherschwund"](htt
 
 Da Abbildungen eingängiger sind als Statistiken, hier der Vergleich mit einer Aufnahme aus dem August 2024:
 
-{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/august-2024.jpg" caption2=`Aufnahme August 2024 von <a href="https://maps.app.goo.gl/vFW7pE6TXFaHUbgp7">Marco Beretta</a><br>(Himmel beschnitten)` >}}
+{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/august-2024.jpg" caption2=`Aufnahme August 2024 von <a href="https://maps.app.goo.gl/vFW7pE6TXFaHUbgp7">Marco Beretta</a><br>(Himmel beschnitten)` caption="Vergleich: Holzschnitt und Aufnahme von August 2024 (Himmel beschnitten)" >}}
 
 ## Anmerkungen und Danksagungen
 * Für den Bildvergleich kommt [&lt;img-comparison-slider&gt;](https://img-comparison-slider.sneas.io/examples.html) zum Einsatz.

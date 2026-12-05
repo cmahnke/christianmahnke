@@ -344,6 +344,20 @@ p {
           line-height: 0;
         }
 
+        /* Headings pushed to the top of a column or page by an unforced
+           break must not carry their top margin there (digital-provenance:
+           'Ausgangslage' gap at the column top). Vivliostyle implements
+           margin-break: discard by marking the element
+           (data-viv-margin-discard) and zeroing its block-start margin; the
+           measuring pass (Chromium) honors the property as well, so both
+           layouts agree. Mid-column headings keep their margin. */
+        h1,
+        h2,
+        h3,
+        h4 {
+          margin-break: discard;
+        }
+
         h1 {
           font-size: 2rem;
           margin-top: 1.5em;
@@ -574,6 +588,24 @@ p {
           margin: 12pt;
           break-inside: avoid;
           column-span: all;
+        }
+
+        /* The compare block nests inside figure.image-compare-figure for the
+           numbered caption ("Abb. N:" via the generic figcaption rules).
+           The inner block's own column-span/margin become inert inside the
+           figure - reset them so they do not stack with the figure margin
+           (same pattern as .streetview-figure), and keep the composite
+           unclamped: the generic figure img max-height would otherwise
+           shrink the full-width image. */
+        figure.image-compare-figure {
+          .image-compare-static {
+            margin: 0;
+            column-span: none;
+          }
+
+          img {
+            max-height: none;
+          }
         }
 
         .image-compare-static {

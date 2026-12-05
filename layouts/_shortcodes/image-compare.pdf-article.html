@@ -1,6 +1,9 @@
 {{- /* Print rendering: a static, full-width composite replaces the
        interactive slider. The second image is clipped to its right half and
-       the captions sit at the bottom corners of the image. */ -}}
+       the captions sit at the bottom corners of the image. A `caption` param
+       renders a numbered figure caption for the complete compare block (the
+       "Abb. N:" prefix comes from the print stylesheet's figcaption rules);
+       without it the two per-image captions are joined as a fallback. */ -}}
 {{- $defaultPage := $.Page -}}
 {{- range $.Page.Translations -}}
   {{- if .Site.IsDefault -}}{{- $defaultPage = . -}}{{- end -}}
@@ -15,6 +18,8 @@
   {{- $spec = printf "resize %dx autoorient %s" $defaultWidth $format -}}
 {{- end -}}
 {{- $origin := printf "shortcodes/image-compare %s" $.Page.RelPermalink -}}
+{{- $caption := .Get "caption" -}}
+<figure class="image-compare-figure">
 <div class="image-compare-static">
   <div class="image-compare-view">
     {{- with .Get "image1" -}}
@@ -41,6 +46,12 @@
     {{- end -}}
   </div>
 </div>
+{{- if ne $caption "" -}}
+  <figcaption><p>{{ $caption | markdownify }}</p></figcaption>
+{{- else if or (ne $caption1 "") (ne $caption2 "") -}}
+  <figcaption><p>{{ $caption1 | safeHTML }}{{ if and (ne $caption1 "") (ne $caption2 "") }} / {{ end }}{{ $caption2 | safeHTML }}</p></figcaption>
+{{- end -}}
+</figure>
 {{- define "_partials/shortcodes/image-compare-metadata.html" -}}
   {{- (dict "css" slice "js" slice "scss" slice) | jsonify -}}
 {{- end -}}

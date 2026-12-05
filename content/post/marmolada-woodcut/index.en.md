@@ -66,7 +66,7 @@ I acquired this woodcut a few weeks ago and I couldn't find out anything about t
 
 ## Perspective
 
-{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/render.jpg" caption2="3D Bild aus Höhenprofil" >}}
+{{< image-compare image1="img/print.jpg" caption1="Holzschnitt" image2="img/render.jpg" caption2="3D Bild aus Höhenprofil" caption="Comparison: woodcut and 3D view from the height profile" >}}
 
 The picture shows the mountain [Marmolata](https://de.wikipedia.org/wiki/Marmolata), which had a turbulent history, for example during the First World War, from the north, very probably from the vicinity of "falesia Col Rodella" near [Canazei](https://de.wikipedia.org/wiki/Canazei). An elevation profile converted into a 3D view (using [Blender](https://www.blender.org/)) helped to determine the perspective more precisely. Minor inconsistencies certainly fall under artistic liberty. For comparison, here is a current all-round view from the specific position:
 
@@ -82,7 +82,7 @@ This glacier, like most in the Alps, is affected by ["glacier retreat"](https://
 
 As illustrations are more appealing than statistics, here is a comparison with a photo taken in August 2024:
 
-{{< image-compare image1="img/print.jpg" caption1="Woodcut" image2="img/august-2024.jpg" caption2=`Photo August 2024 by <a href="https://maps.app.goo.gl/vFW7pE6TXFaHUbgp7">Marco Beretta</a><br>(sky cut)` >}}
+{{< image-compare image1="img/print.jpg" caption1="Woodcut" image2="img/august-2024.jpg" caption2=`Photo August 2024 by <a href="https://maps.app.goo.gl/vFW7pE6TXFaHUbgp7">Marco Beretta</a><br>(sky cut)` caption="Comparison: woodcut and photo taken in August 2024 (sky cut)" >}}
 
 ## Notes and acknowledgements
 * [&lt;img-comparison-slider&gt;](https://img-comparison-slider.sneas.io/examples.html) is used for the image comparison.
