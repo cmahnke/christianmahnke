@@ -24,8 +24,8 @@ Ein zufälliges Netzfundstück, das zu Gedanken anregt...
 
 Hier ist es: Die [Saturn-Filiale](https://www.saturn.de/) in Göttingen, die 2021 geschlossen wurde. Google Maps zeigt Aufnahmen von 2016, also von vor inzwischen fast zehn Jahren.
 
-{{< html/iframe-consent >}}
-  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1775645022514!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDRvOTdrVHc.!2m2!1d51.53664820863535!2d9.933949864245097!3f178.73895025970097!4f-19.22467550177673!5f0.7820865974627469" >}}
+{{< html/iframe-consent caption="Standort: Saturn-Filiale in Göttingen" >}
+  {{< streetview url="https://www.google.com/maps/embed?pb=!4v1775645022514!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDRvOTdrVHc.!2m2!1d51.53664820863535!2d9.933949864245097!3f178.73895025970097!4f-19.22467550177673!5f0.7820865974627469" caption="Standort: Saturn-Filiale in Göttingen" >}
 {{< /html/iframe-consent >}}
 
 Dieser Ausschnitt zeigt beispielsweise die Abteilung für beschreibbare optische Medien – eine Mediengattung, die inzwischen fast ausgestorben ist.

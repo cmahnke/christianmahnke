@@ -46,8 +46,8 @@ Der Ort ist vermutlich der Hafen der Insel [Marken](https://de.wikipedia.org/wik
 Vergleichsbilder finden sich bei der [Zuiderzeecollectie](https://www.zuiderzeecollectie.nl/) und auf [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Havenbuurt_(Marken)). Ein Beispiel sind  [die Häuser auf der rechten Seite](https://www.zuiderzeecollectie.nl/object/collect/Zuiderzee_museum-36792). Ein [weiteres Bild von 1916](https://www.zuiderzeecollectie.nl/object/collect/Zuiderzee_museum-36199) zeigt eine dichtere Bebauung, sodass die Grafik vermutlich früher entstanden ist.
 
 {{< details summary="Ungefähre Position bei Google Street View" >}}
-  {{< html/iframe-consent >}}
-    {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791301779599!6m8!1m7!1sUCEKn1V9A7H2_qNLDmyikQ!2m2!1d52.45847617565635!2d5.10120351274866!3f0!4f0!5f0.7820865974627469" >}}
+  {{< html/iframe-consent caption="Standort: Hafen auf der Insel Marken" >}
+    {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791301779599!6m8!1m7!1sUCEKn1V9A7H2_qNLDmyikQ!2m2!1d52.45847617565635!2d5.10120351274866!3f0!4f0!5f0.7820865974627469" caption="Standort: Hafen auf der Insel Marken" >}
   {{< /html/iframe-consent >}}
 {{< /details >}}
 

@@ -37,7 +37,7 @@ On the way back to the station, this relief caught my eye:
 
 It forms part of the entrance to the [Wincklerbad](https://de.wikipedia.org/wiki/Wincklerbad) (German) ([in the Lower Saxony Monument Atlas](https://denkmalatlas.niedersachsen.de/viewer/metadata/ebf8eb0c-24a9-4fad-a6fa-fa8bb4c400c5/1/-/) (German)), built in 1930. Due to low occupancy rates in 2007, the former spa facility was sold and converted.
 
-{{< html/iframe-consent >}}
+{{< html/iframe-consent caption="Location: Rodenberger Allee 1" >}}
   {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215765613!6m8!1m7!1s0ciqAx9bflBk3vvPXltd7g!2m2!1d52.33200282779765!2d9.373284955390762!3f250.27791001028018!4f-2.012439838448614!5f2.2392483794957654" >}}
 {{< /html/iframe-consent >}}
 

@@ -1370,6 +1370,16 @@ a:visited {
             /*justify-content: flex-end;*/
             position: relative;
             justify-content: space-between;
+            flex-wrap: wrap;
+
+            .exists-link,
+            .cite-container {
+                flex-basis: 100%;
+            }
+
+            a.exists-link {
+                margin-bottom: 1rem;
+            }
 
             .tags-heading {
               display: none;

@@ -37,7 +37,7 @@ Auf dem Weg zurück zum Bahnhof, fiel mir dieses Relief auf:
 
 Es ist Teil des Eingangs des [Winklerbads](https://de.wikipedia.org/wiki/Wincklerbad) ([im Denkmalatlas Niedersachsen](https://denkmalatlas.niedersachsen.de/viewer/metadata/ebf8eb0c-24a9-4fad-a6fa-fa8bb4c400c5/1/-/)), erbaut 1930. Auf Grund der geringen Auslastung 2007 wurde die ehemalige Kureinrichtung verkauft und umgebaut.
 
-{{< html/iframe-consent >}}
+{{< html/iframe-consent caption="Standort: Rodenberger Allee 1" >}}
   {{< streetview url="https://www.google.com/maps/embed?pb=!4v1791215765613!6m8!1m7!1s0ciqAx9bflBk3vvPXltd7g!2m2!1d52.33200282779765!2d9.373284955390762!3f250.27791001028018!4f-2.012439838448614!5f2.2392483794957654" >}}
 {{< /html/iframe-consent >}}
 
