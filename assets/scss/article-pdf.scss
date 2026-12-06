@@ -468,6 +468,14 @@ p {
            margin-left: 1rem;
          }
 
+         /* Continuation chunks of a chunked code block (render-codeblock.
+            pdf-article.html) inherit the aside indent when the block follows
+            a summary, so every chunk's left edge - and with it the wrap
+            points - stays identical to the unchunked rendering. */
+         .details-summary + div.highlight ~ div.code-chunk {
+           margin-left: 1rem;
+         }
+
          /* A details whose content BEGINS with a full-width element (code,
             table - flagged details-summary-fullwidth by the print twin)
             gets its summary spanned across the full text width too: an

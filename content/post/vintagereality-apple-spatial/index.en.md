@@ -32,7 +32,7 @@ Apple has expanded the HEIC image format slightly for mixed reality glasses. Ins
 
 Before we get into the boring technical details, here is an example with a historical stereogram from the [VintageReality website](https://vintagereality.projektemacher.org/post/calcutta/). The button for the spatial view can be seen at the top right.
 
-{{< video src="img/calcutta" >}}
+{{< video src="img/calcutta" caption="Historic stereogram “Reception room of the Maharajah of Tangore” in Calcutta, viewed in the Photos app's spatial view – the button is in the top right." >}}
 
 ## Implementation
 

@@ -8,7 +8,7 @@ weight: 9
 
 Diese Seite wurde mit [Hugo](https://gohugo.io/) generiert.
 
-Zur Einbindung von Videos kommt das Theme [`hugo-video`](https://github.com/martignoni/hugo-video) zum Einsatz. Als Schriftarten werden [Josefin Sans](https://github.com/googlefonts/josefinsans), [League Spartan](https://www.theleagueofmoveabletype.com/league-spartan) und [Inconsolata](https://github.com/googlefonts/inconsolata) eingesetzt.
+Als Schriftarten werden [Josefin Sans](https://github.com/googlefonts/josefinsans), [League Spartan](https://www.theleagueofmoveabletype.com/league-spartan) und [Inconsolata](https://github.com/googlefonts/inconsolata) eingesetzt.
 
 Folgende Javascript und CSS Frameworks und Bibliotheken kommen zum Einsatz:
 

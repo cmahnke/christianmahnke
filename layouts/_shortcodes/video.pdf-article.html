@@ -1,8 +1,22 @@
+{{- /* Print-only video twin: a static preview image replaces the interactive
+ * <video>; the figcaption carries the mandatory caption (markdown allowed,
+ * numbered like image captions by the print stylesheet) plus the
+ * "An dieser Stelle ist ein Video eingebunden" message with a footnote
+ * linking to the video (the .footnote span floats to the page bottom).
+ * Without a caption= parameter the build fails. */}}
 {{- $videoSuffix := ".mp4" -}}
 {{- $previewSuffix := ".jpg" -}}
 {{- $video := "" -}}
 {{- with .Get "src" -}}
   {{- $video = . -}}
+{{- end -}}
+
+{{- $caption := "" -}}
+{{- with .Get "caption" -}}
+  {{- $caption = . -}}
+{{- end -}}
+{{- if eq $caption "" -}}
+  {{- errorf "[video.pdf-article.html] Missing caption parameter: video shortcodes rendered for print need caption=\"...\" (video shortcode in %s)" .Page.Path -}}
 {{- end -}}
 
 {{- $defaultPage := $.Page -}}
@@ -38,8 +52,8 @@
         {{- $preview = .Resize (printf "%dx webp picture" .Width) -}}
       {{- end -}}
       <figure>
-        <img src="{{ $preview.RelPermalink }}" alt="{{ i18n "preview" }}" />
-        <figcaption><h4>{{ i18n "printNoVideo" }}</h4><p><b>URL:</b> <a class="video-preview-link" href="{{ $videoAbsURL }}" download>{{$videoAbsURL}}</a></p>
+        <img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" />
+        <figcaption><h4>{{ i18n "printNoVideo" }}</h4><span class="footnote"><span class="footnote-title">{{ i18n "video" }}</span>: <a href="{{ $videoAbsURL }}">{{ $videoAbsURL }}</a></span><p>{{ $caption | markdownify }}</p>
         </figcaption>
       </figure>
     {{- end -}}

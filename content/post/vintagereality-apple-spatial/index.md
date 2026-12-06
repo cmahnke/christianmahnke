@@ -32,7 +32,7 @@ Für die Mixed-Reality-Brille hat Apple das HEIC-Bildformat etwas erweitert. In 
 
 Bevor es um die langweiligen technischen Details geht, hier ein Beispiel mit einem historischen Stereogramm von der [VintageReality Seite](https://vintagereality.projektemacher.org/post/calcutta/). Oben rechts ist der Button für die räumliche Ansicht zu erkennen.
 
-{{< video src="img/calcutta" >}}
+{{< video src="img/calcutta" caption="Historisches Stereogramm „Empfangssaal des Maharajah von Tangore“ in Calcutta, in der räumlichen Ansicht der Fotos-App – der Button dafür ist oben rechts." >}}
 
 ## Realisierung
 

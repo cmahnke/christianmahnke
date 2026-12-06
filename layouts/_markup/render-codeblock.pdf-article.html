@@ -1,0 +1,109 @@
+{{- /* Print-only code block render hook (pdf-article output format only;
+   the web build keeps the default rendering).
+
+Vivliostyle places every column-span:all block (div.highlight) with a
+fit-or-jump rule: the block starts mid-page only when it fits the remaining
+page space entirely; otherwise the whole block moves to the next page and
+strands the preceding content in whitespace (ai-software-renovation p2/4/6:
+'Prompt' summary alone on an otherwise empty page; json-compression p2/4:
+230-350pt gaps; mastodon-archive). Code fences taller than the row budget
+are therefore split at chroma .line boundaries into consecutive
+div.highlight chunks, so the rule applies per chunk: whenever >=30% of the
+page is free a chunk starts mid-page, and a jumping chunk never leaves a
+gap larger than the chunk budget.
+
+Chunk size is estimated from the monospace character count (58 chars/row is
+conservative against the ~72 that actually fit, so the estimate is always
+>= the real row count and a chunk can only come out SMALLER than
+budgeted); the budget is 11 estimated rows at ~17pt line pitch (~187pt,
+~25% of the A4 content area).
+
+The vertical line is carried by the PRE's border-left, not the code's: the
+inline code box paints slanted start/end caps, which would repeat at every
+chunk boundary, while a block box paints plain rectangles - seams become
+invisible. With the line on the pre, the code goes borderless
+(display:block, zero margins/padding) and the spanner (div.highlight)
+carries margin-right:25pt, which restores the original wrap width: Vivlio‐
+style sizes block-in-inline children to the spanner's content width
+ignoring the pre's own right-side margins/paddings, so 25pt replaces the
+18.75pt the code box used to consume (measured empirically: with 25pt the
+wrap points of the affected posts match the unchunked rendering exactly).
+Blocks separated by a zero-height in-column element stack with continuous
+line and constant row pitch; block edges keep the original outer spacing
+(pre margin 1em) and the 6pt line extent (pre padding on the first/last
+chunk). Short blocks get the same treatment, so every printed code block
+looks identical. Blocks with chroma line numbers (.lnt/.ln) or fence
+attributes fall back to the verbatim default markup. */ -}}
+{{- $full := highlight .Inner .Type .Options -}}
+{{- $inner := $full
+  | replaceRE `^<div class="highlight"><pre[^>]*><code[^>]*>` ""
+  | replaceRE `</code></pre></div>$` "" -}}
+{{- if and $inner (not (findRE `class="(lnt|ln)"` $inner)) (not .Attributes) -}}
+  {{- $pieces := split $inner "</span><span class=\"line\">" -}}
+  {{- if gt (len $pieces) 1 -}}
+    {{- $rowsList := slice -}}
+    {{- range $piece := $pieces -}}
+      {{- $chars := $piece | plainify | htmlUnescape | strings.RuneCount -}}
+      {{- $rowsList = $rowsList | append (float (add 1 (div (sub $chars 1) 58))) -}}
+    {{- end -}}
+    {{- $st := newScratch -}}
+    {{- /* groups travel as comma-joined index strings: Hugo's collections.
+           Append spreads a slice passed as the only element argument and
+           rejects mixed slice-of-slice nesting. */ -}}
+    {{- $st.Set "groups" (slice) -}}
+    {{- $st.Set "group" (slice) -}}
+    {{- $st.Set "acc" (float 0.0) -}}
+    {{- range $i, $piece := $pieces -}}
+      {{- $r := index $rowsList $i -}}
+      {{- $acc := $st.Get "acc" -}}
+      {{- $g := $st.Get "group" -}}
+      {{- if and (gt (len $g) 0) (gt (add $acc $r) 11.0) -}}
+        {{- $st.Set "groups" (($st.Get "groups") | append (delimit $g ",")) -}}
+        {{- $st.Set "group" (slice $i) -}}
+        {{- $st.Set "acc" $r -}}
+      {{- else -}}
+        {{- $st.Set "group" ($g | append $i) -}}
+        {{- $st.Set "acc" (add $acc $r) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if gt (len ($st.Get "group")) 0 -}}
+      {{- $st.Set "groups" (($st.Get "groups") | append (delimit ($st.Get "group") ",")) -}}
+    {{- end -}}
+    {{- $groups := $st.Get "groups" -}}
+    {{- if lt (len $groups) 1 -}}{{- $groups = (slice "0") -}}{{- end -}}
+    {{- /* Chunked: consecutive chunks separated by a zero-height in-column
+           element. The vertical line is carried by the PRE's border-left (a
+           block box: rectangles, no inline start/end caps) while the code
+           itself is borderless, so every chunk boundary is invisible. The
+           block's true outer edges keep the original spacing (pre margin
+           1em) and line extent (6pt padding on the first/last chunk). */ -}}
+    {{- range $gIdx, $idxs := $groups -}}
+      {{- $isFirst := eq $gIdx 0 -}}
+      {{- $isLast := eq $gIdx (sub (len $groups) 1) -}}
+      {{- $mt := "0" -}}{{- if $isFirst -}}{{- $mt = "1em" -}}{{- end -}}
+      {{- $mb := "0" -}}{{- if $isLast -}}{{- $mb = "1em" -}}{{- end -}}
+      {{- $pt := "0" -}}{{- if $isFirst -}}{{- $pt = "6pt" -}}{{- end -}}
+      {{- $pb := "0" -}}{{- if $isLast -}}{{- $pb = "6pt" -}}{{- end -}}
+      {{- $lines := "" -}}
+      {{- range (split $idxs ",") -}}
+        {{- $li := int . -}}
+        {{- if eq $li 0 -}}
+          {{- $lines = printf "%s%s</span>" $lines (index $pieces 0) -}}
+        {{- else -}}
+          {{- $lines = printf "%s<span class=\"line\">%s</span>" $lines (index $pieces $li) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $codeAttrs := index (findRE `<code[^>]*>` $full) 0
+        | strings.TrimPrefix "<code" | strings.TrimSuffix ">" -}}
+      {{- $openTag := printf `<div class="highlight code-chunk" style="margin-right:25pt"><pre class="chroma" style="margin:%s 0 %s 6pt;border-left:1px solid #626464;padding:%s 12.75pt %s 6pt"><code%s style="display:block;margin:0;padding:0;border:none">` $mt $mb $pt $pb $codeAttrs | safeHTML -}}
+      {{- if gt $gIdx 0 -}}<div class="code-chunk-sep" style="height:0;column-span:none"></div>{{- end -}}{{ $openTag }}{{ $lines | safeHTML }}</code></pre></div>
+    {{- end -}}
+  {{- else -}}
+    {{- $codeAttrs := index (findRE `<code[^>]*>` $full) 0
+      | strings.TrimPrefix "<code" | strings.TrimSuffix ">" -}}
+    {{- $openTag := printf `<div class="highlight" style="margin-right:25pt"><pre class="chroma" style="margin:1em 0 1em 6pt;border-left:1px solid #626464;padding:6pt 12.75pt 6pt 6pt"><code%s style="display:block;margin:0;padding:0;border:none">` $codeAttrs | safeHTML -}}
+    {{ $openTag }}{{ $inner | safeHTML }}</code></pre></div>
+  {{- end -}}
+{{- else -}}
+  {{- $full | safeHTML -}}
+{{- end -}}

@@ -8,7 +8,7 @@ weight: 9
 
 This page was generated with [Hugo](https://gohugo.io/).
 
-The theme [`hugo-video`](https://github.com/martignoni/hugo-video) is used to integrate videos. [Josefin Sans](https://github.com/googlefonts/josefinsans), [League Spartan](https://www.theleagueofmoveabletype.com/league-spartan) and [Inconsolata](https://github.com/googlefonts/inconsolata) are used as fonts.
+[Josefin Sans](https://github.com/googlefonts/josefinsans), [League Spartan](https://www.theleagueofmoveabletype.com/league-spartan) and [Inconsolata](https://github.com/googlefonts/inconsolata) are used as fonts.
 
 The following JavaScript and CSS libraries and frameworks  are used:
 
