@@ -35,19 +35,21 @@
 {{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
 {{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
 {{- /* Full-width starters: when the details content BEGINS with an element
-    * that prints full width (chroma div.highlight, bare pre, table), the
+    * that prints full width (chroma div.highlight - including the
+    * 'highlight code-chunk' form emitted by render-codeblock.pdf-article.
+    * html, so no closing quote in the prefix - bare pre, table, video), the
     * summary is flagged details-summary-fullwidth so the print sheet spans
     * it across the full text width - an in-column title above a full-width
     * block reads as a layout error (ai-software-renovation: 'Prompt'
     * in-column above full-width prompt code). */ -}}
 {{- $trimmedInner := strings.TrimLeft " \n\t" $inner -}}
 {{- $fullwidthStart := false -}}
-{{- if or (strings.HasPrefix $trimmedInner "<pre") (strings.HasPrefix $trimmedInner `<div class="highlight"`) (strings.HasPrefix $trimmedInner "<table") -}}
+{{- if or (strings.HasPrefix $trimmedInner "<pre") (strings.HasPrefix $trimmedInner `<div class="highlight`) (strings.HasPrefix $trimmedInner "<table") (strings.HasPrefix $trimmedInner `<div class="html-video"`) -}}
   {{- $fullwidthStart = true -}}
 {{- end -}}
 {{- /* Code details (chroma div.highlight / bare pre, including code-fence
-    * wrapped shortcode text still pending twin resolution) and table
-    * details are emitted as FLAT SIBLINGS of the summary instead of an
+    * wrapped shortcode text still pending twin resolution), table and
+    * video details are emitted as FLAT SIBLINGS of the summary instead of an
     * <aside> wrapper: Vivliostyle measures a wrapping spanner as one unit
     * for mid-page placement; summary + long code exceed a page, so the
     * aside jumped to a fresh page and then fragmented right after the
@@ -58,7 +60,7 @@
     * Tables are spanners too (column-span: all), which only takes effect
     * on direct children of the multicol container. Non-code details keep
     * the aside. */ -}}
-{{- if or (in $inner `<pre`) (in $inner `class="highlight"`) (in $inner `&lt;pre&gt;`) (in $inner `<table`) -}}
+{{- if or (in $inner `<pre`) (in $inner `class="highlight`) (in $inner `&lt;pre&gt;`) (in $inner `<table`) (in $inner `class="html-video"`) -}}
 <div class="details-summary{{ if $fullwidthStart }} details-summary-fullwidth{{ end }}">{{ $summary | .Page.RenderString }}</div>
 {{- $inner | safeHTML }}
 {{- else -}}

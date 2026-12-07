@@ -825,6 +825,38 @@ p {
           }
         }
 
+        /* Video print twin (video.pdf-article.html): the "a video is
+           embedded here" message rides as a white card centred on the
+           static preview - same overlay pattern as the YouTube play icon
+           (absolute + transform, proven in spanner context). The preview
+           box shrink-wraps the image, so the 80% card width is measured
+           against the video width; the card text is centred in both axes. */
+        .html-video {
+          figure {
+            .video-preview-box {
+              position: relative;
+              width: fit-content;
+              margin-inline: auto;
+            }
+
+            .video-print-note {
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              width: 80%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              text-align: center;
+              background-color: #fff;
+              font-family: $accent-font;
+              font-size: 1.25rem;
+              padding: 0.75em 1em;
+            }
+          }
+        }
+
         figcaption {
           font-family: $accent-font;
           margin-top: 6pt;
@@ -1036,6 +1068,11 @@ a {
   font-size: 6pt;
   padding-left: 3em;
   text-indent: -3em;
+  /* Footnotes live in the page-bottom footnote area and are always left
+     aligned: without this the text-align of the surrounding block leaks in
+     (centred figcaption of the video preview twin, right-aligned zenodo
+     badge - both floated footnotes rendered centred/right of the area). */
+  text-align: left;
 
   /* Badge-style images (linked markdown images like the Zenodo DOI badge)
      render beside the footnote text in print; keep only the DOI text.

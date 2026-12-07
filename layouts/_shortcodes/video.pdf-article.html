@@ -1,9 +1,12 @@
 {{- /* Print-only video twin: a static preview image replaces the interactive
- * <video>; the figcaption carries the mandatory caption (markdown allowed,
- * numbered like image captions by the print stylesheet) plus the
- * "An dieser Stelle ist ein Video eingebunden" message with a footnote
- * linking to the video (the .footnote span floats to the page bottom).
- * Without a caption= parameter the build fails. */}}
+ * <video>. The "An dieser Stelle ist ein Video eingebunden" message
+ * (i18n printNoVideo) rides as a white card (.video-print-note) centred on
+ * the preview (like the YouTube play-icon overlay); .video-preview-box
+ * shrink-wraps the image so the card measures 80% of the video width.
+ * The figcaption carries the numbered caption plus the footnote linking to
+ * the video (the .footnote span floats to the page bottom; the global
+ * .footnote rule in article-pdf.scss keeps it left-aligned). Without a
+ * caption= parameter the build fails. */}}
 {{- $videoSuffix := ".mp4" -}}
 {{- $previewSuffix := ".jpg" -}}
 {{- $video := "" -}}
@@ -52,8 +55,8 @@
         {{- $preview = .Resize (printf "%dx webp picture" .Width) -}}
       {{- end -}}
       <figure>
-        <img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" />
-        <figcaption><h4>{{ i18n "printNoVideo" }}</h4><span class="footnote"><span class="footnote-title">{{ i18n "video" }}</span>: <a href="{{ $videoAbsURL }}">{{ $videoAbsURL }}</a></span><p>{{ $caption | markdownify }}</p>
+        <div class="video-preview-box"><img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" /><div class="video-print-note">{{ i18n "printNoVideo" }}</div></div>
+        <figcaption><p>{{ $caption | markdownify }}</p><span class="footnote"><span class="footnote-title">{{ i18n "video" }}</span>: <a href="{{ $videoAbsURL }}">{{ $videoAbsURL }}</a></span>
         </figcaption>
       </figure>
     {{- end -}}
