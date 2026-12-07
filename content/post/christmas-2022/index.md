@@ -26,4 +26,4 @@ Die benutzte Tapete ist von [Zeitzeug](http://zeitzeug.de/) in Göttingen und au
 
 ## Vorschau
 
-{{< pdf-preview pdf="instructions-2022.pdf" >}}
+{{< pdf-preview pdf="instructions-2022.pdf" caption="Bastelanleitung 2022" >}}

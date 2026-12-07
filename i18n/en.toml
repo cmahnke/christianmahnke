@@ -121,3 +121,7 @@ other = "PDF download"
 [video]
 other = "Video"
 
+# PDF
+[pdf]
+other = "PDF"
+

@@ -27,4 +27,4 @@ Die benutzte Tapeten ist vom [Vintage Wonderland](https://www.facebook.com/vinta
 
 ## Vorschau
 
-{{< pdf-preview pdf="instructions-2025.pdf" >}}
+{{< pdf-preview pdf="instructions-2025.pdf" caption="Bastelanleitung 2025" >}}

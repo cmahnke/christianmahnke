@@ -825,23 +825,26 @@ p {
           }
         }
 
-        /* Video print twin (video.pdf-article.html): the "a video is
-           embedded here" message rides as a white card centred on the
-           static preview - same overlay pattern as the YouTube play icon
-           (absolute + transform, proven in spanner context). The preview
-           box shrink-wraps the image, so the 80% card width is measured
-           against the video width. Styled like the screen opt-in caption
-           (theme iframe-consent.scss .opt-in-caption): italic bordered
-           box on white. */
-        .html-video {
+        /* Video (video.pdf-article.html) and PDF (pdf-preview.pdf-article.html)
+           print twins: the "… is embedded here" message rides as a white card
+           centred on the static preview - same overlay pattern as the YouTube
+           play icon (absolute + transform, proven in spanner context). The
+           preview box shrink-wraps the image, so the 80% card width is
+           measured against the media width. Styled like the screen opt-in
+           caption (theme iframe-consent.scss .opt-in-caption): italic
+           bordered box on white. */
+        .html-video,
+        .pdf-preview {
           figure {
-            .video-preview-box {
+            .video-preview-box,
+            .pdf-preview-box {
               position: relative;
               width: fit-content;
               margin-inline: auto;
             }
 
-            .video-print-note {
+            .video-print-note,
+            .pdf-print-note {
               position: absolute;
               top: 50%;
               left: 50%;

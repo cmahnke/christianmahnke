@@ -26,4 +26,4 @@ Die benutzten Tapeten sind von [Zeitzeug](http://zeitzeug.de/) in Göttingen und
 
 ## Vorschau
 
-{{< pdf-preview pdf="instructions-2023.pdf" >}}
+{{< pdf-preview pdf="instructions-2023.pdf" caption="Bastelanleitung 2023" >}}

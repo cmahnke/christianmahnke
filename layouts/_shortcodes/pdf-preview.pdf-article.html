@@ -1,7 +1,25 @@
+{{- /* Print-only PDF twin: a static preview image replaces the embedded
+ * PDF. The "An dieser Stelle ist eine PDF-Datei eingebunden" message
+ * (i18n pdfPlaceholder) rides as a white card (.pdf-print-note) centred on
+ * the preview - same overlay pattern as the video twin (.video-print-note,
+ * styled like the opt-in caption); .pdf-preview-box shrink-wraps the image
+ * so the card measures 80% of the preview width. The figcaption carries the
+ * numbered caption plus the footnote linking to the PDF (the .footnote span
+ * floats to the page bottom; the global .footnote rule in
+ * article-pdf.scss keeps it left-aligned). Without a caption= parameter
+ * the build fails. */}}
 {{- $previewSuffix := ".jpg" -}}
 {{- $pdf := "" -}}
 {{- with .Get "pdf" -}}
   {{- $pdf = . -}}
+{{- end -}}
+
+{{- $caption := "" -}}
+{{- with .Get "caption" -}}
+  {{- $caption = . -}}
+{{- end -}}
+{{- if eq $caption "" -}}
+  {{- errorf "[pdf-preview.pdf-article.html] Missing caption parameter: pdf-preview shortcodes rendered for print need caption=\"...\" (pdf-preview shortcode in %s)" .Page.Path -}}
 {{- end -}}
 
 {{- $defaultPage := $.Page -}}
@@ -49,8 +67,8 @@
         {{- $preview = .Resize (printf "%dx webp picture" .Width) -}}
       {{- end -}}
       <figure>
-        <img src="{{ $preview.RelPermalink }}" alt="{{ i18n "preview" }}" class="gallery-preview" />
-        <figcaption><h4>{{ i18n "pdfPlaceholder" }}</h4><p><b>URL:</b> <a class="pdf-preview-link" href="{{ $pdfAbsURL }}" download>{{$pdfAbsURL}}</a></p>
+        <div class="pdf-preview-box"><img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" class="gallery-preview" /><div class="pdf-print-note">{{ i18n "pdfPlaceholder" }}</div></div>
+        <figcaption><p>{{ $caption | markdownify }}</p><span class="footnote"><span class="footnote-title">{{ i18n "pdf" }}</span>: <a class="pdf-preview-link" href="{{ $pdfAbsURL }}" download>{{$pdfAbsURL}}</a></span>
         </figcaption>
       </figure>
     {{- end -}}

@@ -3,10 +3,13 @@
 
 import argparse
 import logging
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +25,11 @@ HTML_NAME = "article.html"
 BATCH_CLI = REPO_ROOT / "node_modules" / "@projektemacher" / "vivliostyle-batch-cli" / "dist" / "vivliostyle-batch-cli.js"
 PDF_LEVELS = ("1a", "1b", "2a", "2b", "2u", "3a", "3b", "3u", "4", "off")
 DOI_HREF_PATTERN = re.compile(r'href="(https://doi\.org/10\.[0-9]+/[A-Za-z0-9._-]+)"')
+# Grace window a conversion gets to finish after SIGINT before it is killed.
+GRACE_TIMEOUT = 60
+# SIGTERM -> SIGKILL escalation delay for a child ignoring the TERM signal.
+KILL_ESCALATION_TIMEOUT = 5
+_POSIX = os.name == "posix"
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +40,84 @@ class Job:
     pdf: Path
     page_url: str
     doi: str = ""
+
+
+def _terminate_proc(proc):
+    """TERM the child's whole process group (vivliostyle spawns Chromium)."""
+    if _POSIX:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    else:
+        proc.terminate()
+
+
+def _kill_proc(proc):
+    """Hard-kill the child's whole process group (or the child elsewhere)."""
+    if _POSIX:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        proc.kill()
+
+
+def _escalate_kill(proc):
+    if proc.poll() is None:
+        _kill_proc(proc)
+
+
+class InterruptState:
+    """Graceful SIGINT shutdown for the long-running conversion children.
+
+    The first SIGINT lets the in-flight child finish within GRACE_TIMEOUT
+    while flagging the run: the remaining jobs are skipped afterwards. A
+    second SIGINT kills the child immediately, and a child outliving the
+    grace window is terminated (SIGTERM, escalated to SIGKILL).
+    """
+
+    def __init__(self):
+        self.interrupted = False
+        self.current_proc = None
+        self._grace_timer = None
+
+    def on_sigint(self):
+        if not self.interrupted:
+            self.interrupted = True
+            logger.warning(
+                "SIGINT received - finishing the current job (grace %ds), the remaining jobs will be skipped",
+                GRACE_TIMEOUT,
+            )
+            proc = self.current_proc
+            if proc is not None and proc.poll() is None:
+                self._grace_timer = threading.Timer(GRACE_TIMEOUT, self._grace_expired, args=(proc,))
+                self._grace_timer.daemon = True
+                self._grace_timer.start()
+            return
+        self.cancel_grace()
+        logger.warning("Second SIGINT - killing the current job")
+        self.kill_current()
+
+    def cancel_grace(self):
+        if self._grace_timer is not None:
+            self._grace_timer.cancel()
+            self._grace_timer = None
+
+    def _grace_expired(self, proc):
+        if self.current_proc is proc and proc.poll() is None:
+            logger.warning("Current job did not finish within %ds - terminating it", GRACE_TIMEOUT)
+            self.kill_current()
+
+    def kill_current(self):
+        proc = self.current_proc
+        if proc is None or proc.poll() is not None:
+            return
+        _terminate_proc(proc)
+        watchdog = threading.Timer(KILL_ESCALATION_TIMEOUT, _escalate_kill, args=(proc,))
+        watchdog.daemon = True
+        watchdog.start()
 
 
 def parse_args(argv):
@@ -111,8 +197,7 @@ def parse_args(argv):
         dest="pixel_ratio",
         action="store_const",
         const=None,
-        help="Disable oversampling (same as --pixel-ratio off): omit the flag so "
-        "the renderer uses its 1x default (96 dpi)",
+        help="Disable oversampling (same as --pixel-ratio off): omit the flag so " "the renderer uses its 1x default (96 dpi)",
     )
     parser.add_argument(
         "--docs-dir",
@@ -331,7 +416,9 @@ def _zenodo_content(site_root, sub_path):
         from PyHugo import Content
 
         conf = _zenodo_conf(site_root)
-        _ZENODO_CONTENT_CACHE[key] = list(Content(str(site_root / conf.contentDir()), sub_path=sub_path, config=conf, sections=False))
+        _ZENODO_CONTENT_CACHE[key] = list(
+            Content(str(site_root / conf.contentDir()), sub_path=sub_path, config=conf, sections=False)
+        )
     return _ZENODO_CONTENT_CACHE[key]
 
 
@@ -485,68 +572,128 @@ def build_command(job, args):
     return cmd
 
 
-def run_hugo(args):
+def run_conversion(cmd, state, **popen_kwargs):
+    """Run a child process tracked by the InterruptState.
+
+    On POSIX the child runs in its own session, so a terminal SIGINT reaches
+    only this script and the InterruptState decides whether the child gets
+    to finish (grace window) or is killed. Returns (returncode, output) -
+    output is empty when stdout was not captured.
+    """
+    popen_kwargs.setdefault("cwd", REPO_ROOT)
+    if _POSIX:
+        popen_kwargs["start_new_session"] = True
+    state.current_proc = subprocess.Popen(cmd, **popen_kwargs)
+    try:
+        stdout, _ = state.current_proc.communicate()
+        state.cancel_grace()
+        return state.current_proc.returncode, stdout or ""
+    finally:
+        state.current_proc = None
+
+
+def discard_partial_pdf(job):
+    """Remove a truncated output PDF left behind by a killed conversion."""
+    if job.pdf.exists():
+        job.pdf.unlink()
+        logger.info("Removed partial '%s'", repo_relative(job.pdf))
+
+
+def run_hugo(args, state):
     cmd = ["hugo", "--renderSegments", "print"]
     if args.verbose:
-        return subprocess.run(cmd, cwd=REPO_ROOT).returncode
-    result = subprocess.run(cmd, cwd=REPO_ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    if result.returncode != 0:
-        logger.error("hugo --renderSegments print failed:\n%s", result.stdout)
-    return result.returncode
+        returncode, _ = run_conversion(cmd, state)
+        if returncode != 0 and not state.interrupted:
+            logger.error("hugo --renderSegments print failed")
+        return returncode
+    returncode, output = run_conversion(cmd, state, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if returncode != 0 and not state.interrupted:
+        logger.error("hugo --renderSegments print failed:\n%s", output)
+    return returncode
 
 
-def convert_jobs(jobs, args):
+def convert_jobs(jobs, args, state):
+    """Convert every job, stopping early when a SIGINT was received.
+
+    The in-flight conversion finishes (or is killed after the grace window);
+    on success its post-processing still runs. Returns (failures, converted).
+    """
     failures = []
+    converted = 0
     if args.verbose:
         for job in jobs:
+            if state.interrupted:
+                break
             logger.info("Converting '%s' to '%s'...", repo_relative(job.html), repo_relative(job.pdf))
-            result = subprocess.run(build_command(job, args), cwd=REPO_ROOT)
-            if result.returncode == 0:
+            returncode, _ = run_conversion(build_command(job, args), state)
+            if returncode == 0:
+                converted += 1
                 logger.info("'%s' created successfully", repo_relative(job.pdf))
                 write_custom_properties(job)
                 verify_doi_links(job.html, job.pdf, job)
+            elif state.interrupted:
+                logger.error("Interrupted while converting '%s'", repo_relative(job.html))
+                discard_partial_pdf(job)
+                failures.append(job)
+                break
             else:
                 logger.error("Error converting '%s'", repo_relative(job.html))
                 failures.append(job)
-        return failures
+        return failures, converted
     if args.list:
         # Progress-bar-free listing mode: print every created PDF to stdout
         # (pipeable), keep logs on stderr.
         for job in jobs:
-            result = subprocess.run(
+            if state.interrupted:
+                break
+            returncode, output = run_conversion(
                 build_command(job, args),
-                cwd=REPO_ROOT,
+                state,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
             )
-            if result.returncode == 0:
+            if returncode == 0:
+                converted += 1
                 write_custom_properties(job)
                 verify_doi_links(job.html, job.pdf, job)
                 print(repo_relative(job.pdf), flush=True)
-            else:
-                logger.error("Error converting '%s':\n%s", repo_relative(job.html), result.stdout)
+            elif state.interrupted:
+                logger.error("Interrupted while converting '%s'", repo_relative(job.html))
+                discard_partial_pdf(job)
                 failures.append(job)
-        return failures
+                break
+            else:
+                logger.error("Error converting '%s':\n%s", repo_relative(job.html), output)
+                failures.append(job)
+        return failures, converted
     with logging_redirect_tqdm():
         bar = tqdm(jobs, unit="pdf", desc="Converting")
         for job in bar:
+            if state.interrupted:
+                break
             bar.set_postfix_str(job.html.parent.name)
-            result = subprocess.run(
+            returncode, output = run_conversion(
                 build_command(job, args),
-                cwd=REPO_ROOT,
+                state,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
             )
-            if result.returncode == 0:
+            if returncode == 0:
+                converted += 1
                 write_custom_properties(job)
                 verify_doi_links(job.html, job.pdf, job)
+            elif state.interrupted:
+                logger.error("Interrupted while converting '%s'", repo_relative(job.html))
+                discard_partial_pdf(job)
+                failures.append(job)
+                break
             else:
-                logger.error("Error converting '%s':\n%s", repo_relative(job.html), result.stdout)
+                logger.error("Error converting '%s':\n%s", repo_relative(job.html), output)
                 failures.append(job)
         bar.close()
-    return failures
+    return failures, converted
 
 
 def main(argv=None):
@@ -557,6 +704,8 @@ def main(argv=None):
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(levelname)s: %(message)s",
     )
+    state = InterruptState()
+    signal.signal(signal.SIGINT, lambda signum, frame: state.on_sigint())
 
     docs_root = Path(args.docs_dir).resolve() if Path(args.docs_dir).is_absolute() else (REPO_ROOT / args.docs_dir).resolve()
 
@@ -571,8 +720,14 @@ def main(argv=None):
         # without --force would convert). dry_run=True guarantees collect_jobs
         # never deletes existing files.
         jobs, skipped_existing, skipped_redirect, skipped_filter, skipped_zenodo = collect_jobs(
-            docs_root, args.post, args.base_url, args.force or args.list, site_root=REPO_ROOT,
-            pdf_name=args.pdf_name, zenodo_only=args.zenodo, dry_run=True,
+            docs_root,
+            args.post,
+            args.base_url,
+            args.force or args.list,
+            site_root=REPO_ROOT,
+            pdf_name=args.pdf_name,
+            zenodo_only=args.zenodo,
+            dry_run=True,
         )
         for job in jobs:
             print(repo_relative(job.pdf))
@@ -619,8 +774,14 @@ def main(argv=None):
             return 0
         logger.info("%d article page(s) without PDF found in '%s' - running hugo first", len(jobs), repo_relative(docs_root))
 
-    if run_hugo(args) != 0:
-        return 1
+    if state.interrupted:
+        logger.warning("Interrupted before the Hugo render - nothing converted")
+        return 130
+    if run_hugo(args, state) != 0:
+        return 130 if state.interrupted else 1
+    if state.interrupted:
+        logger.warning("Interrupted after the Hugo render - no PDFs converted")
+        return 130
 
     if args.post:
         deleted = delete_matching_pdfs(docs_root, args.post, pdf_name=args.pdf_name)
@@ -652,10 +813,24 @@ def main(argv=None):
                     post,
                 )
 
-    failures = convert_jobs(jobs, args)
+    failures, converted = convert_jobs(jobs, args, state)
+    if state.interrupted:
+        remaining = len(jobs) - converted - len(failures)
+        logger.warning(
+            "Interrupted: %d converted, %d failed, %d remaining",
+            converted,
+            len(failures),
+            remaining,
+        )
+        return 130
     logger.info("Finished: %d converted, %d failed", len(jobs) - len(failures), len(failures))
     return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        # SIGINT outside the handler's coverage (e.g. during startup) -
+        # exit like the graceful path would.
+        sys.exit(130)

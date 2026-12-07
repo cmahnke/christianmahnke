@@ -26,4 +26,4 @@ Die benutzte Tapete ist von [Zeitzeug](http://zeitzeug.de/) in Göttingen und au
 
 ## Vorschau
 
-{{< pdf-preview pdf="instructions-2021.pdf" >}}
+{{< pdf-preview pdf="instructions-2021.pdf" caption="Bastelanleitung 2021" >}}

@@ -26,4 +26,4 @@ The wallpaper used is from [Zeitzeug](http://zeitzeug.de/) in Göttingen and is 
 
 ## Preview
 
-{{< pdf-preview pdf="instructions-2021.pdf" >}}
+{{< pdf-preview pdf="instructions-2021.pdf" caption="Crafting instructions 2021" >}}

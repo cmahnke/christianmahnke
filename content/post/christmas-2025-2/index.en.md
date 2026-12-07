@@ -27,4 +27,4 @@ The wallpaper used is from [Vintage Wonderland](https://www.facebook.com/vintage
 
 ## Preview
 
-{{< pdf-preview pdf="instructions-2025.pdf" >}}
+{{< pdf-preview pdf="instructions-2025.pdf" caption="Crafting instructions 2025" >}}
