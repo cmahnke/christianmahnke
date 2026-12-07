@@ -1,5 +1,5 @@
 ---
-date: 2026-11-28T10:22:44+02:00
+date: 2026-12-06T10:22:44+02:00
 title: "Blog posts at Zenodo"
 params:
   cite: true

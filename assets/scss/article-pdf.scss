@@ -830,7 +830,9 @@ p {
            static preview - same overlay pattern as the YouTube play icon
            (absolute + transform, proven in spanner context). The preview
            box shrink-wraps the image, so the 80% card width is measured
-           against the video width; the card text is centred in both axes. */
+           against the video width. Styled like the screen opt-in caption
+           (theme iframe-consent.scss .opt-in-caption): italic bordered
+           box on white. */
         .html-video {
           figure {
             .video-preview-box {
@@ -845,14 +847,12 @@ p {
               left: 50%;
               transform: translate(-50%, -50%);
               width: 80%;
-              display: flex;
-              align-items: center;
-              justify-content: center;
+              font-size: 1.6rem;
+              font-style: italic;
               text-align: center;
+              padding: 1rem;
               background-color: #fff;
-              font-family: $accent-font;
-              font-size: 1.25rem;
-              padding: 0.75em 1em;
+              border: 1px solid #ccc;
             }
           }
         }

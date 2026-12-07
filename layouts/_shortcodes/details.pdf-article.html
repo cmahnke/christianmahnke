@@ -4,15 +4,19 @@
  * which renders identically via article-pdf.scss without any disclosure
  * marker or JS. The web shortcode (details.html, which stays <details>) is
  * untouched. Render the inner markdown through RenderString (so code fences
- * get chroma-highlighted exactly like the web output), then move any
- * shortcode markup that RenderString escaped back into the tree where the
- * pdf-article twin for that shortcode can resolve it in the print segment.
- * Both patterns occur in the corpus:
- *  - code fences as Markdown: RenderString leaves real <pre> markup alone;
- *  - nested shortcode with arguments: {{< html/iframe-consent >}} becomes
- *    &lt;pre&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt; after the fences.
- * The un-escaping below restores that fragment as a live shortcode for the
- * print twin. */}}
+ * get chroma-highlighted exactly like the web output).
+ *
+ * NOTE: an earlier revision blanket-un-escaped &lt;/&gt; entities in the
+ * rendered inner, intending to revive escaped shortcode fragments
+ * ("{{< html/iframe-consent >}} becomes &lt;pre&gt;&lt;code&gt;...&lt;/pre&gt;
+ * after the fences"). No current content produces such fragments (RenderString
+ * resolves nested shortcode calls directly, verified across the corpus),
+ * while the blanket un-escape DID corrupt chroma-escaped code content
+ * containing < or > - e.g. haptic-feedback's annotation JSON lost its entire
+ * &lt;svg ...&gt; string from the PDF text layer because the twin turned it
+ * into a live inline SVG element. If that escaped-fragment case ever
+ * reappears, un-escape selectively (only inside escaped
+ * &lt;pre&gt;...&lt;/pre&gt; placeholder regions), never the rendered code. */}}
 {{- $class := or (.Get "class") "" }}
 {{- $id := or (.Get "id") "" }}
 {{- $name := or (.Get "name") "" }}
@@ -33,7 +37,6 @@
 {{- end -}}
 
 {{- $inner := .Inner | .Page.RenderString (dict "display" "block") -}}
-{{- $inner = $inner | replaceRE `&lt;` "<" | replaceRE `&gt;` ">" -}}
 {{- /* Full-width starters: when the details content BEGINS with an element
     * that prints full width (chroma div.highlight - including the
     * 'highlight code-chunk' form emitted by render-codeblock.pdf-article.
