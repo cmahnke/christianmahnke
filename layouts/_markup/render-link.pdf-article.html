@@ -8,42 +8,38 @@
 {{- if and (not (strings.HasPrefix $target "http")) (not (strings.HasPrefix $target "#")) (not (strings.HasPrefix $target "mailto:")) -}}
     {{- $displayTarget = $target | absURL -}}
 {{- end -}}
-{{- $id := 1 -}}
 {{- $title := .Title -}}
 {{- if eq $title "" -}}
     {{- $title = .Text -}}
 {{- end -}}
-{{- $val := printf `<span class="footnote-title">%s</span>: <a href="%s"` $title  $target  -}}
-{{ with .Title}}
-    {{- $val = printf `%s title="%s"` $val . -}}
-{{ end }}
-{{ if strings.HasPrefix .Destination "http" }}
-    {{- $val = printf `%s target="_blank"` $val -}}
-{{ end }}
-{{- $val = printf `%s>%s</a>` $val $target -}}
-{{- with .Page.Store.Get "footnotes" -}}
-    {{- $id = add (len .) 1 -}}
-{{/*
-{{- else -}}
-    {{ .Page.Store.Add "footnotes" (string $id) $val }}
-*/}}
-{{- end -}}
-{{/*
-{{ .Page.Store.SetInMap "footnotes" (string $id) $val }}
-*/}}
 
 {{- /* Linked images (e.g. the Zenodo DOI badge) are not rendered as images
     inside the footnote — the footnote should carry the link title (the
     image's alt text), not badge markup. Fall back to the raw link text if
-    no alt is present. */}}
+    no alt is present. */ -}}
 {{- $badgeAlt := "" -}}
 {{- with $found := (findRE `<img[^>]*alt="([^"]*)"` .Text 1) -}}
   {{- /* findRE returns full matches; strip the tags to recover the alt */ -}}
   {{- $badgeAlt = replaceRE `^<img[^>]*alt="([^"]*)".*$` "$1" (index $found 0) -}}
 {{- end -}}
-{{- $footnoteText := .Text | safeHTML -}}
+{{- /* Footnote text is trimmed: footnotes must not start or end with a
+    space character (leading spaces leak from markdown like "[ text](url)
+    and show up in the footnote area after the marker). htmlUnescape so
+    the URL-only comparison below sees the same characters as the target. */ -}}
+{{- $footnoteText := trim (.Text | htmlUnescape) " \t\n\r" -}}
 {{- with $badgeAlt -}}
-  {{- $footnoteText = . -}}
+  {{- $footnoteText = trim . " \t\n\r" -}}
 {{- end -}}
 
-<a href="{{ $target | safeURL }}"{{ with $title}} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ $footnoteText }}: <a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a></span>
+{{- /* A footnote whose text is the link target itself would render as
+    "URL: URL" - print the bare link instead. The comparison covers the
+    raw destination and the absolutized display target. */ -}}
+{{- $urlOnly := false -}}
+{{- if or (eq $footnoteText (trim $target " \t\n\r")) (eq $footnoteText (trim $displayTarget " \t\n\r")) -}}
+    {{- $urlOnly = true -}}
+{{- end -}}
+{{- if $urlOnly -}}
+<a href="{{ $target | safeURL }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote"><a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a></span>
+{{- else -}}
+<a href="{{ $target | safeURL }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if strings.HasPrefix .Destination "http" }} target="_blank"{{ end }}>{{ .Text | safeHTML }}</a><span class="footnote">{{ $footnoteText | safeHTML }}: <a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a></span>
+{{- end -}}

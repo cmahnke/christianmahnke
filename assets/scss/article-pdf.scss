@@ -1055,6 +1055,15 @@ a {
   &::before,
   &::after {
     content: "" !important;
+    /* The theme's link marker pseudo-elements carry negative margins
+       (margin-right: -2px on ::before, margin-left: -1px on ::after) to
+       tuck the red "_" marker against the link text. Blanking the content
+       alone leaves those margins active: the empty pseudo pulls every link
+       left by 2px/1px. At body size this is invisible, but in the 6pt
+       footnote area the 2px pull exceeds the space width and the link
+       overlaps the preceding "Text: " colon space. */
+    margin-right: 0 !important;
+    margin-left: 0 !important;
   }
 }
 
@@ -1082,6 +1091,13 @@ a {
   font-weight: normal;
   font-family: $accent-font;
   font-size: 6pt;
+  /* Footnotes are always upright: a call inside an italic context (the
+     italic lead paragraph) inherits font-style, Strichpunkt Sans has no
+     italic face and the synthesized oblique loses the advance of a space
+     before an inline element - the URL overlaps the preceding colon space
+     (stop-microfilm-digitisation footnote 1). Upright footnotes also keep
+     the footnote area visually consistent. */
+  font-style: normal;
   padding-left: 3em;
   text-indent: -3em;
   /* Footnotes live in the page-bottom footnote area and are always left

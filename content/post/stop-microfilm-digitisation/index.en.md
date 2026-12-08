@@ -67,7 +67,7 @@ Perhaps a reader can pass this suggestion on to the members of the editorial tea
 
 # Update 16.3.2025
 
-There is now a [ another article](/post/digital-provenance) on potential additions to the DFG Code of Practice.
+There is now a [another article](/post/digital-provenance) on potential additions to the DFG Code of Practice.
 
 # Update 2.4.2025
 

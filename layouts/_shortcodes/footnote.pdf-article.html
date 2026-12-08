@@ -1,4 +1,12 @@
 {{- $id := .Get 0 -}}
 {{- $value := .Get 1 | markdownify -}}
+{{- /* The print render hook wraps every markdown link in its own footnote
+    span - nested inside this footnote span it would duplicate the entry in
+    the footnote area and glue the nested call marker to the text
+    (stop-microfilm-digitisation p1). Unwrap the hook's link + footnote
+    pair: the hook's footnote span already carries the citation in the
+    "Text: URL" form (or the bare link for URL-only citations), so it
+    replaces the redundant inline link here. */ -}}
+{{- $value = replaceRE `<a[^>]*>.*?</a><span class="footnote">(.*?)</span>` "$1" $value -}}
 
 <span class="footnote">{{ $value | safeHTML }}</span>
