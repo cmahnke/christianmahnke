@@ -236,9 +236,12 @@ def _rdm_metadata(entry, publication_date):
         )
     related_ids = [related(url, rdm.RelationTypeId.ISVARIANTFORMOF) for url in entry.urls.values() if url != entry.primary_url]
     related_ids += [related(url, rdm.RelationTypeId.ISSUPPLEMENTTO) for url in entry.archive_urls.values()]
+    if entry.blog_url:
+        related_ids.append(related(entry.blog_url, rdm.RelationTypeId.ISPARTOF))
     identifiers = [rdm.AlternateIdentifier(identifier=entry.primary_url, scheme=rdm.IdentifierScheme.URL)] if entry.primary_url else None
     return rdm.Metadata(
         resource_type=rdm.ResourceType(id=rdm.ResourceTypeId.PUBLICATION_OTHER),
+        publisher=entry.publisher or None,
         title=entry.title,
         description=entry.description or None,
         publication_date=publication_date,
@@ -305,6 +308,8 @@ class ZenodoEntry:
     changed: bool = False
     deployed_at: str = ""
     titles: dict = None
+    blog_url: str = ""
+    publisher: str = ""
 
     def to_json(self):
         from dataclasses import asdict
@@ -322,6 +327,8 @@ class ZenodoEntry:
 def prepare_entry(conf: Config):
     author = conf.config.get("params", {}).get("author", DEFAULT_AUTHOR).get("name")
     license = conf.config.get("params", {}).get("license", DEFAULT_LICENSE)
+    blog_url = (conf.config.get("baseURL") or "").rstrip("/") + "/"
+    publisher = conf.config.get("title") or DEFAULT_AUTHOR["name"]
     # TODO: check if those better should return None instead of "N/A"
     orcid = conf.config.get("params", {}).get("social", {}).get("orcid", {}).get("username", "N/A")
     gnd = conf.config.get("params", {}).get("social", {}).get("gnd", {}).get("username", "N/A")
@@ -349,7 +356,9 @@ def prepare_entry(conf: Config):
         date="",
         primary_url="",
         archive_urls={},
-        changed=False
+        changed=False,
+        blog_url=blog_url,
+        publisher=publisher
     )
     return entry
 
