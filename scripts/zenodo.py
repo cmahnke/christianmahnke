@@ -18,6 +18,7 @@ import pikepdf
 import pystow
 import requests
 import shutil
+import subprocess
 import tempfile
 import time
 import random
@@ -808,6 +809,28 @@ def _patch_entry_pdfs(entry, doi):
     for lang, path in entry.upload_files.items():
         patch_pdf_metadata(path, doi_url, titles.get(lang) or entry.title, entry)
 
+def _verapdf_validate(entry):
+    """Mandatory PDF/A conformance check of every PDF that is about to be uploaded.
+
+    Runs the veraPDF CLI (auto flavour detection, same as the CI build check)
+    against each file. A missing binary or a failed validation raises
+    RuntimeError, which skips the upload for this entry without touching the
+    front matter. Pass --no-verapdf to opt out."""
+    binary = shutil.which("verapdf")
+    if binary is None:
+        raise RuntimeError("veraPDF binary not found on PATH; install it or pass --no-verapdf")
+    for lang, path in entry.upload_files.items():
+        logging.info(f"Running veraPDF conformance check on {path} ...")
+        try:
+            res = subprocess.run([binary, str(path)], capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired as e:
+            raise RuntimeError(f"veraPDF check for {path} timed out after {e.timeout}s") from e
+        if res.returncode != 0:
+            output = ((res.stdout or "") + (res.stderr or "")).strip().splitlines()
+            tail = "\n".join(output[-10:]) if output else "(no output)"
+            raise RuntimeError(f"veraPDF validation failed for {path} (exit {res.returncode}):\n{tail}")
+        logging.info(f"veraPDF: {path} valid")
+
 def _prepare_upload_paths(entry, workdir):
     """Return the paths to upload for an entry.
 
@@ -908,7 +931,7 @@ def _default_preview_key(entry):
     return None
 
 
-def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publish=False):
+def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publish=False, verapdf=True):
     """Create or resume an RDM draft, patch PDFs with its DOI, upload files.
 
     Returns (record, doi). The record is a draft unless publish is requested."""
@@ -940,6 +963,8 @@ def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publ
         draft = _rdm_record(data)
     doi = _rdm_reserve_doi(client, draft, entry, target)
     _patch_entry_pdfs(entry, doi)
+    if verapdf:
+        _verapdf_validate(entry)
     paths = _prepare_upload_paths(entry, workdir)
     _rdm_upload_files(client, draft.id, paths)
     preview_key = _default_preview_key(entry)
@@ -958,7 +983,7 @@ def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publ
     return draft, doi
 
 
-def _rdm_new_version(entry, metadata, workdir, token, sandbox, target, publish=False):
+def _rdm_new_version(entry, metadata, workdir, token, sandbox, target, publish=False, verapdf=True):
     """Create a new RDM version draft, update its metadata, upload files."""
     client = _rdm_client(token, sandbox)
     data = _rdm_request(client, "POST", f"/api/records/{entry.deposition_id}/versions")
@@ -970,6 +995,8 @@ def _rdm_new_version(entry, metadata, workdir, token, sandbox, target, publish=F
     draft = _rdm_record(data)
     doi = _rdm_reserve_doi(client, draft, entry, target)
     _patch_entry_pdfs(entry, doi)
+    if verapdf:
+        _verapdf_validate(entry)
     paths = _prepare_upload_paths(entry, workdir)
     _rdm_upload_files(client, draft.id, paths)
     preview_key = _default_preview_key(entry)
@@ -987,7 +1014,7 @@ def _rdm_new_version(entry, metadata, workdir, token, sandbox, target, publish=F
         return record, doi
     return draft, doi
 
-def zenodo_push(entry: ZenodoEntry, token, sandbox=True, dry_run=True, update=False, archive=True, publish=False, archive_window=ARCHIVE_MAX_AGE):
+def zenodo_push(entry: ZenodoEntry, token, sandbox=True, dry_run=True, update=False, archive=True, publish=False, archive_window=ARCHIVE_MAX_AGE, verapdf=True):
     if not entry.upload_files or not entry.key or not entry.title:
         logging.warning(f"Missing required fields for entry '{entry.title}', skipping.")
         return True
@@ -1037,10 +1064,10 @@ def zenodo_push(entry: ZenodoEntry, token, sandbox=True, dry_run=True, update=Fa
         try:
             if already_published:
                 logging.info(f"Entry '{entry.title}' changed since last upload (lastmod {entry.lastmod or 'unknown'}), creating new Zenodo version on {target}...")
-                record, doi = _rdm_new_version(entry, metadata, tmp, token, sandbox, target, publish)
+                record, doi = _rdm_new_version(entry, metadata, tmp, token, sandbox, target, publish, verapdf)
             else:
                 logging.info(f"Uploading '{entry.title}' to {target}...")
-                record, doi = _rdm_stage_or_publish(entry, metadata, tmp, token, sandbox, target, publish)
+                record, doi = _rdm_stage_or_publish(entry, metadata, tmp, token, sandbox, target, publish, verapdf)
         except Exception as e:
             logging.error(f"Upload to {target} failed for {entry.posts}, not updating front matter: {e}")
             return False
@@ -1333,6 +1360,7 @@ if __name__ == "__main__":
     parser.add_argument("--update", "-u", action="store_true", default=False, help="Write the returned doi and deposition_id back into the post front matter")
     parser.add_argument("--publish", action="store_true", default=False, help="Publish the staged Zenodo deposits (default: leave them as drafts)")
     parser.add_argument("--no-archive", dest="archive", action="store_false", default=True, help="Skip the archive.org freshness check before uploading")
+    parser.add_argument("--no-verapdf", dest="verapdf", action="store_false", default=True, help="Skip the mandatory veraPDF conformance check before uploading")
     parser.add_argument("--debug", "-d", action="store_true", help="Enable debug logging")
     args = parser.parse_args()
 
@@ -1360,7 +1388,7 @@ if __name__ == "__main__":
     failed = False
     for entry in posts:
         try:
-            if not zenodo_push(entry, token=token, sandbox=args.sandbox, dry_run=args.dry_run, update=args.update, archive=args.archive, publish=args.publish, archive_window=archive_window):
+            if not zenodo_push(entry, token=token, sandbox=args.sandbox, dry_run=args.dry_run, update=args.update, archive=args.archive, publish=args.publish, archive_window=archive_window, verapdf=args.verapdf):
                 failed = True
         except ArchiveNotFoundError as e:
             logging.error(f"{e}, aborting run")

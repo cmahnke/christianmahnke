@@ -96,6 +96,7 @@ Other useful flags:
 | `-n` `--dry-run` | Log what would be uploaded without contacting Zenodo or changing files        |
 | `-u` `--update`  | Write the returned `doi` and `deposition_id` back into the post front matter  |
 | `--no-archive`   | Skip the archive.org freshness check that runs before each upload             |
+| `--no-verapdf`   | Skip the mandatory veraPDF PDF/A conformance check that runs before each upload |
 | `-b` `--basedir` | Hugo project root (default `.`)                                               |
 | `--sub`          | Content subdirectory to scan (default `post`)                                 |
 | `--pattern`      | File pattern to upload per language (default `article.pdf`)                   |
@@ -260,7 +261,13 @@ For a post without a `zenodo.doi`/`deposition_id` the script runs three steps in
    (plain bare DOI) and `/URL` (`https://doi.org/{doi}`) mirror
    `scripts/article_pdfs.py`, so freshly reserved DOIs are findable without
    parsing XMP. PDFs that already carry the DOI and `/DOI` are left untouched
-3. **Publish**: the patched PDFs are uploaded to the draft and the deposit is published,
+3. **Validate**: every PDF that is about to be uploaded is checked with
+   [veraPDF](https://verapdf.org/) for PDF/A conformance (automatic flavour
+   detection, the same check the CI build runs). The check is **mandatory**: a
+   failed validation or a missing `verapdf` binary skips the upload for that
+   post (front matter stays untouched) and the run exits with status 1.
+   `--no-verapdf` disables the check
+4. **Publish**: the patched PDFs are uploaded to the draft and the deposit is published,
    activating the DOI
 
 Notes:
