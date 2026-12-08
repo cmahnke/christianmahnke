@@ -115,6 +115,41 @@ articles are still processed, and the script exits with status 1 when it finishe
 `--no-archive` disables the check entirely. `--dry-run` checks availability read-only: it
 reports missing or stale snapshots but never saves and never fails the run.
 
+### Sandbox test run
+
+A full trial run against the sandbox with all defaults – real API calls, but fake
+DOIs, draft deposits instead of published records and no front-matter changes:
+
+```shell
+python scripts/zenodo.py
+```
+
+This is equivalent to the following parameters:
+
+| Parameter    | Value                                  | Meaning                                                                                      |
+| ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Target       | `sandbox.zenodo.org` (default)         | `--production` would switch to `zenodo.org`                                                  |
+| Token        | `.env` (`ZENODO_SANDBOX_ACCESS_TOKEN`) | environment or `--token` take precedence                                                     |
+| `--update`   | off                                    | the front matter is never written, the DOI only lands in the PDFs                            |
+| `--publish`  | off (default)                          | deposits are staged as drafts, the DOIs stay inactive                                        |
+| Archive gate | on                                     | Wayback check runs before each upload, saves stale pages                                     |
+| Scope        | all zenodo-enabled posts               | no `--limit`/`<post>`; posts differing from the deployed version are skipped                 |
+
+Expected behaviour:
+
+* Every post passing the gates gets a draft deposit with a reserved `10.5072/...`
+  DOI – interrupted runs resume the same draft instead of creating a duplicate.
+* Both language PDFs are uploaded as `article-<lang>.pdf`.
+* The PDFs under `docs/` are patched **in place** with the sandbox DOI
+  (XMP + DocInfo) even without `--update` – revert with `git checkout -- docs/`
+  or commit them to keep the sandbox DOIs.
+* Exit status 0 on success, 1 when the archive gate or an upload fails
+  (remaining posts are still processed).
+
+Cleanup: sandbox deposits can be deleted freely on sandbox.zenodo.org. Because the
+front matter is not updated, a later production run sees no DOI and creates fresh
+production deposits.
+
 ## Internal Workings
 
 ### 1. Hugo side: the `pdf-article` output format
@@ -261,8 +296,28 @@ Notes:
     (`Blog`, `Projektemacher.org`, `Status`, `Suche`, `Spaß`, `Fun`, `""`)
   * Descriptions of all languages are concatenated (separated by `---`), titles are
     joined with ` / `
-  * Each language URL is added as a `isIdenticalTo` related identifier
-    (`resource_type: publication-section`)
+  * The primary URL (default language) is stored as an *alternate identifier*, the
+    URLs of additional language versions are added as `isOriginalFormOf` related
+    identifiers (`resource_type: publication-other`) — the deposit is the original
+    (primary-language) form of the translated pages
+  * The archive.org snapshots of the post URLs are added as `isOriginalFormOf` related
+    identifiers — the deposit is the original form of the preserved snapshots
+  * Wikidata entities are added as keywords: the entities of the post's tags (the
+    tag pages in `content/tags/<tag>` carry their own `params.wikidata`) keep the
+    site's own labels (the tag page titles), post-level entities (`params.wikidata`
+    on the post) get their Wikidata labels — fetched once per run from the
+    EntityData API (in-memory cache, sequential requests with spacing, 429
+    backoff, QID fallback)
+  * Living persons without an artist occupation are filtered out of the
+    Wikidata subjects (P31: human, no P570 death date, P106 not in the artist
+    occupation set) — private persons must not appear as subjects of public
+    records; deceased persons and artists are kept
+  * The record's languages are derived from the post's language versions
+    (`de` → `deu`, `en` → `eng`); single-language records no longer claim both
+  * The site's base URL (`baseURL` in `hugo.toml`) is added as an `isPartOf` related
+    identifier, marking the blog as the container/source of the article
+  * The site title (`title` in `hugo.toml`) is set as the record's `publisher`, so
+    citation exports name the blog author instead of Zenodo
 * The Zenodo *key* (used by `zenodo-client` for idempotency) is the post's content
   path; if a `deposition_id` already exists, it becomes the key instead
 

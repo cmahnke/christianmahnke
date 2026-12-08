@@ -57,6 +57,13 @@ GITHUB_API = "https://api.github.com"
 DEPLOY_WORKFLOW = "gh-pages.yml"
 GITHUB_TIMEOUT = 20
 
+WIKIDATA_ENTITY_DATA_URL = "https://www.wikidata.org/wiki/Special:EntityData/{qid}.json"
+WIKIDATA_USER_AGENT = "christianmahnke.de-zenodo/0.1 (https://christianmahnke.de)"
+WIKIDATA_FETCH_DELAY = 0.5
+WIKIDATA_MAX_RETRIES = 3
+WIKIDATA_BACKOFF_BASE = 30
+LANGUAGE_CODE_MAP = {"de": "deu", "en": "eng"}
+
 
 class ArchiveNotFoundError(Exception):
     """Raised when archive.org reports that it cannot find a target page."""
@@ -64,6 +71,76 @@ class ArchiveNotFoundError(Exception):
 
 # Logging Setup
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
+
+# Wikidata entity data (labels + classification) is cached in memory only:
+# the cache lives for one process run (nothing is written to disk), so
+# repeated runs re-fetch with the rate-limited client below.
+_wikidata_label_cache = {}
+
+# Occupations that mark a person as an artist for the subject filter. Flat
+# match against the entity's P106 values; exotic subclasses not in this set
+# are treated as non-artists (privacy-safe default: living persons without a
+# provably artistic occupation are removed from the record's subjects).
+ARTIST_OCCUPATIONS = {
+    "Q483501",   # artist
+    "Q1028181",  # painter
+    "Q33231",    # photographer
+    "Q1288603",  # sculptor
+    "Q632427",   # illustrator
+    "Q1281618",  # visual artist
+    "Q11569986", # printmaker
+    "Q17505902", # graphic artist
+    "Q1114448",  # visual artist (drawing)
+}
+
+
+def _wikidata_entity(qid, preferred_langs=("en", "de")):
+    """Fetch an entity's label and decide whether it may become a subject.
+
+    Returns (label, keep). The label comes from the EntityData labels (en →
+    de, fallback to the QID); `keep` is False for living persons without an
+    artist occupation (privacy: living private persons must not appear as
+    subjects of public records). Requests are sequential with a fixed
+    spacing, 429 responses honor Retry-After (else exponential backoff), and
+    the in-memory cache keeps an entity's data for the rest of the run.
+    """
+    if qid in _wikidata_label_cache:
+        return _wikidata_label_cache[qid]
+    url = WIKIDATA_ENTITY_DATA_URL.format(qid=qid)
+    headers = {"User-Agent": WIKIDATA_USER_AGENT, "Accept": "application/json"}
+    label = None
+    keep = True
+    for attempt in range(1, WIKIDATA_MAX_RETRIES + 1):
+        try:
+            res = requests.get(url, headers=headers, timeout=30)
+            if res.status_code == 429:
+                retry_after = res.headers.get("Retry-After", "")
+                delay = int(retry_after) if retry_after.isdigit() else WIKIDATA_BACKOFF_BASE * attempt
+                logging.warning(f"Wikidata rate limit hit for {qid}, waiting {delay}s (attempt {attempt}/{WIKIDATA_MAX_RETRIES})")
+                time.sleep(delay)
+                continue
+            res.raise_for_status()
+            entity = res.json().get("entities", {}).get(qid, {})
+            labels = entity.get("labels", {})
+            for lang in preferred_langs:
+                if lang in labels:
+                    label = labels[lang]["value"]
+                    break
+            claims = entity.get("claims", {})
+            instance_of = [c["mainsnak"].get("datavalue", {}).get("value", {}).get("id") for c in claims.get("P31", [])]
+            occupations = [c["mainsnak"].get("datavalue", {}).get("value", {}).get("id") for c in claims.get("P106", [])]
+            has_death = bool(claims.get("P570"))
+            if "Q5" in instance_of and not has_death and not any(o in ARTIST_OCCUPATIONS for o in occupations):
+                keep = False
+                logging.info(f"Removing Wikidata subject {qid} ({label or qid}): living person without artist occupation")
+            break
+        except Exception as exc:
+            logging.warning(f"Wikidata entity fetch failed for {qid}: {exc} (attempt {attempt}/{WIKIDATA_MAX_RETRIES})")
+            time.sleep(WIKIDATA_BACKOFF_BASE * attempt)
+    label = label or qid
+    _wikidata_label_cache[qid] = (label, keep)
+    time.sleep(WIKIDATA_FETCH_DELAY)
+    return label, keep
 
 
 @lru_cache(maxsize=1)
@@ -234,11 +311,26 @@ def _rdm_metadata(entry, publication_date):
             relation_type=rdm.RelationType(id=relation),
             resource_type=rdm.RelatedIdentifierResourceType(id=rdm.RelatedIdentifierResourceTypeId.PUBLICATION_OTHER),
         )
-    related_ids = [related(url, rdm.RelationTypeId.ISVARIANTFORMOF) for url in entry.urls.values() if url != entry.primary_url]
-    related_ids += [related(url, rdm.RelationTypeId.ISSUPPLEMENTTO) for url in entry.archive_urls.values()]
+    related_ids = [related(url, rdm.RelationTypeId.ISORIGINALFORMOF) for url in entry.urls.values() if url != entry.primary_url]
+    related_ids += [related(url, rdm.RelationTypeId.ISORIGINALFORMOF) for url in entry.archive_urls.values()]
     if entry.blog_url:
         related_ids.append(related(entry.blog_url, rdm.RelationTypeId.ISPARTOF))
     identifiers = [rdm.AlternateIdentifier(identifier=entry.primary_url, scheme=rdm.IdentifierScheme.URL)] if entry.primary_url else None
+    # Zenodo (Invenio RDM v12) takes subjects as the input for keywords: the
+    # subject text lands in the record's keyword list, while identifier/scheme
+    # classification is dropped (verified on the sandbox) — so the Wikidata
+    # entity labels are added as plain text subjects. Tag entities keep the
+    # site's own labels (tag page titles); post-level entities carry their
+    # fetched Wikidata labels.
+    subjects = [rdm.Subject(subject=kw) for kw in entry.keywords]
+    for _qid, _url, label in (entry.wikidata or []):
+        if label and not any(existing.subject.lower() == label.lower() for existing in subjects):
+            subjects.append(rdm.Subject(subject=label))
+    languages = []
+    for lang in entry.urls:
+        code = LANGUAGE_CODE_MAP.get(lang)
+        if code and all(existing.id != code for existing in languages):
+            languages.append(rdm.Lang(id=code))
     return rdm.Metadata(
         resource_type=rdm.ResourceType(id=rdm.ResourceTypeId.PUBLICATION_OTHER),
         publisher=entry.publisher or None,
@@ -247,8 +339,8 @@ def _rdm_metadata(entry, publication_date):
         publication_date=publication_date,
         identifiers=identifiers,
         creators=creators,
-        subjects=[rdm.Subject(subject=kw) for kw in entry.keywords] or None,
-        languages=[rdm.Lang(id="deu"), rdm.Lang(id="eng")],
+        subjects=subjects or None,
+        languages=languages or [rdm.Lang(id="deu"), rdm.Lang(id="eng")],
         dates=dates or None,
         rights=[rdm.Right(id=entry.license)] if entry.license else None,
         related_identifiers=related_ids or None,
@@ -294,12 +386,12 @@ class ZenodoEntry:
     description: str
     keywords: list
     license: str
-    related_identifiers: list
     upload_files: dict
     posts: dict
     urls: dict
     deposition_id: str
     doi: str
+    wikidata: list = None
     lastmods: dict = None
     lastmod: str = ""
     date: str = ""
@@ -345,12 +437,12 @@ def prepare_entry(conf: Config):
         description="",
         keywords=[],
         license=license,
-        related_identifiers=[],
         upload_files={},
         posts={},
         urls={},
         deposition_id="",
         doi="",
+        wikidata=[],
         lastmods={},
         lastmod="",
         date="",
@@ -1033,7 +1125,6 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
             else:
                 full_url = f"{base_url.rstrip('/')}/{lang}/{url_path}".rstrip("/") + "/"
             entry.urls[lang] = full_url
-            entry.related_identifiers.append({"identifier": full_url, "relation": "isSupplementTo", "resource_type": "publication-other"})
 
             keywords = _tag_keywords(post, conf, 'en')
             keywords = list(set(keywords) - set(IGNORE_KEYWORDS))
@@ -1074,6 +1165,68 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
         if not all(upload.get(lang) is True for lang in conf.langs):
             logging.warning(f"Post {post.path} with pattern '{pattern}' not marked for upload in all languages, skipping!")
             continue
+
+        # Wikidata entities for the record's subjects: the post's own
+        # params.wikidata plus the entities of the post's tag pages
+        # (content/tags/<tag> carries params.wikidata and the human-readable
+        # label in its title — those keep the site's own labels). Post-level
+        # entities without a tag page have no local label; their labels are
+        # fetched from Wikidata (cached on disk, rate-limited, QID fallback).
+        seen_qids = {qid for qid, _, _ in entry.wikidata}
+        meta_default = post.getMetadata(conf.defaultLanguage) or {}
+        post_params = meta_default.get("params") or {}
+        wiki_urls = meta_default.get("wikidata") or post_params.get("wikidata") or []
+        if isinstance(wiki_urls, str):
+            wiki_urls = [wiki_urls]
+        elif isinstance(wiki_urls, dict):
+            wiki_urls = list(wiki_urls.keys())
+        for url in wiki_urls:
+            qid = str(url).rstrip("/").rsplit("/", 1)[-1]
+            if not (qid.startswith("Q") and qid[1:].isdigit()) or qid in seen_qids:
+                continue
+            label, keep = _wikidata_entity(qid)
+            if not keep:
+                continue
+            entry.wikidata.append((qid, str(url).rstrip("/"), label))
+            seen_qids.add(qid)
+        for tag in post.getTags(conf.defaultLanguage) or []:
+            tag_dir = Path(conf.contentDir()) / "tags" / tag
+            if not tag_dir.is_dir():
+                logging.warning(f"Tag page for '{tag}' not found for '{post.path}', skipping its Wikidata entities")
+                continue
+            label = tag
+            tag_urls = []
+            for lang_file, lang in (("_index.en.md", "en"), ("_index.md", conf.defaultLanguage)):
+                page_file = tag_dir / lang_file
+                if not page_file.is_file():
+                    continue
+                try:
+                    tag_post = Post({lang: str(page_file)}, config=conf)
+                    tag_metadata = tag_post.getMetadata(lang) or {}
+                except Exception as exc:
+                    logging.warning(f"Could not read tag page '{page_file}': {exc}")
+                    continue
+                label = tag_metadata.get("title") or label
+                tag_urls = tag_metadata.get("params", {}).get("wikidata") or []
+                if isinstance(tag_urls, str):
+                    tag_urls = [tag_urls]
+                elif isinstance(tag_urls, dict):
+                    tag_urls = list(tag_urls.keys())
+                break
+            for url in tag_urls:
+                qid = str(url).rstrip("/").rsplit("/", 1)[-1]
+                if not (qid.startswith("Q") and qid[1:].isdigit()):
+                    logging.warning(f"Ignoring non-Wikidata URL '{url}' on tag page '{tag}'")
+                    continue
+                if qid in seen_qids:
+                    continue
+                # Tag entities keep the site's own label (the tag page title);
+                # the entity fetch only drives the living-person filter.
+                _, keep = _wikidata_entity(qid)
+                if not keep:
+                    continue
+                entry.wikidata.append((qid, str(url).rstrip("/"), label))
+                seen_qids.add(qid)
 
         if repo is not None:
             committed, reason = check_post_committed(repo, post)
