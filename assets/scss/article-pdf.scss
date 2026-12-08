@@ -239,6 +239,19 @@ p {
             white-space: normal;
           }
         }
+
+        .translation-note {
+          display: block;
+          height: 0;
+          line-height: 0;
+          overflow: visible;
+          font-size: 12pt;
+          font-weight: 200;
+          width: max-content;
+          max-width: 100%;
+          align-self: center;
+          text-align: center;
+        }
       }
 
       .post-title {

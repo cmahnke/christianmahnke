@@ -1,0 +1,6 @@
+{{- /*
+  Returns true when the page's language differs from the site's default language,
+  i.e. for translations like the English versions of the German posts.
+  Used to mark automatically translated variants (see Zenodo.md, article PDFs).
+*/ -}}
+{{- return ne .Language.Lang hugo.Sites.Default.Language.Lang -}}

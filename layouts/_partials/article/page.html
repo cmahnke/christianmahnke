@@ -39,6 +39,9 @@
           {{- end -}}
 
         </div>
+        {{- if partial "translation-note.html" . }}
+          <div class="translation-note">{{ i18n "automaticTranslationNote" }}</div>
+        {{- end }}
         {{- $link := (.OutputFormats.Get "html").Permalink -}}
         <div class="post-url"><span class="label">URL</span>: <a class="article-link" href="{{ $link }}">{{ $link }}</a></div>
 
@@ -59,7 +62,6 @@
             {{- . | markdownify -}}
           </div>
         {{- end -}}
-
       </div>
       <div class="post-body">
         {{- .Content -}}

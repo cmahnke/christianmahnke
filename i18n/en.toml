@@ -125,3 +125,7 @@ other = "Video"
 [pdf]
 other = "PDF"
 
+
+# Automatic translation note (article PDFs)
+[automaticTranslationNote]
+other = "This article is an automatic translation."
