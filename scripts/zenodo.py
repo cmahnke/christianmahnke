@@ -392,6 +392,7 @@ class ZenodoEntry:
     deposition_id: str
     doi: str
     wikidata: list = None
+    primary_lang: str = ""
     lastmods: dict = None
     lastmod: str = ""
     date: str = ""
@@ -443,6 +444,7 @@ def prepare_entry(conf: Config):
         deposition_id="",
         doi="",
         wikidata=[],
+        primary_lang=conf.defaultLanguage or "de",
         lastmods={},
         lastmod="",
         date="",
@@ -890,6 +892,22 @@ def _rdm_upload_files(client, draft_id, paths):
             raise RuntimeError(f"file commit failed for {key}: HTTP {commit.status_code}")
 
 
+def _default_preview_key(entry):
+    """File key of the German (primary-language) PDF in the draft's bucket.
+
+    Mirrors _prepare_upload_paths: multilingual entries are renamed
+    <stem>-<lang>.pdf, single-language entries keep the plain name. The
+    record page previews exactly this file."""
+    primary = entry.primary_lang or "de"
+    if len(entry.upload_files) > 1:
+        for lang, path in entry.upload_files.items():
+            if lang == primary:
+                return f"{Path(path).stem}-{lang}.pdf"
+    for _lang, path in entry.upload_files.items():
+        return f"{Path(path).stem}.pdf"
+    return None
+
+
 def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publish=False):
     """Create or resume an RDM draft, patch PDFs with its DOI, upload files.
 
@@ -922,7 +940,17 @@ def _rdm_stage_or_publish(entry, metadata, workdir, token, sandbox, target, publ
         draft = _rdm_record(data)
     doi = _rdm_reserve_doi(client, draft, entry, target)
     _patch_entry_pdfs(entry, doi)
-    _rdm_upload_files(client, draft.id, _prepare_upload_paths(entry, workdir))
+    paths = _prepare_upload_paths(entry, workdir)
+    _rdm_upload_files(client, draft.id, paths)
+    preview_key = _default_preview_key(entry)
+    if preview_key:
+        body = rdm.UpdateDraftRecord(
+            access=_rdm_access(),
+            files=rdm.Files(enabled=True, default_preview=preview_key),
+            metadata=metadata,
+        )
+        _rdm_request(client, "PUT", f"/api/records/{draft.id}/draft", body=body.model_dump(mode="json", by_alias=True, exclude_unset=True))
+        logging.info(f"Default preview set to {preview_key} for draft {draft.id}")
     logging.info(f"Uploaded files to draft {draft.id} on {target} ({'will publish' if publish else 'leaving it in draft'})...")
     if publish:
         record = _rdm_record(_rdm_request(client, "POST", f"/api/records/{draft.id}/draft/actions/publish"))
@@ -942,7 +970,17 @@ def _rdm_new_version(entry, metadata, workdir, token, sandbox, target, publish=F
     draft = _rdm_record(data)
     doi = _rdm_reserve_doi(client, draft, entry, target)
     _patch_entry_pdfs(entry, doi)
-    _rdm_upload_files(client, draft.id, _prepare_upload_paths(entry, workdir))
+    paths = _prepare_upload_paths(entry, workdir)
+    _rdm_upload_files(client, draft.id, paths)
+    preview_key = _default_preview_key(entry)
+    if preview_key:
+        body = rdm.UpdateDraftRecord(
+            access=_rdm_access(),
+            files=rdm.Files(enabled=True, default_preview=preview_key),
+            metadata=metadata,
+        )
+        _rdm_request(client, "PUT", f"/api/records/{draft.id}/draft", body=body.model_dump(mode="json", by_alias=True, exclude_unset=True))
+        logging.info(f"Default preview set to {preview_key} for draft {draft.id}")
     logging.info(f"Uploaded files to new version draft {draft.id} on {target} ({'will publish' if publish else 'leaving it in draft'})...")
     if publish:
         record = _rdm_record(_rdm_request(client, "POST", f"/api/records/{draft.id}/draft/actions/publish"))
@@ -1119,6 +1157,7 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
             if lang == conf.defaultLanguage:
                 full_url = f"{base_url.rstrip('/')}/{url_path}".rstrip("/") + "/"
                 entry.primary_url = full_url
+                entry.primary_lang = lang
                 date_dt = _parse_lastmod(post.getMetadata(lang).get("date"), post.getFile(lang))
                 if date_dt:
                     entry.date = date_dt.date().isoformat()
@@ -1171,7 +1210,7 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
         # (content/tags/<tag> carries params.wikidata and the human-readable
         # label in its title — those keep the site's own labels). Post-level
         # entities without a tag page have no local label; their labels are
-        # fetched from Wikidata (cached on disk, rate-limited, QID fallback).
+        # fetched from Wikidata (in-memory cache, rate-limited, QID fallback).
         seen_qids = {qid for qid, _, _ in entry.wikidata}
         meta_default = post.getMetadata(conf.defaultLanguage) or {}
         post_params = meta_default.get("params") or {}

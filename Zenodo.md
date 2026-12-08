@@ -265,6 +265,9 @@ For a post without a `zenodo.doi`/`deposition_id` the script runs three steps in
 
 Notes:
 
+* The German (primary-language) PDF is marked as the draft's **default preview** file
+  (`files.default_preview` via the RDM API) after upload, so the record page previews
+  the German version
 * An interrupted run (draft reserved, publish failed) resumes the **same** draft on the
   next run instead of creating a duplicate – the script tracks the draft via the same
   `pystow` key mapping `zenodo_client` uses
