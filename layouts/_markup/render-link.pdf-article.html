@@ -24,18 +24,24 @@
 {{- end -}}
 {{- /* Footnote text is trimmed: footnotes must not start or end with a
     space character (leading spaces leak from markdown like "[ text](url)
-    and show up in the footnote area after the marker). htmlUnescape so
-    the URL-only comparison below sees the same characters as the target. */ -}}
-{{- $footnoteText := trim (.Text | htmlUnescape) " \t\n\r" -}}
+    and show up in the footnote area after the marker). The text stays
+    escaped: unescaping it would turn entities like <odd> into raw
+    markup, breaking the footnote's HTML - the parser then leaves empty
+    code boxes with their grey background in the body flow
+    (donation-metadata, three grey bars on the last page). A separate
+    unescaped copy feeds the URL-only comparison below, where it must
+    match the raw target. */ -}}
+{{- $footnoteText := trim (string (.Text | safeHTML)) " \t\n\r" -}}
 {{- with $badgeAlt -}}
   {{- $footnoteText = trim . " \t\n\r" -}}
 {{- end -}}
+{{- $footnotePlain := trim (string ($footnoteText | htmlUnescape)) " \t\n\r" -}}
 
 {{- /* A footnote whose text is the link target itself would render as
     "URL: URL" - print the bare link instead. The comparison covers the
     raw destination and the absolutized display target. */ -}}
 {{- $urlOnly := false -}}
-{{- if or (eq $footnoteText (trim $target " \t\n\r")) (eq $footnoteText (trim $displayTarget " \t\n\r")) -}}
+{{- if or (eq $footnotePlain (trim $target " \t\n\r")) (eq $footnotePlain (trim $displayTarget " \t\n\r")) -}}
     {{- $urlOnly = true -}}
 {{- end -}}
 {{- if $urlOnly -}}

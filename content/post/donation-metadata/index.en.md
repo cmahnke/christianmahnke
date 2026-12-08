@@ -160,7 +160,7 @@ MODS also allows you to enter the acquisition in the `<mods:note>` element with 
 
 ### Archive portal-D - EAD
 
-For EAD, information can also be stored in [`<acqinfo>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-acqinfo) instead of [`<odd`>](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-odd), as in this example from the [Encoded Archival Description Tag Library Version EAD3 1.1.2](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html):
+For EAD, information can also be stored in [`<acqinfo>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-acqinfo) instead of [`<odd>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-odd), as in this example from the [Encoded Archival Description Tag Library Version EAD3 1.1.2](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html):
 
 ```xml
 <acqinfo>

@@ -160,7 +160,7 @@ MODS erlaub es auch im Element `<mods:note>`, mit dem Attribut `type="acquisitio
 
 ### Archivportal-D - EAD
 
-Für EAD lassen sich Informationen statt im [`<odd`>](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-odd) auch in [`<acqinfo>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-acqinfo) ablegen, wie in diesem Beispiel aus der [Encoded Archival Description Tag Library Version EAD3 1.1.2](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html):
+Für EAD lassen sich Informationen statt im [`<odd>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-odd) auch in [`<acqinfo>`](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html#elem-acqinfo) ablegen, wie in diesem Beispiel aus der [Encoded Archival Description Tag Library Version EAD3 1.1.2](https://www.loc.gov/ead/EAD3taglib/EAD3-TL-eng.html):
 
 ```xml
 <acqinfo>
