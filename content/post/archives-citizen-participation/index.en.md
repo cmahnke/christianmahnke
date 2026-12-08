@@ -64,7 +64,7 @@ In times of digital research options, metadata aggregators and portals, it is no
 So if smaller institutions are prepared to provide a record with attribution in their system, the data will eventually also be searchable in higher-level systems.
 
 <p class="cta">Therefore: Support local / municipal archives with your donations!</p>
-<p class="cta">@Archives: Encourage citizen participation by opening up to a minimum level of recognition through transparent documentation of provenance.</p>
+<p class="cta">**@Archives**: Encourage citizen participation by opening up to a minimum level of recognition through transparent documentation of provenance.</p>
 
 # Update 31.12.2024
 

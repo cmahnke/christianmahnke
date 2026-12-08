@@ -1,0 +1,53 @@
+{{/* Print variant of the iiif/presentation shortcode: the Tify JS viewer cannot
+render in the paginated PDF, so the manifest's IIIF image resources are printed
+as their full images (full/full/0/default.jpg) scaled to ~300 dpi (2244px for
+the 190mm A4 content width) with their resource label as a numbered figure
+caption - the canvas order mirrors _partials/iiif/3/manifest.json. Resources
+without params.iiif (plain images, audio, video) have no IIIF derivative and
+are not printed. */}}
+
+{{- /* The static shortcut may only be used without resource annotations
+(resources[].params.annotations): annotations are viewer-rendered overlays
+(highlights, textual/image bodies) that a static image would silently drop.
+With annotations the full Tify viewer rendering is emitted instead - it is not
+validated for print output, which the warning marks for manual review. */ -}}
+{{- $hasAnnotations := false -}}
+{{- range $res := $.Page.Params.resources | default slice -}}
+  {{- with index (index $res "params" | default dict) "annotations" -}}
+    {{- $hasAnnotations = true -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $hasAnnotations -}}
+{{- warnf "[shortcodes/iiif/presentation.pdf-article.html] %s carries resource annotations, falling back to the Tify viewer - the viewer is not validated for print output" $.Page.RelPermalink -}}
+{{- /* The print permalink (article.html) would inject an '/article/' segment
+into the manifest URL, so the base is derived from the page directory. */ -}}
+{{- $manifestUrl := printf "%s%s%s" site.BaseURL (strings.Substr (path.Dir $.Page.RelPermalink) 1) (.Get "manifestUrl") -}}
+{{- $id := printf "_iiif-presentation-%s" (md5 (printf "%s-%d" $manifestUrl .Ordinal)) -}}
+<div class="iiif">
+  <div id="{{ $id }}" class="viewer presentation-api portrait"></div>
+  <script type="text/javascript">
+    window.addEventListener('DOMContentLoaded', (event) => {
+      var viewer = iiifPresentationViewer('#{{ $id | safeJS }}', '{{ $manifestUrl }}');
+    });
+  </script>
+</div>
+{{- else -}}
+{{- range $res := $.Page.Params.resources | default slice -}}
+  {{- $params := index $res "params" | default dict -}}
+  {{- with index $params "iiif" -}}
+    {{- $path := printf "%s/full/full/0/default.jpg" (path.Dir (printf "%v" .)) -}}
+    {{- with $.Page.Resources.Get $path -}}
+      {{- $scaled := .Resize (printf "%dx webp picture" 2244) -}}
+      <figure class="iiif iiif-image">
+        <img src="{{ $scaled.RelPermalink }}" alt="{{ index $params "label" }}" />
+        {{- with index $params "label" -}}
+          <figcaption>{{ . }}</figcaption>
+        {{- end -}}
+      </figure>
+    {{- else -}}
+      {{- warnf "[shortcodes/iiif/presentation.pdf-article.html] Full image not found as page resource: %s" $path -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end -}}

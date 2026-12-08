@@ -17,6 +17,7 @@ params:
     - https://www.wikidata.org/wiki/Q20084080
     - https://www.wikidata.org/wiki/Q27986619
     - https://www.wikidata.org/wiki/Q132398295
+    - https://www.wikidata.org/wiki/Q124745332
 ---
 
 Wie lassen sich digitale Objekte mit Ausstellungen verknüpfen?
