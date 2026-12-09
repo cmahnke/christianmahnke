@@ -1068,7 +1068,12 @@ p {
           font-weight: bold;
           hyphens: none;
           text-align: center;
-          white-space: nowrap;
+          /* No white-space: nowrap: the 16pt note is wider than a column
+             (haptic-feedback p10 "Fühlbare Inhalte können nicht gedruckt
+             werden!" overflowed the column and was clipped at the page edge
+             after "gedruckt we"). It must wrap into centred lines inside the
+             column. The HDR warnings fit on one line at full width and are
+             unaffected. */
           color: red;
         }
 
@@ -1225,7 +1230,16 @@ a {
 
 .footnote::footnote-call {
   font-family: $body-text;
-  content: counter(footnote, decimal) " ";
+  /* No trailing space: it created a line-break opportunity between the call
+     and punctuation following the link, so a full stop could wrap onto its
+     own line (donation-metadata p2/p4, projektemacher-2025 p1,
+     painting-hans-ebers p2, print-helmut-boenitz p2: "…Beispiel<sup>2</sup>
+     / .") and showed a gap before the period even when the line fit
+     (hugo-shared-metadata p3 "unterstützt hat<sup>2</sup> ."). With the
+     number glued to the punctuation both wrap as one unit. Spacing after
+     the call comes from the markdown source itself: links are only ever
+     followed by spaces or punctuation, never directly by a word. */
+  content: counter(footnote, decimal);
   vertical-align: super;
   font-size: 0.8em;
 }

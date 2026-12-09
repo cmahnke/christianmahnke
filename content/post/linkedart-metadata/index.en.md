@@ -1,7 +1,7 @@
 ---
 date: 2026-01-11T13:22:44+02:00
 title: "Linked Art Metadaten"
-keywords: Linked Art, Linked Data, Art, 
+keywords: Linked Art, Linked Data, Art,
 params:
   cite: true
   wikidata:
@@ -19,7 +19,7 @@ tags:
 In preparation for future experiments, linked art metadata is now available for some entries...
 <!--more-->
 
-...at least for posts that deal with [artworks](https://christianmahnke.de/en/tags/Art/). 
+...at least for posts that deal with [artworks](https://christianmahnke.de/en/tags/Art/).
 
 Linked Art is a metadata standard that was developed specifically for describing cultural objects and their provenance (i.e. history). It is based on the [CIDOC-CRM](https://cidoc-crm.org/) data model and uses [JSON-LD](https://en.wikipedia.org/wiki/JSON-LD) to exchange information about artworks, artists and provenances in a web-based and machine-readable format. This makes it similar to [LIDO](https://en.wikipedia.org/wiki/LIDO).
 
@@ -29,8 +29,8 @@ Examples for individual posts / pages:
   * [Also referenced in the IIIF Manifesto](/collections/donations/spandau/manifest.json)
 * [Kinder by Elsa Haensgen-Dingkuhn](/post/print-elsa-haensgen-dingkuhn/linkedart.json)
 * [Boltenhagen by Tadeusz Kaczmarek](/post/painting-kaczmarek-tadeusz/linkedart.json)
-* ["Alte Steintreppe vor bäuerlichem Gehöft" by François Poggi](https://christianmahnke.de/post/painting-francois-poggi/linkedart.json)
-* [Lithography "Marine" by Georges Braque](http://localhost:1313/post/print-georges-braque/linkedart.json)
+* ["Alte Steintreppe vor bäuerlichem Gehöft" by François Poggi](/post/painting-francois-poggi/linkedart.json)
+* [Lithography "Marine" by Georges Braque](/post/print-georges-braque/linkedart.json)
 
 The respective JSON-LD files are referenced in the HTML header:
 ```html
