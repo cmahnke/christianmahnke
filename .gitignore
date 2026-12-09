@@ -51,6 +51,7 @@ static/fonts
 content/**/*.gtlf
 content/**/*.glb
 !content/**/uranium.glb
+content/**/preview.png
 data/stats.json
 !content/**/img/*.hdr.jpeg
 scripts/__pycache__

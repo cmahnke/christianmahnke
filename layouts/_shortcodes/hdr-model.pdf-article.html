@@ -1,64 +1,100 @@
-{{- /* Print-only twin of the theme's hdr-model shortcode: the WebGPU HDR
- * canvas cannot render in the paginated PDF, so a static preview image
- * (preview=, a page resource) replaces it. The unified media card
- * (.media-print-note, shared with the video / pdf-preview / youtube /
- * streetview print twins) rides in the lower 25% band of the preview:
- * "An dieser Stelle ist ein 3D-Modell eingebunden" (i18n printNo3dModel)
- * plus the model URL on an extra line. The figcaption carries the numbered
- * caption; without caption= or preview= the build fails (like the video /
- * pdf-preview twins). The figure class .model-print avoids the web classes
- * (.renderer-canvas: 512px min-height via the theme's hdr-model.scss) which
- * load in the print build as well. The web shortcode is untouched. */}}
+{{- /* Print-only twin of the theme's hdr-model shortcode: the WebGPU/HDR
+ * canvas is NOT replaced by a static preview - the print pipeline
+ * (vivliostyle-batch-cli) renders WebGL in software (SwiftShader flags in
+ * the CLI's chromeArgs, so this works on GPU-less CI runners), and the
+ * theme's renderer falls back from WebGPU to THREE.WebGLRenderer itself
+ * when WebGPU is unavailable. The WEB markup is therefore emitted
+ * unchanged (duplicated from
+ * themes/projektemacher-base/layouts/_shortcodes/hdr-model.html - keep in
+ * sync). The unified media card (.media-print-note, shared with the video
+ * / pdf-preview / youtube / streetview print twins) rides inside
+ * .renderer-canvas: "An dieser Stelle ist ein 3D-Modell eingebunden"
+ * (i18n printNo3dModel) plus the model URL on an extra line, filling the
+ * lower 25% band. The inline script registers a window.__vivResize
+ * handler: --pixel-ratio (>1) calls it before page.pdf(), so the canvas
+ * is redrawn at an upscaled backing store and the printed model gets
+ * print DPI (the theme's resize listener keeps the boosted pixel ratio).
+ * The figcaption carries the numbered caption; without caption= the build
+ * fails (like the video / pdf-preview twins). The initModel URL resolves
+ * like the web twin (page-relative, browser/article.html context); the
+ * card link is absolute (print link annotations need the full URL). The
+ * web shortcode is untouched. */}}
 {{- $model := .Get "model" -}}
 {{- $caption := .Get "caption" | default "" -}}
-{{- $preview := .Get "preview" | default "" -}}
 
 {{- if eq $caption "" -}}
   {{- errorf "[hdr-model.pdf-article.html] Missing caption parameter: hdr-model shortcodes rendered for print need caption=\"...\" (hdr-model shortcode in %s)" .Page.Path -}}
 {{- end -}}
-{{- if eq $preview "" -}}
-  {{- errorf "[hdr-model.pdf-article.html] Missing preview parameter: hdr-model shortcodes rendered for print need preview=\"...\" (hdr-model shortcode in %s)" .Page.Path -}}
-{{- end -}}
 
-{{- $defaultPage := $.Page -}}
-{{- range $.Page.Translations -}}
-  {{- if .Site.IsDefault -}}{{- $defaultPage = . -}}{{- end -}}
-{{- end -}}
-
-{{- /* The model URL resolves like the video twin: both translations share
-    * the bundle directory, and page resources are only published for the
-    * default content language (duplicateResourceFiles = false), so
-    * path.Join(.Page.Path, model) is language-independent. Unlike the web
-    * twin (whose relative URL resolves in the browser), the print link
-    * annotation needs the absolute URL. */ -}}
+{{- /* Card link + file check: both translations share the bundle directory
+    * and page resources publish only for the default content language
+    * (duplicateResourceFiles = false), so path.Join(.Page.Path, model) is
+    * language-independent - the same idiom the video twin uses. */ -}}
 {{- $modelLink := absURL (path.Join .Page.Path $model) -}}
 {{- $modelFilePath := printf "content%s" (path.Join .Page.Path $model) -}}
 {{- if not (fileExists $modelFilePath) -}}
   {{- errorf "[hdr-model.pdf-article.html] File %s (URL path %s) doesn't exist!" $modelFilePath $model -}}
 {{- end -}}
 
-{{- /* Page resources carry the frontmatter name when set (e.g. name:
-    * preview), so fall back to the stem if the exact path doesn't match. */ -}}
-{{- $previewRes := "" -}}
-{{- with $defaultPage.Resources.Get $preview -}}
-  {{- $previewRes = . -}}
-{{- else -}}
-  {{- $stem := strings.TrimSuffix (path.Ext $preview) $preview -}}
-  {{- with $defaultPage.Resources.Get $stem -}}
-    {{- $previewRes = . -}}
-  {{- end -}}
-{{- end -}}
-{{- if eq (printf "%T" $previewRes) "*resources.resourceAdapter" -}}
-  {{- if gt $previewRes.Width 2048 -}}
-    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" 2048) -}}
-  {{- else -}}
-    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" $previewRes.Width) -}}
-  {{- end -}}
-{{- else -}}
-  {{- errorf "[hdr-model.pdf-article.html] Preview resource %s not found as page resource (hdr-model shortcode in %s)" $preview .Page.Path -}}
-{{- end -}}
+{{- $src := .Page.File -}}
+{{- $id := printf "_hdr-model-%s" (md5 (printf "%s-%s" $src now.UnixNano)) -}}
 
-<figure class="model-print">
-  <div class="model-preview-box"><img src="{{ $previewRes.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" /><div class="media-print-note"><p>{{ i18n "printNo3dModel" }}</p><a href="{{ $modelLink }}">{{ $modelLink }}</a></div></div>
+<figure>
+  <div class="renderer-canvas script">
+    <canvas id="{{ $id }}" role="img" aria-label="{{ $caption | markdownify | plainify }}"></canvas>
+    <div class="media-print-note"><p>{{ i18n "printNo3dModel" }}</p><a href="{{ $modelLink }}">{{ $modelLink }}</a></div>
+  </div>
   <figcaption><p>{{ $caption | markdownify }}</p></figcaption>
 </figure>
+
+<script type="text/javascript">
+  (function () {
+  const modelUrl = '{{ $model | safeJS }}';
+  /* The hdr-model bundle loads as a module; the print pipeline (Vivliostyle
+   * viewer) re-executes module scripts asynchronously - after the
+   * redelivered DOMContentLoaded this twin waits for. Poll for initModel
+   * and resolve the canvas lazily instead of assuming both exist at event
+   * time (the module defines initModel when its execution lands; capped to
+   * keep a broken load from spinning). */
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const start = () => {
+      if (typeof window.initModel !== 'function') return false;
+      const canvas = document.querySelector('#{{ $id | safeJS }}');
+      if (!canvas) return false;
+      window.initModel(canvas, modelUrl);
+      return true;
+    };
+    if (start()) return;
+    const timer = window.setInterval(() => {
+      if (start()) window.clearInterval(timer);
+    }, 100);
+    window.setTimeout(() => window.clearInterval(timer), 15000);
+  });
+  })();
+</script>
+<script type="text/javascript">
+  (function () {
+    window.__vivResizeHandlers = window.__vivResizeHandlers || [];
+    window.__vivResizeHandlers.push(function (factor) {
+      var ratio = (window.devicePixelRatio || 1) * factor;
+      document.querySelectorAll('a-scene').forEach(function (scene) {
+        if (!scene.renderer || !scene.canvas) return;
+        scene.renderer.setPixelRatio(ratio);
+        scene.renderer.setSize(scene.canvas.clientWidth, scene.canvas.clientHeight, false);
+      });
+      document.querySelectorAll('.renderer-canvas canvas').forEach(function (canvas) {
+        if (!canvas.renderer) return;
+        var parent = canvas.parentNode;
+        canvas.renderer.setPixelRatio(ratio);
+        canvas.renderer.setSize(parent.clientWidth, parent.clientHeight);
+      });
+    });
+    if (typeof window.__vivResize !== 'function') {
+      window.__vivResize = function (factor) {
+        (window.__vivResizeHandlers || []).forEach(function (handler) {
+          try { handler(factor); } catch (e) {}
+        });
+      };
+    }
+  })();
+</script>

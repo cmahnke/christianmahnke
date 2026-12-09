@@ -1,28 +1,30 @@
 {{- /* Print-only twin of the theme's aframe-3d-model shortcode: the A-Frame
- * WebGL scene cannot render in the paginated PDF, so a static preview image
- * (preview=, a page resource) replaces it. The unified media card
- * (.media-print-note, shared with the video / pdf-preview / youtube /
- * streetview print twins) rides in the lower 25% band of the preview:
- * "An dieser Stelle ist ein 3D-Modell eingebunden" (i18n printNo3dModel)
- * plus the model URL on an extra line. The figcaption carries the numbered
- * caption; without caption= or preview= the build fails (like the video /
- * pdf-preview twins). The figure class .model-print avoids the web classes
- * (.aframe-3d-model: fixed 300x600px sizing via page SCSS) which load in
- * the print build as well. The web shortcode is untouched. */}}
+ * scene is NOT replaced by a static preview - the print pipeline
+ * (vivliostyle-batch-cli) renders WebGL in software (SwiftShader flags in
+ * the CLI's chromeArgs, so this works on GPU-less CI runners) and
+ * materializes every a-scene into a 2D overlay canvas that survives
+ * print-to-PDF. The WEB markup is therefore emitted unchanged (duplicated
+ * from themes/projektemacher-base/layouts/_shortcodes/aframe-3d-model.html
+ * - keep in sync). The unified media card (.media-print-note, shared with
+ * the video / pdf-preview / youtube / streetview print twins) rides inside
+ * the wrapper div: "An dieser Stelle ist ein 3D-Modell eingebunden"
+ * (i18n printNo3dModel) plus the model URL on an extra line, filling the
+ * lower 25% band; z-index 2 lifts it above the materialized overlay
+ * canvas (z-index 1). Unlike the web twin the scene disables the VR mode
+ * UI and the loading screen - interaction chrome that would otherwise
+ * leak into the printed raster. The inline script registers a
+ * window.__vivResize
+ * handler: --pixel-ratio (>1) calls it before the materialization blit,
+ * so the scene is redrawn at an upscaled backing store and the printed
+ * model gets print DPI. The figcaption carries the numbered caption;
+ * without caption= the build fails (like the video / pdf-preview twins).
+ * The model URL may be page-relative (page resource) or site-absolute
+ * ("/applications/..."). The web shortcode is untouched. */}}
 {{- $src := .Get "src" -}}
 {{- $caption := .Get "caption" | default "" -}}
-{{- $preview := .Get "preview" | default "" -}}
 
 {{- if eq $caption "" -}}
   {{- errorf "[aframe-3d-model.pdf-article.html] Missing caption parameter: aframe-3d-model shortcodes rendered for print need caption=\"...\" (aframe-3d-model shortcode in %s)" .Page.Path -}}
-{{- end -}}
-{{- if eq $preview "" -}}
-  {{- errorf "[aframe-3d-model.pdf-article.html] Missing preview parameter: aframe-3d-model shortcodes rendered for print need preview=\"...\" (aframe-3d-model shortcode in %s)" .Page.Path -}}
-{{- end -}}
-
-{{- $defaultPage := $.Page -}}
-{{- range $.Page.Translations -}}
-  {{- if .Site.IsDefault -}}{{- $defaultPage = . -}}{{- end -}}
 {{- end -}}
 
 {{- /* The model URL may be page-relative (page resource) or site-absolute
@@ -42,35 +44,99 @@
 {{- if hasPrefix $src "/" -}}
   {{- $modelLink = absURL $src -}}
 {{- else -}}
-  {{- with $defaultPage.Resources.Get $src -}}
+  {{- with .Page.Resources.Get $src -}}
     {{- $modelLink = .Permalink -}}
   {{- else -}}
     {{- $modelLink = absURL (path.Join .Page.Path $src) -}}
   {{- end -}}
 {{- end -}}
 
-{{- /* Page resources carry the frontmatter name when set (e.g. name:
-    * preview), so fall back to the stem if the exact path doesn't match. */ -}}
-{{- $previewRes := "" -}}
-{{- with $defaultPage.Resources.Get $preview -}}
-  {{- $previewRes = . -}}
-{{- else -}}
-  {{- $stem := strings.TrimSuffix (path.Ext $preview) $preview -}}
-  {{- with $defaultPage.Resources.Get $stem -}}
-    {{- $previewRes = . -}}
-  {{- end -}}
+{{- /* Markup duplicated from the theme's aframe-3d-model.html (keep in
+    * sync): param handling for class/style/autorotate/distances/position. */ -}}
+{{- $class := "" -}}
+{{ if isset .Params "class" }}
+  {{- $class = .Get "class" -}}
 {{- end -}}
-{{- if eq (printf "%T" $previewRes) "*resources.resourceAdapter" -}}
-  {{- if gt $previewRes.Width 2048 -}}
-    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" 2048) -}}
-  {{- else -}}
-    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" $previewRes.Width) -}}
-  {{- end -}}
-{{- else -}}
-  {{- errorf "[aframe-3d-model.pdf-article.html] Preview resource %s not found as page resource (aframe-3d-model shortcode in %s)" $preview .Page.Path -}}
+{{- $style := "" -}}
+{{ if isset .Params "style" }}
+  {{- $style = .Get "style" -}}
+{{- end -}}
+{{- $id := printf "_gtlf-%s" (md5 (printf "%s-%d" $src .Ordinal)) -}}
+
+{{- if eq $class "" -}}
+  {{- $class = "aframe-3d-model" -}}
 {{- end -}}
 
-<figure class="model-print">
-  <div class="model-preview-box"><img src="{{ $previewRes.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" /><div class="media-print-note"><p>{{ i18n "printNo3dModel" }}</p><a href="{{ $modelLink }}">{{ $modelLink }}</a></div></div>
+{{- $autorotate := "true" -}}
+{{- if (.Get "autorotate") -}}
+  {{- $autorotate = .Get "autorotate" -}}
+  {{- if eq (printf "%T" $autorotate) "bool" -}}
+    {{- $autorotate = printf "%v" $autorotate -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $minDistance := 2 -}}
+{{- if (.Get "minDistance") -}}
+  {{- $minDistance = int (.Get "minDistance") -}}
+{{- end -}}
+
+{{- $maxDistance := 10 -}}
+{{- if (.Get "maxDistance") -}}
+  {{- $maxDistance = int (.Get "maxDistance") -}}
+{{- end -}}
+
+{{- $initialPosition := "0 0.5 4" -}}
+{{- if (.Get "initialPosition") -}}
+  {{- $initialPosition = .Get "initialPosition" -}}
+{{- end -}}
+
+{{- $xrMode := "true" -}}
+{{- if (.Get "xrMode") -}}
+  {{- $xrMode = .Get "xrMode" -}}
+  {{- if eq (printf "%T" $xrMode) "bool" -}}
+    {{- $xrMode = printf "%v" $xrMode -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $controls := printf "autoRotate: %s; enableDamping: true; dampingFactor: 0.05; minDistance: %d; maxDistance: %d; initialPosition: %s;" $autorotate $minDistance $maxDistance $initialPosition -}}
+
+<figure>
+  <div class="{{ $class }} script" id="{{ $id }}" {{ if $style }}style="{{ $style | safeCSS }}"{{ end }}>
+    <a-scene renderer="colorManagement: true; antialias: true" xr-mode-ui="enabled: false" vr-mode-ui="enabled: false" loading-screen="enabled: false" embedded>
+      <a-assets>
+        <a-asset-item id="{{ printf "%s-src" $id }}" src="{{ $src }}"></a-asset-item>
+      </a-assets>
+
+      <a-entity camera look-controls="enabled: false" orbit-controls="{{ $controls }} rotateSpeed:0.15; maxPolarAngle: 90;"  mouse-cursor=""></a-entity>
+      <a-entity gltf-model="#{{ printf "%s-src" $id }}" rotation="0 90 0"></a-entity>
+    </a-scene>
+    <div class="media-print-note"><p>{{ i18n "printNo3dModel" }}</p><a href="{{ $modelLink }}">{{ $modelLink }}</a></div>
+  </div>
   <figcaption><p>{{ $caption | markdownify }}</p></figcaption>
 </figure>
+<script type="text/javascript">
+  (function () {
+    window.__vivResizeHandlers = window.__vivResizeHandlers || [];
+    window.__vivResizeHandlers.push(function (factor) {
+      var ratio = (window.devicePixelRatio || 1) * factor;
+      document.querySelectorAll('a-scene').forEach(function (scene) {
+        if (!scene.renderer || !scene.canvas) return;
+        scene.renderer.setPixelRatio(ratio);
+        scene.renderer.setSize(scene.canvas.clientWidth, scene.canvas.clientHeight, false);
+      });
+      document.querySelectorAll('.renderer-canvas canvas').forEach(function (canvas) {
+        if (!canvas.renderer) return;
+        var parent = canvas.parentNode;
+        canvas.renderer.setPixelRatio(ratio);
+        canvas.renderer.setSize(parent.clientWidth, parent.clientHeight);
+      });
+    });
+    if (typeof window.__vivResize !== 'function') {
+      window.__vivResize = function (factor) {
+        (window.__vivResizeHandlers || []).forEach(function (handler) {
+          try { handler(factor); } catch (e) {}
+        });
+      };
+    }
+  })();
+</script>

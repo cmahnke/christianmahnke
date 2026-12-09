@@ -89,7 +89,7 @@ In addition, the UltraHDR texture should be displayed without additional lightin
 
 If the HDR check fails, the colours are not displayed in their full luminance. **Even if the display of HDR images works, the HDR support for the `canvas` element needs the browser flag `enable-experimental-web-platform-features` to be enabled. For example, open "chrome://flags#enable-experimental-web-platform-features" in Chrome to activate it.**
 
-{{< hdr-model model="model/uranium.glb" preview="preview.png" caption="Uranium glass under UV radiation" >}}
+{{< hdr-model model="model/uranium.glb" caption="Uranium glass under UV radiation" >}}
 
 # Update 6.9.2024
 

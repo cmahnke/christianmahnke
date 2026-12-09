@@ -26,6 +26,11 @@ for SCRIPT in $PWD/themes/projektemacher-base/scripts/init/*.sh ; do
     bash "$SCRIPT"
 done
 
+# 3D model previews (IIIF canvases + og:image) are generated, not committed:
+# the IIIF manifest template fails the build without them. Needs the node
+# dependencies and the Puppeteer browser installed by the init scripts.
+npm run render-model-previews
+
 # Get Mastodon Backups
 ./scripts/mastodon-archive.sh
 

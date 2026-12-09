@@ -841,8 +841,15 @@ p {
           max-width: 95vw;
         }
 
+        /* The hdr-model twin (hdr-model.pdf-article.html) emits the web
+           .renderer-canvas markup; the theme's hdr-model.scss never loads in
+           print (the shortcode asset cache cannot see theme shortcodes), so
+           the print sheet carries the container height itself: without it
+           the canvas has no layout height and the renderer paints nothing. */
         .renderer-canvas {
+          position: relative;
           width: 100%;
+          min-height: 512px;
 
           canvas {
             display: block;
@@ -873,16 +880,17 @@ p {
           }
         }
 
-        /* 3D model print twins (aframe-3d-model.pdf-article.html,
-           hdr-model.pdf-article.html): figure.model-print instead of the web
-           classes - .aframe-3d-model carries fixed 300x600px sizing from the
-           page SCSS (scss/3d/3d-model.scss) and .renderer-canvas a 512px
-           min-height, and both stylesheets load in the print build too. */
-        figure.model-print {
-          text-align: center;
+        /* 3D model twins (aframe-3d-model.pdf-article.html): the wrapper
+           carries fixed 600x300px sizing from the page SCSS
+           (scss/3d/3d-model.scss), which loads in the print build too -
+           same look as the web viewer. The card positions against it. The
+           A-Frame UI chrome (VR button) is web-only interaction noise. */
+        .aframe-3d-model {
+          position: relative;
 
-          img {
-            border: 1px solid black;
+          .a-enter-vr,
+          .a-loader-title {
+            display: none !important;
           }
         }
 
@@ -903,19 +911,18 @@ p {
            break-all keeps long media URLs inside the card. text-align on
            the inner p is explicit: .post-body p's justify matches the card
            paragraph directly and would stretch the wrapped message line
-           otherwise. z-index lifts the card above the rasterized street
-           view iframe (replaced by an <img> by vivliostyle-batch-cli). */
+           otherwise. z-index 2 lifts the card above the rasterized street
+           view iframe (replaced by an <img> by vivliostyle-batch-cli) and
+           above the materialized A-Frame overlay canvas (z-index 1). */
         .video-preview-box,
         .pdf-preview-box,
-        .model-preview-box,
         .youtube-preview,
         .streetview-print-box {
           position: relative;
         }
 
         .video-preview-box,
-        .pdf-preview-box,
-        .model-preview-box {
+        .pdf-preview-box {
           width: fit-content;
           margin-inline: auto;
         }
@@ -938,7 +945,7 @@ p {
           padding: 0.6rem 1rem;
           background-color: #fff;
           border: 1px solid #ccc;
-          z-index: 1;
+          z-index: 2;
 
           p {
             margin: 0;

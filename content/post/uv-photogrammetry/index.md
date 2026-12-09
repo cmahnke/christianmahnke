@@ -88,7 +88,7 @@ Zusätzlich sollte die UltraHDR Textur ohne zusätzliche Beleuchtung angezeigt w
 
 Wenn die HDR Überprüfung fehl geschlagen ist, werden die Farben nicht in voller Pracht angezeigt. **Selbst wenn die Darstellung von HDR Bildern funktioniert, mus die HDR Unterstützung für das `canvas` Element noch aktiviert werden: Dazu muss `enable-experimental-web-platform-features` auf `enabled` gesetzt werden. In Chrome kann die Einstellung über die URL "chrome://flags#enable-experimental-web-platform-features" angesteuert werden.**
 
-{{< hdr-model model="model/uranium.glb" preview="preview.png" caption="Uranglas unter UV-Bestrahlung" >}}
+{{< hdr-model model="model/uranium.glb" caption="Uranglas unter UV-Bestrahlung" >}}
 
 # Update 6.9.2024
 
