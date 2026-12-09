@@ -530,6 +530,10 @@ p {
             like any spanner; break-before/break-inside below still apply. */
          .details-summary-fullwidth {
            column-span: all;
+           /* The spanner summary sits between the two columns' content -
+              heading-like air above it (in-column summaries keep the
+              current tight spacing). */
+           margin-top: 1.2em;
          }
 
          /* Code spans the full text width like div.highlight does. Bare <pre>
@@ -544,7 +548,10 @@ p {
            break-inside: avoid;
            /* Bold, centred within its column: the summary is a title for the
               expandable block below it (both variants: the flat code-details
-              sibling and the non-code aside child share this class). */
+              sibling and the non-code aside child share this class). The
+              heading font (Josefin Sans, same family as h1-h4) keeps the
+              summary visually distinct from the serif body text. */
+           font-family: 'Josefin Sans Variable', Futura, sans-serif;
            font-weight: bold;
            text-align: center;
            /* No break-after here on purpose: avoid-column AND avoid-page both
@@ -907,13 +914,17 @@ p {
            the 80% card width is measured against the media width. Styled
            like the screen opt-in caption (theme iframe-consent.scss
            .opt-in-caption): italic bordered box on white; the link line is
-           smaller and upright so it does not compete with the message,
-           break-all keeps long media URLs inside the card. text-align on
-           the inner p is explicit: .post-body p's justify matches the card
-           paragraph directly and would stretch the wrapped message line
-           otherwise. z-index 2 lifts the card above the rasterized street
-           view iframe (replaced by an <img> by vivliostyle-batch-cli) and
-           above the materialized A-Frame overlay canvas (z-index 1). */
+           smaller (footnote size) and upright so it does not compete with
+           the message, break-all keeps long media URLs inside the card.
+           text-align on the inner p is explicit: .post-body p's justify
+           matches the card paragraph directly and would stretch the wrapped
+           message line otherwise. The card is positioned with left/right
+           insets instead of a transform - print-to-PDF link annotations
+           derive from plain layout geometry, so the URL hotspot stays
+           exactly on the visible text. z-index 1000 lifts the card above
+           the rasterized street view iframe (replaced by an <img> by
+           vivliostyle-batch-cli) and above the materialized A-Frame overlay
+           canvas. */
         .video-preview-box,
         .pdf-preview-box,
         .youtube-preview,
@@ -931,8 +942,8 @@ p {
           position: absolute;
           bottom: 2pt;
           min-height: 25%;
-          left: 50%;
-          transform: translateX(-50%);
+          left: 10%;
+          right: 10%;
           width: 80%;
           display: flex;
           flex-direction: column;
@@ -945,7 +956,7 @@ p {
           padding: 0.6rem 1rem;
           background-color: #fff;
           border: 1px solid #ccc;
-          z-index: 2;
+          z-index: 10000;
 
           p {
             margin: 0;
@@ -953,7 +964,7 @@ p {
           }
 
           a {
-            font-size: 0.9rem;
+            font-size: 6pt;
             font-style: normal;
             word-break: break-all;
           }
