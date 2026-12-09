@@ -4,9 +4,9 @@ title: "IIIF Community Call 15.1.2025: HDR"
 description: "Folien zum IIIF Community Call 15.1.2025"
 params:
   doi: 10.5281/zenodo.14652193
-#preview:
-#  image: preview.jpg
-#  hide: true
+preview:
+  image: preview.jpg
+  hide: true
 tags:
 - IIIF
 - Talk
@@ -21,7 +21,7 @@ Nach dem [Lightning Talk](/post/iiif-online-meeting-2024-slides/) letztes Jahr, 
 
 ## Folien
 
-{{< pdf file="./IIIF Community Call 15.1.2025.pdf" download="false" >}}
+{{< pdf-preview pdf="IIIF Community Call 15.1.2025.pdf" caption="Folien: HDR Images via Image API – IIIF Community Call" >}}
 {{< zenodo doi="10.5281/zenodo.14652193" >}}
 
 ## Aufzeichnung

@@ -15,7 +15,7 @@ tags:
 Today I gave my talk about the infrastructure of my blogs at this year's IIIF conference.
 
 <!--more-->
-{{< pdf file="./Scaling%20down.pdf" download="false" >}}
+{{< pdf-preview pdf="Scaling down.pdf" caption="Slides: Scaling down – IIIF Annual Conference 2021" >}}
 {{< zenodo doi="10.5281/zenodo.14169349" >}}
 
 ## Recording

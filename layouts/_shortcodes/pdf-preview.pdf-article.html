@@ -12,6 +12,11 @@
 {{- with .Get "pdf" -}}
   {{- $pdf = . -}}
 {{- end -}}
+{{- /* URL-encoded params (e.g. "Scaling%20down.pdf") must resolve against the
+    * on-disk resource names - decode via urls.Parse before path handling. */ -}}
+{{- with urls.Parse $pdf -}}
+  {{- with .Path -}}{{- $pdf = . -}}{{- end -}}
+{{- end -}}
 
 {{- $caption := "" -}}
 {{- with .Get "caption" -}}

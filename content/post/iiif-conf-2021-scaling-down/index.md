@@ -15,7 +15,7 @@ tags:
 Heute war es soweit, ich habe meinen Vortrag zu der Infrastruktur meiner Blogs auf der diesjährigen IIIF Konferenz gehalten.
 
 <!--more-->
-{{< pdf file="./Scaling%20down.pdf" download="false" >}}
+{{< pdf-preview pdf="Scaling down.pdf" caption="Folien: Scaling down – IIIF Annual Conference 2021" >}}
 {{< zenodo doi="10.5281/zenodo.14169349" >}}
 
 ## Aufzeichnung

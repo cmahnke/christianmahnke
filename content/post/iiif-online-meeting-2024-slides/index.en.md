@@ -7,9 +7,9 @@ params:
   wikidata:
     - https://www.wikidata.org/wiki/Q1543677
     - https://www.wikidata.org/wiki/Q110611535
-#preview:
-#  image: preview.jpg
-#  hide: true
+preview:
+  image: preview.jpg
+  hide: true
 tags:
 - IIIF
 - Conference
@@ -24,7 +24,7 @@ The slides of my presentation on HDR content via IIIF are now available...
 
 ## Slides
 
-{{< pdf file="./IIIF 2024 Lightning Talk.pdf" download="false" >}}
+{{< pdf-preview pdf="IIIF 2024 Lightning Talk.pdf" caption="Slides: HDR Images via Image API – 2024 IIIF Online Meeting" >}}
 {{< zenodo doi="10.5281/zenodo.14168673" >}}
 
 ## Links to example posts

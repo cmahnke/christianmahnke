@@ -4,9 +4,9 @@ title: "IIIF Community Call 15.1.2025: HDR"
 description: "Slides for the IIIF Community Call 15.1.2025"
 params:
   doi: 10.5281/zenodo.14652193
-#preview:
-#  image: preview.jpg
-#  hide: true
+preview:
+  image: preview.jpg
+  hide: true
 tags:
 - IIIF
 - Talk
@@ -21,7 +21,7 @@ After the [Lightning Talk](/post/iiif-online-meeting-2024-slides/) last year, no
 
 ## Slides
 
-{{< pdf file="./IIIF Community Call 15.1.2025.pdf" download="false" >}}
+{{< pdf-preview pdf="IIIF Community Call 15.1.2025.pdf" caption="Slides: HDR Images via Image API – IIIF Community Call" >}}
 {{< zenodo doi="10.5281/zenodo.14652193" >}}
 
 ## Recording
