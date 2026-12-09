@@ -14,11 +14,12 @@
  * Restricted to pages with pdf-article output: these are the articles
  * whose IIIF manifests ship the models.
  *
- * The generated `preview.png` files are NOT committed (content/**/preview.png
- * is gitignored): scripts/setup.sh runs this renderer after the theme init
- * scripts (node dependencies + Puppeteer browser), before any hugo build -
- * the IIIF manifest template fails the build without the previews. Run
- * manually via `npm run render-model-previews` when a model changed.
+ * The generated `preview.png` files are NOT committed - they are gitignored
+ * via the content preview pattern in .gitignore: scripts/setup.sh runs this
+ * renderer after the theme init scripts (node dependencies + Puppeteer
+ * browser), before any hugo build - the IIIF manifest template fails the
+ * build without the previews. Run manually via `npm run render-model-previews`
+ * when a model changed.
  *
  * GPU-less CI: the renderer launches Chromium with the same software-GL
  * flag set vivliostyle-batch-cli uses in its chromeArgs (SwiftShader /
