@@ -1,0 +1,76 @@
+{{- /* Print-only twin of the theme's aframe-3d-model shortcode: the A-Frame
+ * WebGL scene cannot render in the paginated PDF, so a static preview image
+ * (preview=, a page resource) replaces it. The unified media card
+ * (.media-print-note, shared with the video / pdf-preview / youtube /
+ * streetview print twins) rides in the lower 25% band of the preview:
+ * "An dieser Stelle ist ein 3D-Modell eingebunden" (i18n printNo3dModel)
+ * plus the model URL on an extra line. The figcaption carries the numbered
+ * caption; without caption= or preview= the build fails (like the video /
+ * pdf-preview twins). The figure class .model-print avoids the web classes
+ * (.aframe-3d-model: fixed 300x600px sizing via page SCSS) which load in
+ * the print build as well. The web shortcode is untouched. */}}
+{{- $src := .Get "src" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $preview := .Get "preview" | default "" -}}
+
+{{- if eq $caption "" -}}
+  {{- errorf "[aframe-3d-model.pdf-article.html] Missing caption parameter: aframe-3d-model shortcodes rendered for print need caption=\"...\" (aframe-3d-model shortcode in %s)" .Page.Path -}}
+{{- end -}}
+{{- if eq $preview "" -}}
+  {{- errorf "[aframe-3d-model.pdf-article.html] Missing preview parameter: aframe-3d-model shortcodes rendered for print need preview=\"...\" (aframe-3d-model shortcode in %s)" .Page.Path -}}
+{{- end -}}
+
+{{- $defaultPage := $.Page -}}
+{{- range $.Page.Translations -}}
+  {{- if .Site.IsDefault -}}{{- $defaultPage = . -}}{{- end -}}
+{{- end -}}
+
+{{- /* The model URL may be page-relative (page resource) or site-absolute
+    * ("/applications/..."): resolve both to a published URL for the card
+    * link and verify the file exists. */ -}}
+{{- $modelRel := "" -}}
+{{- if hasPrefix $src "/" -}}
+  {{- $modelRel = strings.TrimPrefix "/" $src -}}
+{{- else -}}
+  {{- $modelRel = path.Join .Page.Path $src -}}
+{{- end -}}
+{{- $modelFilePath := printf "content/%s" $modelRel -}}
+{{- if not (fileExists $modelFilePath) -}}
+  {{- errorf "[aframe-3d-model.pdf-article.html] File %s (URL path %s) doesn't exist!" $modelFilePath $src -}}
+{{- end -}}
+{{- $modelLink := "" -}}
+{{- if hasPrefix $src "/" -}}
+  {{- $modelLink = absURL $src -}}
+{{- else -}}
+  {{- with $defaultPage.Resources.Get $src -}}
+    {{- $modelLink = .Permalink -}}
+  {{- else -}}
+    {{- $modelLink = absURL (path.Join .Page.Path $src) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Page resources carry the frontmatter name when set (e.g. name:
+    * preview), so fall back to the stem if the exact path doesn't match. */ -}}
+{{- $previewRes := "" -}}
+{{- with $defaultPage.Resources.Get $preview -}}
+  {{- $previewRes = . -}}
+{{- else -}}
+  {{- $stem := strings.TrimSuffix (path.Ext $preview) $preview -}}
+  {{- with $defaultPage.Resources.Get $stem -}}
+    {{- $previewRes = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq (printf "%T" $previewRes) "*resources.resourceAdapter" -}}
+  {{- if gt $previewRes.Width 2048 -}}
+    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" 2048) -}}
+  {{- else -}}
+    {{- $previewRes = $previewRes.Resize (printf "%dx webp picture" $previewRes.Width) -}}
+  {{- end -}}
+{{- else -}}
+  {{- errorf "[aframe-3d-model.pdf-article.html] Preview resource %s not found as page resource (aframe-3d-model shortcode in %s)" $preview .Page.Path -}}
+{{- end -}}
+
+<figure class="model-print">
+  <div class="model-preview-box"><img src="{{ $previewRes.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" /><div class="media-print-note"><p>{{ i18n "printNo3dModel" }}</p><a href="{{ $modelLink }}">{{ $modelLink }}</a></div></div>
+  <figcaption><p>{{ $caption | markdownify }}</p></figcaption>
+</figure>

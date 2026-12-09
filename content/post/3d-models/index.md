@@ -60,4 +60,4 @@ Die Darstellung wurde mit Chrome und Safari getestet, in Firefox und Edge könne
 
 ## Ergebnis
 
-{{< aframe-3d-model src="/applications/digitalkoordinator/vase1/model/LavaVase.glb" initialPosition="0 0.5 6" minDistance=5  >}}
+{{< aframe-3d-model src="/applications/digitalkoordinator/vase1/model/LavaVase.glb" initialPosition="0 0.5 6" minDistance=5 preview="preview.png" caption="Fat-Lava-Vase" >}}

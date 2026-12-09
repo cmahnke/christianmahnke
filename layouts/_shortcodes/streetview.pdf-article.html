@@ -1,7 +1,13 @@
 {{- /* Print-only Street View twin (pass-through, no consent UI).
  * Emits the same canonical pb iframe as the web shortcode, structured so the
  * html/iframe-consent print pass-through still applies: this twin returns a
- * single <div class="streetview-print-box"> whose only child is the iframe;
+ * single <div class="streetview-print-box"> containing the iframe plus the
+ * unified media card (.media-print-note, shared with the video /
+ * pdf-preview / youtube / 3d-model print twins) - "An dieser Stelle ist ein
+ * Google Street View eingebunden" (i18n printNoStreetView) plus the embed
+ * URL on an extra line, filling the lower 25% band of the box (positioned
+ * by article-pdf.scss; the card rides above the iframe and, later, above
+ * the rasterized <img> the vivliostyle-batch-cli swaps in). The
  * iframe-consent.pdf-article.html normalization and the repaint hold script
  * therefore wrap it exactly as they did for raw embeds. EAGER loading so
  * the embeds boot during rendering.
@@ -13,16 +19,20 @@
 {{- with .Get "caption" -}}
     {{- $caption = . -}}
 {{- end -}}
-{{- $iframe := printf `<iframe src="https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s%s!2m2!1d%s!2d%s!3f%s!4f%s!5f2" width="100%%" height="450" style="%s" allowfullscreen="" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>` $vars.pano $vars.lat $vars.lng $vars.heading $vars.pitch $vars.style -}}
+{{- $embedURL := printf "https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s%s!2m2!1d%s!2d%s!3f%s!4f%s!5f2" $vars.pano $vars.lat $vars.lng $vars.heading $vars.pitch -}}
+{{- $card := printf `<div class="media-print-note"><p>%s</p><a href="%s">%s</a></div>` (i18n "printNoStreetView") $embedURL $embedURL -}}
+{{- $iframe := printf `<iframe src="%s" width="100%%" height="450" style="%s" allowfullscreen="" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>` $embedURL $vars.style -}}
 {{- if $caption -}}
 <figure class="streetview-figure">
 <div class="streetview-print-box">
 {{- $iframe | safeHTML }}
+{{- $card | safeHTML }}
 </div>
 <figcaption class="streetview-caption">{{- $caption | markdownify | replaceRE "<p>(.*?)</p>" "$1" | safeHTML -}}</figcaption>
 </figure>
 {{- else -}}
 <div class="streetview-print-box">
 {{- $iframe | safeHTML -}}
+{{- $card | safeHTML }}
 </div>
 {{- end -}}

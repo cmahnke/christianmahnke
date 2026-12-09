@@ -1,3 +1,13 @@
+{{- /* Print-only YouTube twin: a static thumbnail (maxres from
+ * img.youtube.com, fetched at build time) replaces the interactive iframe
+ * embed; the YouTube play icon rides as ::before on .youtube-preview. The
+ * "An dieser Stelle ist ein Video eingebunden" message (i18n printNoVideo)
+ * plus the youtu.be URL on an extra line ride as one white card
+ * (.media-print-note, shared with the video / pdf-preview / streetview /
+ * 3d-model print twins) filling the lower 25% band of the thumbnail.
+ * The figcaption carries the numbered caption: caption= if given, else the
+ * video title (plain, all current usages have title=); without both no
+ * figcaption is emitted. */}}
 {{- $id := .Get "id" -}}
 {{- $title := .Get "title" | default "" -}}
 {{- $url := printf "https://youtu.be/%s" $id -}}
@@ -11,11 +21,17 @@
     {{- $img = $hq.Value -}}
   {{- end -}}
 {{- end -}}
+{{- $caption := "" -}}
+{{- with .Get "caption" -}}
+  {{- $caption = . | markdownify -}}
+{{- else -}}
+  {{- $caption = $title -}}
+{{- end -}}
 {{- with $img -}}
   <figure class="youtube-video">
-    <span class="youtube-preview"><img src="{{ .RelPermalink }}" alt="{{ $title }}" /></span>
-    <figcaption><h4>{{ i18n "printNoVideo" }}</h4><br />
-      <b>URL:</b> <a class="video-preview-link" href="{{ $url }}">{{ $url }}</a>
-    </figcaption>
+    <span class="youtube-preview"><img src="{{ .RelPermalink }}" alt="{{ $title }}" /><div class="media-print-note"><p>{{ i18n "printNoVideo" }}</p><a href="{{ $url }}">{{ $url }}</a></div></span>
+    {{- with $caption -}}
+      <figcaption><p>{{ . }}</p></figcaption>
+    {{- end -}}
   </figure>
 {{- end -}}

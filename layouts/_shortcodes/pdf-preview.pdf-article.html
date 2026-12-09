@@ -1,12 +1,11 @@
 {{- /* Print-only PDF twin: a static preview image replaces the embedded
  * PDF. The "An dieser Stelle ist eine PDF-Datei eingebunden" message
- * (i18n pdfPlaceholder) rides as a white card (.pdf-print-note) centred on
- * the preview - same overlay pattern as the video twin (.video-print-note,
- * styled like the opt-in caption); .pdf-preview-box shrink-wraps the image
- * so the card measures 80% of the preview width. The figcaption carries the
- * numbered caption plus the footnote linking to the PDF (the .footnote span
- * floats to the page bottom; the global .footnote rule in
- * article-pdf.scss keeps it left-aligned). Without a caption= parameter
+ * (i18n pdfPlaceholder) plus the PDF URL on an extra line ride as one white
+ * card (.media-print-note, shared with the video / youtube / streetview /
+ * 3d-model print twins) filling the lower 25% band of the preview;
+ * .pdf-preview-box shrink-wraps the image so the card measures 80% of the
+ * preview width. The figcaption carries only the numbered caption (the URL
+ * lives in the card, no page-bottom footnote). Without a caption= parameter
  * the build fails. */}}
 {{- $previewSuffix := ".jpg" -}}
 {{- $pdf := "" -}}
@@ -67,9 +66,8 @@
         {{- $preview = .Resize (printf "%dx webp picture" .Width) -}}
       {{- end -}}
       <figure>
-        <div class="pdf-preview-box"><img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" class="gallery-preview" /><div class="pdf-print-note">{{ i18n "pdfPlaceholder" }}</div></div>
-        <figcaption><p>{{ $caption | markdownify }}</p><span class="footnote"><span class="footnote-title">{{ i18n "pdf" }}</span>: <a class="pdf-preview-link" href="{{ $pdfAbsURL }}" download>{{$pdfAbsURL}}</a></span>
-        </figcaption>
+        <div class="pdf-preview-box"><img src="{{ $preview.RelPermalink }}" alt="{{ $caption | markdownify | plainify }}" class="gallery-preview" /><div class="media-print-note"><p>{{ i18n "pdfPlaceholder" }}</p><a href="{{ $pdfAbsURL }}">{{ $pdfAbsURL }}</a></div></div>
+        <figcaption><p>{{ $caption | markdownify }}</p></figcaption>
       </figure>
     {{- end -}}
   </div>

@@ -98,6 +98,12 @@ other = "Touch sensitive content cannot be printed!"
 [printNoVideo]
 other = "A video is embedded here."
 
+[printNo3dModel]
+other = "A 3D model is embedded here."
+
+[printNoStreetView]
+other = "A Google Street View is embedded here."
+
 [_Niedersachsen]
 other = "Lower Saxony"
 

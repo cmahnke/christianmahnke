@@ -102,6 +102,12 @@ other = "Fühlbare Inhalte können nicht gedruckt werden!"
 [printNoVideo]
 other = "An dieser Stelle ist ein Video eingebunden."
 
+[printNo3dModel]
+other = "An dieser Stelle ist ein 3D-Modell eingebunden."
+
+[printNoStreetView]
+other = "An dieser Stelle ist ein Google Street View eingebunden."
+
 [_Niedersachsen]
 other = "Niedersachsen"
 

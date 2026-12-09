@@ -760,6 +760,8 @@ p {
           margin: 0 !important;
           column-span: all;
           break-inside: avoid;
+          /* Positioning context for the unified .media-print-note card. */
+          position: relative;
         }
 
         .streetview-print-box {
@@ -871,38 +873,82 @@ p {
           }
         }
 
-        /* Video (video.pdf-article.html) and PDF (pdf-preview.pdf-article.html)
-           print twins: the "… is embedded here" message rides as a white card
-           centred on the static preview - same overlay pattern as the YouTube
-           play icon (absolute + transform, proven in spanner context). The
-           preview box shrink-wraps the image, so the 80% card width is
-           measured against the media width. Styled like the screen opt-in
-           caption (theme iframe-consent.scss .opt-in-caption): italic
-           bordered box on white. */
-        .html-video,
-        .pdf-preview {
-          figure {
-            .video-preview-box,
-            .pdf-preview-box {
-              position: relative;
-              width: fit-content;
-              margin-inline: auto;
-            }
+        /* 3D model print twins (aframe-3d-model.pdf-article.html,
+           hdr-model.pdf-article.html): figure.model-print instead of the web
+           classes - .aframe-3d-model carries fixed 300x600px sizing from the
+           page SCSS (scss/3d/3d-model.scss) and .renderer-canvas a 512px
+           min-height, and both stylesheets load in the print build too. */
+        figure.model-print {
+          text-align: center;
 
-            .video-print-note,
-            .pdf-print-note {
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              width: 80%;
-              font-size: 1.6rem;
-              font-style: italic;
-              text-align: center;
-              padding: 1rem;
-              background-color: #fff;
-              border: 1px solid #ccc;
-            }
+          img {
+            border: 1px solid black;
+          }
+        }
+
+        /* Unified media overlay card (.media-print-note, emitted by the
+           video / pdf-preview / youtube / streetview / aframe-3d-model /
+           hdr-model print twins): the "… is embedded here" message plus the
+           media link on an extra line ride as one white card filling the
+           LOWER 25% band of the preview (anchored at the bottom edge,
+           min-height 25% of the media box, content centred vertically in
+           the card via flexbox). When the message + wrapped URL are taller
+           than the band (long Street View embed URLs), the card grows
+           UPWARD from the bottom anchor instead of spilling over the media
+           edge. The positioning contexts below shrink-wrap the media, so
+           the 80% card width is measured against the media width. Styled
+           like the screen opt-in caption (theme iframe-consent.scss
+           .opt-in-caption): italic bordered box on white; the link line is
+           smaller and upright so it does not compete with the message,
+           break-all keeps long media URLs inside the card. text-align on
+           the inner p is explicit: .post-body p's justify matches the card
+           paragraph directly and would stretch the wrapped message line
+           otherwise. z-index lifts the card above the rasterized street
+           view iframe (replaced by an <img> by vivliostyle-batch-cli). */
+        .video-preview-box,
+        .pdf-preview-box,
+        .model-preview-box,
+        .youtube-preview,
+        .streetview-print-box {
+          position: relative;
+        }
+
+        .video-preview-box,
+        .pdf-preview-box,
+        .model-preview-box {
+          width: fit-content;
+          margin-inline: auto;
+        }
+
+        .media-print-note {
+          position: absolute;
+          bottom: 2pt;
+          min-height: 25%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 80%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+          font-size: 1.6rem;
+          font-style: italic;
+          text-align: center;
+          padding: 0.6rem 1rem;
+          background-color: #fff;
+          border: 1px solid #ccc;
+          z-index: 1;
+
+          p {
+            margin: 0;
+            text-align: center;
+          }
+
+          a {
+            font-size: 0.9rem;
+            font-style: normal;
+            word-break: break-all;
           }
         }
 
@@ -969,12 +1015,15 @@ p {
             }
           }
 
-          /* YouTube play icon overlaid on the preview: 40% of the preview
-             width, aspect ratio kept, youtube red. */
+          /* YouTube play icon overlaid on the preview: 32% of the preview
+             width, aspect ratio kept, youtube red. (Was 40%: on 16:9
+             thumbnails the icon's bottom edge then reached ~82% height and
+             ran under the .media-print-note card that now fills the lower
+             25% band; 32% clears it.) */
           .youtube-preview::before {
             content: "";
             position: absolute;
-            width: 40%;
+            width: 32%;
             aspect-ratio: 576 / 512;
             top: 50%;
             left: 50%;
