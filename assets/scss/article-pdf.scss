@@ -956,13 +956,14 @@ p {
           align-items: center;
           justify-content: center;
           gap: 0.4rem;
-          font-size: 1.6rem;
+          font-size: 1.4rem;
           font-style: italic;
           text-align: center;
           padding: 0.6rem 1rem;
           background-color: #fff;
           border: 1px solid #ccc;
           z-index: 10000;
+          font-family: $accent-font;
 
           p {
             margin: 0;
@@ -970,7 +971,7 @@ p {
           }
 
           a {
-            font-size: 6pt;
+            font-size: 8pt;
             font-style: normal;
             word-break: break-all;
           }
