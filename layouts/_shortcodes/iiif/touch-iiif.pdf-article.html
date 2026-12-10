@@ -1,0 +1,25 @@
+{{/* Print variant of the iiif/touch-iiif shortcode: the touch viewer (JS) cannot
+render in the paginated PDF, so the manifest's IIIF image resource is printed as
+its full image (full/full/0/default.jpg) scaled to ~300 dpi (2244px for the
+190mm A4 content width) with its resource label as figure caption. The
+vibration annotations driving the touch overlay are web-only (navigator.vibrate)
+and are dropped in print. The image is taken from the page front matter
+(resources[].params.iiif), the same source the web manifest is generated from. */}}
+
+{{- range $res := $.Page.Params.resources | default slice -}}
+  {{- $params := index $res "params" | default dict -}}
+  {{- with index $params "iiif" -}}
+    {{- $path := printf "%s/full/full/0/default.jpg" (path.Dir (printf "%v" .)) -}}
+    {{- with $.Page.Resources.Get $path -}}
+      {{- $scaled := .Resize (printf "%dx webp picture" 2244) -}}
+      <figure class="iiif iiif-image">
+        <img src="{{ $scaled.RelPermalink }}" alt="{{ index $params "label" }}" />
+        {{- with index $params "label" -}}
+          <figcaption>{{ . }}</figcaption>
+        {{- end -}}
+      </figure>
+    {{- else -}}
+      {{- warnf "[shortcodes/iiif/touch-iiif.pdf-article.html] Full image not found as page resource: %s" $path -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
