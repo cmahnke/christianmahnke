@@ -1,0 +1,35 @@
+{{- $href := "" -}}
+{{- $title := "" -}}
+{{- $class := "" -}}
+{{- with .Get "link" -}}
+    {{- $href = . -}}
+{{- end -}}
+{{- with .Get "title" -}}
+    {{- $title = . -}}
+{{- end -}}
+{{- with .Get "class" -}}
+    {{- $class = . -}}
+{{- end -}}
+{{- $external := false -}}
+{{- if and (or (hasPrefix $href "http") (hasPrefix $href "//")) (not (hasPrefix $href site.BaseURL)) -}}
+  {{- $class = printf "%s %s" $class "external" -}}
+  {{- $external = true -}}
+{{- end -}}
+{{- /* Print-only twin of the theme's link shortcode: shortcode links bypass
+      the markdown render hook, so they would render without a citation in
+      the footnote area (render-link.pdf-article.html wraps every markdown
+      link in a footnote span). Reproduce that here: absolutize non-http
+      destinations (a bare path is unreadable as footnote text and produces
+      an unresolved link annotation in the PDF), then append the footnote
+      span "Text: URL" - or the bare URL when the text is the URL itself,
+      like the render hook does. */ -}}
+{{- $displayTarget := $href -}}
+{{- if and (not (strings.HasPrefix $href "http")) (not (strings.HasPrefix $href "#")) (not (strings.HasPrefix $href "mailto:")) -}}
+    {{- $displayTarget = $href | absURL -}}
+{{- end -}}
+{{- $text := trim (.Inner | plainify) " \t\n\r" -}}
+{{- $urlOnly := false -}}
+{{- if eq $text (trim $displayTarget " \t\n\r") -}}
+    {{- $urlOnly = true -}}
+{{- end -}}
+<a {{ if ne $class "" }}class="{{ $class }}" {{ end }}href="{{ $href | safeURL }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank"{{ end }}>{{ .Inner | safeHTML }}</a>{{ if and (ne $displayTarget "") (ne $text "") }}<span class="footnote">{{ if $urlOnly }}<a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a>{{ else }}{{ $text }}: <a href="{{ $displayTarget | safeURL }}"{{ if strings.HasPrefix $displayTarget "http" }} target="_blank"{{ end }}>{{ $displayTarget | safeURL }}</a>{{ end }}</span>{{ end }}

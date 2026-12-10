@@ -1135,6 +1135,13 @@ p {
             break-inside: avoid;
           }
         }
+
+        .christmas-card {
+          img {
+            border: 1px solid;
+            border-radius: unset;
+          }
+        }
       }
 
       body.art-collection & .post-body > p:first-child {

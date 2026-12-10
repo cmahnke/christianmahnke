@@ -174,7 +174,7 @@ Weitere potentielle Browser listet [Can I Use](https://caniuse.com/vibration) au
 
 {{< iiif/touch-iiif manifestUrl="manifest-enriched.json" >}}
 
-[IIIF-Manifest](./manifest-enriched.json){.iiif-link}
+{{< link link="/post/haptic-feedback/manifest-enriched.json" class="iiif-link" >}}IIIF-Manifest{{< /link >}}
 
 ## Genutzte Bibliotheken
 
