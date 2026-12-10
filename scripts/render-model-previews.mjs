@@ -149,9 +149,10 @@ function findModels(file) {
   const raw = readFileSync(file, 'utf8');
   // Cheap pdf-article check: the outputs list lives in the frontmatter.
   const frontmatter = raw.split('---')[1] ?? '';
-  if (!frontmatter.includes('pdf-article')) return [];
+  if (!frontmatter.includes('pdf-article')) return { models: [], missing: [] };
   const pageDir = dirname(relative(CONTENT_ROOT, file));
   const models = [];
+  const missing = [];
   const re = /\{\{<\s*(aframe-3d-model|hdr-model)\s+([^>]*?)>}}/g;
   let match;
   while ((match = re.exec(raw)) !== null) {
@@ -165,11 +166,12 @@ function findModels(file) {
       : join(CONTENT_ROOT, pageDir, src);
     if (!existsSync(modelPath)) {
       console.warn(`[render-model-previews] !! model not found: ${relative(CONTENT_ROOT, modelPath)} (${relative(CONTENT_ROOT, file)})`);
+      missing.push(relative(CONTENT_ROOT, modelPath));
       continue;
     }
     models.push({ shortcode: match[1], modelPath, pageDir });
   }
-  return models;
+  return { models, missing };
 }
 
 function resolveBrowserExecutable() {
@@ -271,9 +273,11 @@ function startServer() {
 const args = process.argv.slice(2);
 const { server, origin } = await startServer();
 let generated = 0;
+const missing = [];
 try {
   for (const file of listContentFiles()) {
-    const models = findModels(file);
+    const { models, missing: pageMissing } = findModels(file);
+    missing.push(...pageMissing);
     if (models.length === 0) continue;
     if (models.length > 1) {
       console.warn(`[render-model-previews] !! ${relative(CONTENT_ROOT, file)} uses ${models.length} 3D models - all would overwrite preview.png, rendering only the first`);
@@ -285,10 +289,15 @@ try {
     const png = await renderModel(origin, model.modelPath);
     mkdirSync(dirname(outFile), { recursive: true });
     writeFileSync(outFile, png);
+    console.log(`[render-model-previews] generated ${relative(REPO_ROOT, outFile)} (${png.length} bytes)`);
     generated += 1;
   }
 } finally {
   server.close();
 }
 console.log(`[render-model-previews] done, ${generated} preview(s) generated`);
+if (missing.length > 0) {
+  console.error(`[render-model-previews] !! ${missing.length} referenced model(s) missing, previews incomplete (see warnings above)`);
+  process.exitCode = 1;
+}
 if (generated === 0) process.exitCode = 1;

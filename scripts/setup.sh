@@ -26,11 +26,6 @@ for SCRIPT in $PWD/themes/projektemacher-base/scripts/init/*.sh ; do
     bash "$SCRIPT"
 done
 
-# 3D model previews (IIIF canvases + og:image) are generated, not committed:
-# the IIIF manifest template fails the build without them. Needs the node
-# dependencies and the Puppeteer browser installed by the init scripts.
-npm run render-model-previews
-
 # Get Mastodon Backups
 ./scripts/mastodon-archive.sh
 
@@ -56,6 +51,12 @@ find content/@cmahnke/ -name index.md -exec cp -n {} $(dirname {})/index.en.md \
 npm run svgo
 ./themes/projektemacher-base/scripts/json-lint.sh
 ./themes/projektemacher-base/scripts/3d-models.sh
+
+# 3D model previews (IIIF canvases + og:image) are generated, not committed:
+# the IIIF manifest template fails the build without them. Must run after
+# 3d-models.sh so glbs converted from .obj files exist. Needs the node
+# dependencies and the Puppeteer browser installed by the init scripts.
+npm run render-model-previews
 
 ./scripts/bibtex.sh
 find content/post -name '*.pdf' -print -exec convert -flatten -density 300 {}[0] -quality 100 {}.jpg \;
