@@ -25,6 +25,11 @@
  * flag set vivliostyle-batch-cli uses in its chromeArgs (SwiftShader /
  * ANGLE) - keep in sync with
  * node_modules/@projektemacher/vivliostyle-batch-cli/src/render/chrome.ts.
+ * Two CI flags go beyond that subset: --no-sandbox (runners like
+ * ubuntu-24.04+ disable unprivileged user namespaces via AppArmor, so
+ * Chrome's own sandbox can't start) and --disable-dev-shm-usage (small
+ * /dev/shm on CI containers) - the same override used by the theme's
+ * other Puppeteer scripts (e.g. check-js-browser-errors.mjs).
  *
  * Usage:
  *   node scripts/render-model-previews.mjs [path-fragment ...]
@@ -45,7 +50,11 @@ const OUTPUT_SIZE = 2048; // square canvas, transparent background
 
 // Software-GL flags for GPU-less runners - keep in sync with
 // @projektemacher/vivliostyle-batch-cli src/render/chrome.ts (subset).
+// --no-sandbox / --disable-dev-shm-usage are CI additions beyond that
+// subset, unconditional like in the theme's other Puppeteer scripts.
 const CHROME_ARGS = [
+  '--no-sandbox',
+  '--disable-dev-shm-usage',
   '--disable-field-trial-config',
   '--disable-back-forward-cache',
   '--disable-component-update',
