@@ -824,6 +824,27 @@ p {
           }
         }
 
+        /* The inner print box (the twin nests it inside a figure, or inside
+           the outer html/iframe-consent box) becomes a flex container: the
+           vivliostyle-batch-cli rasterizer swaps the iframe for a data-URI
+           <img> AFTER layout, and in the print pass that img participates in
+           an inline formatting context, adding ~7.5px of line-box descent
+           below the image (art-deco-bad-nenndorf p3-p5/p7: caption gap 12pt
+           instead of 6.4pt). The bottom-anchored .media-print-note overlay
+           then lands ~5pt below the card baked into the raster and the
+           baked card's white top strip shows above it as a "white box".
+           Flex items are always block-level, so the box height stays equal
+           to the image/iframe height and the overlay aligns with the baked
+           card again. The iframe has identical geometry as a flex item, so
+           the capture-time raster is unaffected; scoped to the inner box
+           (outer box keeps its block margins for margin collapse). The card
+           is absolutely positioned and sets its own font sizes, so flex has
+           no effect on it. */
+        .streetview-figure > .streetview-print-box,
+        .streetview-print-box > .streetview-print-box {
+          display: flex;
+        }
+
         .instagram-preview {
           text-align: center;
 
@@ -947,7 +968,7 @@ p {
         .media-print-note {
           position: absolute;
           bottom: 2pt;
-          min-height: 25%;
+          max-height: 25%;
           left: 10%;
           right: 10%;
           width: 80%;
@@ -956,10 +977,10 @@ p {
           align-items: center;
           justify-content: center;
           gap: 0.4rem;
-          font-size: 1.4rem;
+          font-size: 1.2rem;
           font-style: italic;
           text-align: center;
-          padding: 0.6rem 1rem;
+          padding: 0.4rem .4rem;
           background-color: #fff;
           border: 1px solid #ccc;
           z-index: 10000;
@@ -968,6 +989,7 @@ p {
           p {
             margin: 0;
             text-align: center;
+            font-family: $accent-font;
           }
 
           a {
