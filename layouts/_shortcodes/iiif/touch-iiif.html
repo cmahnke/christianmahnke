@@ -38,11 +38,12 @@ Parameters:
     <div id="iiif-presentation" class="viewer presentation-api touch {{ $orientation }}"></div>
     <script type="text/javascript">
       window.addEventListener('DOMContentLoaded', (event) => {
-        var viewer = touchViewer('iiif-presentation', '{{ $manifestUrl }}');
+        touchViewer('iiif-presentation', '{{ $manifestUrl }}').catch((error) => console.error('IIIF touch viewer failed:', error));
       });
     </script>
 </div>
 
 {{- define "_partials/shortcodes/iiif/touch-iiif-metadata.html" -}}
-  {{- (dict "css" slice "js" (slice "ts/iiif/touch.ts") "scss" (slice "scss/iiif/touch.scss")) | jsonify -}}
+  {{/* The theme's scss/iiif.scss provides the .viewer.portrait/.presentation-api height and position rules the touch viewer relies on (the site's base.scss positions .viewer absolutely and iiif/touch.scss unsets the .iiif padding-bottom box, so without it the viewer collapses to zero height) */}}
+  {{- (dict "css" slice "js" (slice "ts/iiif/touch.ts") "scss" (slice "scss/iiif.scss" "scss/iiif/touch.scss")) | jsonify -}}
 {{- end -}}

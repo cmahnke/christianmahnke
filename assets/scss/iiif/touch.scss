@@ -1,4 +1,6 @@
-@import "openseadragon/annotorious-openseadragon.css";
+// No .css suffix: with it, Dart Sass emits a plain CSS @import (resolved by the
+// browser, 404s here) instead of inlining the mounted file
+@import "../../css/openseadragon/annotorious-openseadragon";
 
 .iiif:has(.touch) {
   padding-bottom: unset

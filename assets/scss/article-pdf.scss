@@ -42,7 +42,13 @@ $accent-font: "Strichpunkt Sans";
   counter-reset: footnote 0;
 
   @footnote {
-    margin-top: 12pt;
+    /* 6pt (was 12pt): the footnote area must leave as much body room as
+       possible on pages whose last footnote call sits deep in the body -
+       90ies-train p1 had ~10pt of slack below the figure, yet its last
+       footnote was stranded alone on p2 (running header + one 6pt line).
+       Every footnote page reflows with this; the corpus needs a rebuild
+       sweep when it ships. */
+    margin-top: 6pt;
     float: bottom;
     font-size: 10pt !important;
   }
