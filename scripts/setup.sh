@@ -58,6 +58,13 @@ npm run svgo
 # dependencies and the Puppeteer browser installed by the init scripts.
 npm run render-model-previews
 
+# Shortcode web components (oxigraph-sparql, rdf-graph) are built from the
+# sources in "Source Files/Mocks" and copied into assets/js/shortcodes and
+# assets/scss/shortcodes. The bundles are committed, so this keeps them in
+# sync with their sources; the dependency install is skipped when
+# node_modules already exists (fresh CI checkouts start without it).
+( cd "Source Files/Mocks" && { [ -d node_modules ] || npm ci --no-audit --no-fund ; } && npm run shortcodes )
+
 ./scripts/bibtex.sh
 find content/post -name '*.pdf' -print -exec convert -flatten -density 300 {}[0] -quality 100 {}.jpg \;
 find content/post -name '*.mp4' -print -exec ffmpeg -y -ss 00:00:03 -i {} -vframes 1 {}.jpg \;

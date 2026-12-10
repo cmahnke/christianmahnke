@@ -10,6 +10,26 @@ import "../../scss/viz/viz.scss";
 
 cytoscape.use(cytoscapeSvg);
 
+/* Print (Vivliostyle) readiness gate, mirroring tag-ring: the render
+   pipeline's settle gate and the print step hold back while
+   window.__vivReady is false and print as soon as it flips true. Loading
+   the HDT file, compiling the WASM and the cytoscape layout emit no network
+   or DOM signal the gate could wait for, so without this signal the PDF
+   printed the pre-paint DOM (blank graph). Screen rendering never touches
+   the gate: it is armed and released only when the print media matches. */
+declare global {
+  interface Window {
+    __vivReady?: boolean;
+  }
+}
+
+const isPrint = (): boolean =>
+  !!(window.matchMedia && window.matchMedia('print').matches);
+
+const releasePrintGate = (): void => {
+  if (isPrint()) window.__vivReady = true;
+};
+
 // --- Constants ---
 const LOCAL_STORAGE_CACHED = false
 
@@ -923,6 +943,11 @@ export class RdfGraph extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     ++this._workVersion;
+    /* A cycle aborted by the version bump above skips its own release (the
+       finally only fires the gate when the cycle was current), so release
+       defensively here - a dangling false gate would hold the print for its
+       full grace window. */
+    releasePrintGate();
     if (this._resizeObserver) { this._resizeObserver.disconnect(); this._resizeObserver = null; }
     if (this._scriptObserver) { this._scriptObserver.disconnect(); this._scriptObserver = null; }
     if (this._cy) { this._cy.destroy(); this._cy = null; }
@@ -999,6 +1024,10 @@ export class RdfGraph extends LitElement {
 
   private async _drainWork(): Promise<void> {
     if (this._working) return;
+    /* Hold the print gate open for the whole work cycle: the pipeline may
+       otherwise paginate and print the empty container while the graph is
+       still loading (blog-visualisation p2). */
+    if (isPrint()) window.__vivReady = false;
     while (true) {
       const version    = this._workVersion;
       const srcChanged = this._pendingSrcChanged;
@@ -1008,6 +1037,11 @@ export class RdfGraph extends LitElement {
         await this._doWork(srcChanged, version);
       } finally {
         this._working = false;
+        /* Release on every way out of the cycle - ready, error, early
+           return or throw - but only when no follow-up cycle is queued: a
+           superseded cycle is immediately followed by the next one, which
+           re-arms the gate. */
+        if (this._workVersion === version) releasePrintGate();
       }
       if (this._workVersion === version) break;
     }

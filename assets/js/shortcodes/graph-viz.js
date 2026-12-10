@@ -38772,6 +38772,11 @@ const componentStyles = i$5 `
 `;
 
 cytoscape$1.use(cytoscapeSvg);
+const isPrint = () => !!(window.matchMedia && window.matchMedia('print').matches);
+const releasePrintGate = () => {
+    if (isPrint())
+        window.__vivReady = true;
+};
 const NODE_REPULSION_BASE = 8000;
 const IDEAL_EDGE_LENGTH_BASE = 150;
 const EDGE_ELASTICITY = 100;
@@ -39524,6 +39529,7 @@ class RdfGraph extends i$2 {
     disconnectedCallback() {
         super.disconnectedCallback();
         ++this._workVersion;
+        releasePrintGate();
         if (this._resizeObserver) {
             this._resizeObserver.disconnect();
             this._resizeObserver = null;
@@ -39605,6 +39611,8 @@ class RdfGraph extends i$2 {
     async _drainWork() {
         if (this._working)
             return;
+        if (isPrint())
+            window.__vivReady = false;
         while (true) {
             const version = this._workVersion;
             const srcChanged = this._pendingSrcChanged;
@@ -39615,6 +39623,8 @@ class RdfGraph extends i$2 {
             }
             finally {
                 this._working = false;
+                if (this._workVersion === version)
+                    releasePrintGate();
             }
             if (this._workVersion === version)
                 break;

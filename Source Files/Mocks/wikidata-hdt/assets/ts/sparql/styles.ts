@@ -535,8 +535,8 @@ export const componentStyles = css`
   }
 
   /* ========================================
-     PRINT
-     ======================================== */
+      PRINT
+      ======================================== */
   @media print {
     .data-section,
     .editor-section,
@@ -545,8 +545,41 @@ export const componentStyles = css`
       display: none;
     }
 
+    /* Pagination is interaction-only and must not print. */
+    .pagination {
+      display: none;
+    }
+
+    /* PDF export (Vivliostyle): the result table has to fill the full text
+       width and fragment across pages. max-width does not constrain table
+       cells in auto layout, so nowrap + ellipsis clipping only produced
+       horizontal overflow past the page edge - let cells wrap instead. Rows
+       stay intact while the table itself breaks page-by-page (the print
+       stylesheet lets the host element fragment). */
     .table-wrap {
       overflow: visible;
+      margin: 0;
+    }
+
+    table {
+      break-inside: auto;
+    }
+
+    thead th {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    tbody td {
+      max-width: none;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    tbody tr {
+      break-inside: avoid;
     }
 
     tbody tr:hover {

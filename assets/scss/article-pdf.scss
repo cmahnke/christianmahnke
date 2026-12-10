@@ -657,6 +657,30 @@ p {
           column-span: all;
         }
 
+        /* The oxigraph-sparql result table (blog-sparql) is taller than one
+           page (LIMIT 25 default query): as an unbreakable spanner
+           Vivliostyle duplicates its fragments and paints them over the
+           following text (p2: rows overlapping 'BEISPIELE', cells past the
+           page edge). Let the host fragment page-by-page instead; the rows
+           stay intact via the component's print styles and the full-width
+           span stays via .script above. */
+        oxigraph-sparql {
+          break-inside: auto;
+        }
+
+        /* The rdf-graph shortcode's web sheet (--graph-height: 100vh in
+           scss/shortcodes/graph-viz.scss) never loads in the print build
+           (article.html only links article.css), so the canvas box sizes to
+           the render browser's viewport. Pin a print-sane full-page height
+           instead: the custom property inherits into the shadow DOM, where
+           both :host and #cy-container resolve var(--graph-height). ~24cm
+           fits the content area (29.7 - 1.25 - 1cm) minus the spanner margin
+           and keeps the .script break-inside: avoid satisfiable
+           (blog-visualisation p2 previously rendered a blank box). */
+        rdf-graph {
+          --graph-height: 24cm;
+        }
+
         /* The compare block nests inside figure.image-compare-figure for the
            numbered caption ("Abb. N:" via the generic figcaption rules).
            The inner block's own column-span/margin become inert inside the
@@ -1115,6 +1139,8 @@ p {
           &[id*="update"] {
             @include heading-underline($box-border);
 
+            margin-top: 24pt;
+            margin-bottom: 12pt;
             column-span: all;
 
             & ~ p,
