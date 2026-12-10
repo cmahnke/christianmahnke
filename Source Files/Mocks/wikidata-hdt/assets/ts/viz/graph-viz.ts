@@ -2,7 +2,7 @@ import { LitElement, html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import cytoscape from 'cytoscape';
 import cytoscapeSvg from 'cytoscape-svg';
-import { isWikidataUri, extractQid, WikidataStore } from '../wikidata';
+import { isWikidataUri, extractQid, WikidataStore, type SparqlBindings } from '../wikidata';
 import { loadHdtFromUrl } from '../loader';
 import { componentStyles } from './styles.js';
 
@@ -31,8 +31,6 @@ const releasePrintGate = (): void => {
 };
 
 // --- Constants ---
-const LOCAL_STORAGE_CACHED = false
-
 // --- Layout constants ---
 
 const NODE_REPULSION_BASE = 8000;
@@ -199,7 +197,7 @@ function scaledSize(indegree: number, scaling: NodeScaling): number {
   return NODE_BASE_SIZE + Math.log2(indegree + 1) * NODE_SCALE_FACTOR;
 }
 
-const CYTOSCAPE_STYLES: cytoscape.Stylesheet[] = [
+const CYTOSCAPE_STYLES: cytoscape.StylesheetJson = [
   {
     selector: 'node',
     style: {
@@ -388,8 +386,8 @@ function findLabelInStore(
       try {
         const results = wikidataStore.query(
           `SELECT ?label WHERE { <${uri}> <${predicate}> ?label . FILTER(LANG(?label) = "${lang}") } LIMIT 1`
-        ) as any[];
-        if (results.length > 0) return results[0].get('label').value;
+        ) as SparqlBindings[];
+        if (results.length > 0) return results[0].get('label')!.value;
       } catch (e) {
         if (!(e instanceof Error && e.message.includes('No results'))) {
           console.warn('[rdf-graph] findLabelInStore query failed', { uri, predicate, lang }, e);
@@ -399,8 +397,8 @@ function findLabelInStore(
     try {
       const results = wikidataStore.query(
         `SELECT ?label WHERE { <${uri}> <${predicate}> ?label . FILTER(LANG(?label) = "") } LIMIT 1`
-      ) as any[];
-      if (results.length > 0) return results[0].get('label').value;
+      ) as SparqlBindings[];
+      if (results.length > 0) return results[0].get('label')!.value;
     } catch (e) {
       if (!(e instanceof Error && e.message.includes('No results'))) {
         console.warn('[rdf-graph] findLabelInStore (no-lang) query failed', { uri, predicate }, e);
@@ -425,8 +423,8 @@ function findWikipediaUrl(
         ?article <${WIKIPEDIA_PREDICATE}> <${uri}> .
         FILTER(${langFilter})
       } LIMIT 1
-    `) as any[];
-    if (results.length > 0) return results[0].get('article').value;
+    `) as SparqlBindings[];
+    if (results.length > 0) return results[0].get('article')!.value;
   } catch (e) {
     console.warn('[rdf-graph] findWikipediaUrl (schema:about) failed', { uri }, e);
   }
@@ -435,8 +433,8 @@ function findWikipediaUrl(
     try {
       const results = wikidataStore.query(
         `SELECT ?url WHERE { <${uri}> <${pred}> ?url . FILTER(CONTAINS(STR(?url), "wikipedia.org")) } LIMIT 1`
-      ) as any[];
-      if (results.length > 0) return results[0].get('url').value;
+      ) as SparqlBindings[];
+      if (results.length > 0) return results[0].get('url')!.value;
     } catch (e) {
       console.warn('[rdf-graph] findWikipediaUrl fallback failed', { uri, pred }, e);
     }
@@ -452,9 +450,9 @@ function findExternalIdPredicates(wikidataStore: WikidataStore): Set<string> {
         ?prop <${WIKIBASE_PROPERTY_TYPE}> <${WIKIBASE_EXTERNAL_ID}> ;
               <${WIKIBASE_DIRECT_CLAIM}> ?directClaim .
       }
-    `) as any[];
+    `) as SparqlBindings[];
     for (const row of rows) {
-      result.add(row.get('directClaim').value as string);
+      result.add(row.get('directClaim')!.value);
     }
   } catch (e) {
     console.warn('[rdf-graph] findExternalIdPredicates failed', e);
@@ -477,13 +475,13 @@ function getPropertiesFromStore(
   try {
     const rows = wikidataStore.query(
       `SELECT ?p ?o WHERE { <${uri}> ?p ?o }`
-    ) as any[];
+    ) as SparqlBindings[];
 
     for (const row of rows) {
-      const predUri = row.get('p').value as string;
+      const predUri = row.get('p')!.value;
       if (FILTERED_PREDICATE_URIS.has(predUri)) continue;
 
-      const val = row.get('o').value as string;
+      const val = row.get('o')!.value as string;
 
       if (!predLabelCache.has(predUri)) {
         const predLabel = labelCache?.get(predUri)
@@ -517,9 +515,9 @@ function findInstanceOfColor(
   try {
     const rows = wikidataStore.query(
       `SELECT ?type WHERE { <${uri}> <${INSTANCE_OF_PREDICATE}> ?type }`
-    ) as any[];
+    ) as SparqlBindings[];
     for (const row of rows) {
-      const typeUri = row.get('type').value as string;
+      const typeUri = row.get('type')!.value;
       const qid     = extractQid(typeUri);
       if (qid && INSTANCE_OF_COLORS[qid]) {
         return INSTANCE_OF_COLORS[qid];
@@ -576,8 +574,8 @@ function findTaggedPosts(wikidataStore: WikidataStore): Set<string> {
                schema:propertyID "projektemacher" ;
                schema:value "tag" .
       }
-    `) as any[];
-    return new Set(results.map((b: any) => b.get('post').value));
+    `) as SparqlBindings[];
+    return new Set(results.map((b: SparqlBindings) => b.get('post')!.value));
   } catch (e) {
     console.warn('[rdf-graph] findTaggedPosts failed', e);
     return new Set();
@@ -585,7 +583,7 @@ function findTaggedPosts(wikidataStore: WikidataStore): Set<string> {
 }
 
 function collectNodes(
-  results: any[],
+  results: SparqlBindings[],
   wikidataStore: WikidataStore,
   taggedPosts: Set<string>,
   languages: string[],
@@ -649,7 +647,6 @@ function buildElements(
   edges: cytoscape.ElementDefinition[],
   scaling: NodeScaling,
   wikidataStore: WikidataStore,
-  labelCache: LabelCache,
 ): cytoscape.ElementDefinition[] {
   const indegree = new Map<string, number>();
   for (const edge of edges) {
@@ -685,7 +682,7 @@ function buildElements(
 }
 
 async function resultsToCytoscape(
-  results: any[],
+  results: SparqlBindings[],
   wikidataStore: WikidataStore,
   languages: string[],
   scaling: NodeScaling,
@@ -696,7 +693,7 @@ async function resultsToCytoscape(
   const { nodeMap, edges } = collectNodes(
     results, wikidataStore, taggedPosts, languages, labelCache
   );
-  return buildElements(nodeMap, edges, scaling, wikidataStore, labelCache);
+  return buildElements(nodeMap, edges, scaling, wikidataStore);
 }
 
 function waitFrames(n: number): Promise<void> {
@@ -797,16 +794,16 @@ function buildNodeSizeMap(elements: cytoscape.ElementDefinition[]): Map<string, 
   return map;
 }
 
-function nodeRepulsionFn(sizeMap: Map<string, number>): (node: any) => number {
-  return (node: any) => {
+function nodeRepulsionFn(sizeMap: Map<string, number>): (node: cytoscape.NodeSingular) => number {
+  return (node: cytoscape.NodeSingular) => {
     const size  = sizeMap.get(node.data('id')) ?? NODE_BASE_SIZE;
     const ratio = size / NODE_BASE_SIZE;
     return NODE_REPULSION_BASE * ratio * ratio;
   };
 }
 
-function idealEdgeLengthFn(sizeMap: Map<string, number>): (edge: any) => number {
-  return (edge: any) => {
+function idealEdgeLengthFn(sizeMap: Map<string, number>): (edge: cytoscape.EdgeSingular) => number {
+  return (edge: cytoscape.EdgeSingular) => {
     const srcSize = sizeMap.get(edge.data('source')) ?? NODE_BASE_SIZE;
     const tgtSize = sizeMap.get(edge.data('target')) ?? NODE_BASE_SIZE;
     return (srcSize + tgtSize) / 2 + IDEAL_EDGE_LENGTH_BASE;
@@ -1099,7 +1096,7 @@ export class RdfGraph extends LitElement {
     this.dispatchEvent(new CustomEvent('node-deselected', { bubbles: true, composed: true }));
   }
 
-  private _layoutOptions(sizeMap?: Map<string, number>): any {
+  private _layoutOptions(sizeMap?: Map<string, number>): cytoscape.CoseLayoutOptions {
     const container = this.renderRoot.querySelector('#cy-container') as HTMLDivElement | null;
     const w = container?.clientWidth  ?? 800;
     const h = container?.clientHeight ?? 600;
@@ -1195,7 +1192,7 @@ export class RdfGraph extends LitElement {
     const isFirstBuild = !this._cy;
 
     try {
-      const results = this._wikidataStore.query(query) as any[];
+      const results = this._wikidataStore.query(query) as SparqlBindings[];
       if (this._workVersion !== version) return;
 
       if (!await this._showOverlay({ status: 'processing', message: this._t.processing }, version)) return;
@@ -1210,15 +1207,24 @@ export class RdfGraph extends LitElement {
 
       const sizeMap = buildNodeSizeMap(elements);
       if (!this._cy) {
-        this._cy = cytoscape({
+        /* The renderer option (name + webgl, consumed by core but untyped)
+           is added via an intersection: cytoscape's typings are an export=
+           module, which cannot be augmented without breaking its value-side
+           resolution. The stylesheet literals use quoted CSS-style keys the
+           Css.* option interfaces do not fully model - hence the original
+           cast on style. */
+        const options: cytoscape.CytoscapeOptions & {
+          renderer?: { name: string; webgl?: boolean };
+        } = {
           container, elements,
-          style: CYTOSCAPE_STYLES as any,
+          style: CYTOSCAPE_STYLES as unknown as cytoscape.StylesheetJson,
           layout: this._layoutOptions(sizeMap),
           renderer: {
             name: 'canvas',
             webgl: true,
-          }
-        });
+          },
+        };
+        this._cy = cytoscape(options);
         await waitFrames(2);
         if (this._workVersion !== version) return;
         this._cy.resize();
@@ -1432,7 +1438,12 @@ export class RdfGraph extends LitElement {
   exportAsSvg(): void {
     if (!this._cy) return;
     try {
-      const svgContent = (this._cy as any).svg({ full: true, scale: 1 });
+      /* cytoscape-svg patches an svg() exporter onto the core at runtime;
+         the extension ships no typings, so the patch is declared
+         structurally. */
+      const svgContent = (this._cy as unknown as {
+        svg(options?: { full?: boolean; scale?: number | { x: number; y: number } }): string;
+      }).svg({ full: true, scale: 1 });
       const blob       = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
       const url        = URL.createObjectURL(blob);
       const baseName   = this.src
@@ -1458,7 +1469,6 @@ export class RdfGraph extends LitElement {
   protected override render() {
     const ready = this._loadingState.status === 'ready' && this._cy !== null;
 
-    const fullscreenIcon  = this._isFullscreen ? '⛶' : '⛶';
     const fullscreenTitle = this._isFullscreen
       ? this._t.exitFullscreen
       : this._t.fullscreen;

@@ -14,9 +14,7 @@ class HDRWebGPURenderer extends Renderer {
     } else {
       BackendClass = WebGLBackend;
 
-      /* eslint-disable no-console */
       console.warn("THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.");
-      /* eslint-enable no-console */
     }
 
     const backend = new BackendClass(parameters);

@@ -1,1 +1,1 @@
-../../../../../assets/js/iiif/openseadragon-annotorious3.ts
+../../../../../assets/ts/iiif/openseadragon-annotorious3.ts

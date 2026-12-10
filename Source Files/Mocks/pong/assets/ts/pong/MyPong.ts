@@ -1,5 +1,5 @@
-import { images, sounds } from "./resources";
-import { Pong, Config, PlayerNumber } from "ts-pong/src/pong/Pong";
+import { images } from "./resources";
+import { Pong, Config, PlayerNumber, type Scores } from "ts-pong/src/pong/Pong";
 
 import { Ball } from "ts-pong/src/pong/Ball";
 import { Court } from "ts-pong/src/pong/Court";
@@ -24,14 +24,31 @@ const MyConfig = {
   showPredications: Config.showPredications
 } as const;
 
+/* The Pong internals consumed by this subclass are private in ts-pong -
+   mirror their types instead of reaching through `as any`. */
+interface PongInternals {
+  _scores: Scores;
+  _playing: boolean;
+  _menu: Menu;
+  _court: Court;
+  _leftPaddle: Paddle;
+  _rightPaddle: Paddle;
+  _ball: Ball;
+  _playSounds: boolean;
+}
+
 export class MyPong extends Pong {
   //private _menu: Menu;
   public stopped: boolean = false;
   public canvas: HTMLCanvasElement;
 
+  private get internals(): PongInternals {
+    return this as unknown as PongInternals;
+  }
+
   constructor(canvas: HTMLCanvasElement) {
     super();
-    (this as any)._playSounds = false;
+    this.internals._playSounds = false;
     this.canvas = canvas;
 
     const paddleOptions = {
@@ -43,17 +60,17 @@ export class MyPong extends Pong {
       width: MyConfig.width,
       showPredictions: MyConfig.showPredications
     };
-    (this as any)._leftPaddle = new Paddle(
+    this.internals._leftPaddle = new Paddle(
       Object.assign({}, paddleOptions, {
         rightHandSide: false
       })
     );
-    (this as any)._rightPaddle = new Paddle(
+    this.internals._rightPaddle = new Paddle(
       Object.assign({}, paddleOptions, {
         rightHandSide: true
       })
     );
-    (this as any)._ball = new Ball({
+    this.internals._ball = new Ball({
       ballRadius: MyConfig.ballRadius,
       width: MyConfig.width,
       height: MyConfig.height,
@@ -63,14 +80,14 @@ export class MyPong extends Pong {
       footprints: MyConfig.showFootprints
     });
 
-    (this as any)._court = new Court({
+    this.internals._court = new Court({
       width: MyConfig.width,
       height: MyConfig.height,
       wallWidth: MyConfig.wallWidth
     });
 
     /* See https://stackoverflow.com/a/72510449 */
-    (this as any)._menu = new Menu({
+    this.internals._menu = new Menu({
       images: images,
       width: MyConfig.width,
       wallWidth: MyConfig.wallWidth
@@ -79,40 +96,40 @@ export class MyPong extends Pong {
 
   goal(playerNumber: PlayerNumber) {
     this.sounds("goal");
-    (this as any)._scores[playerNumber] += 1;
-    if ((this as any)._scores[playerNumber] == 9) {
-      (this as any)._menu.declareWinner(playerNumber);
+    this.internals._scores[playerNumber] += 1;
+    if (this.internals._scores[playerNumber] == 9) {
+      this.internals._menu.declareWinner(playerNumber);
       this.stop();
       this.stopped = false;
-      console.log(`Player ${playerNumber} won!`);
+      console.debug(`Player ${playerNumber} won!`);
     } else {
-      (this as any)._ball.reset(playerNumber);
-      (this as any)._leftPaddle.setLevel(this.level(0));
-      (this as any)._rightPaddle.setLevel(this.level(1));
+      this.internals._ball.reset(playerNumber);
+      this.internals._leftPaddle.setLevel(this.level(0));
+      this.internals._rightPaddle.setLevel(this.level(1));
     }
   }
 
   continuousDemo() {
     this.stopped = false;
     setInterval(() => {
-      var playing = (this as any)._playing;
+      const playing = this.internals._playing;
       if (!playing && !this.stopped) {
-        console.log("(Re-)starting demo.");
+        console.debug("(Re-)starting demo.");
         this.start(0);
         this.canvas.dispatchEvent(new CustomEvent("game-started"));
         this.canvas.classList.add("running");
         this.canvas.classList.remove("stopped");
       } else if (!playing && this.stopped) {
-        console.log("Restarting blocked");
+        console.debug("Restarting blocked");
       }
     }, runningCheckInterval);
   }
 
   stop() {
-    (this as any)._playing = false;
-    (this as any).stopped = true;
-    (this as any)._leftPaddle.setAuto(false);
-    (this as any)._rightPaddle.setAuto(false);
+    this.internals._playing = false;
+    this.stopped = true;
+    this.internals._leftPaddle.setAuto(false);
+    this.internals._rightPaddle.setAuto(false);
     this.canvas.dispatchEvent(new CustomEvent("game-stopped"));
     this.canvas.classList.remove("running");
     this.canvas.classList.add("stopped");

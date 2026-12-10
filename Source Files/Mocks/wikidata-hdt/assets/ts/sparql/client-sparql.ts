@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, PropertyValues, TemplateResult } from 'lit';
 import { loadHdtFromUrl } from '../loader.js';
 import { componentStyles } from './styles.js';
-import { createSparqlEditor } from 'sparql-editor';
+import { createSparqlEditor, type EditorView } from 'sparql-editor';
 
 import "../../scss/sparql/sparql.scss";
 
@@ -88,7 +88,7 @@ function detectLang(): Lang {
 
 interface OxigraphStore {
   load(data: string, options: { format: string; base_iri?: string }): void;
-  query(sparql: string): any;
+  query(sparql: string): unknown;
   size: number;
   dump(options: { format: string }): string;
 }
@@ -100,8 +100,26 @@ interface ResultColumn {
   name: string;
 }
 
+/* Structural term contract: the runtime objects are oxigraph WASM class
+   instances, the component only reads these members. */
+interface RdfTerm {
+  termType: string;
+  value: string;
+  language?: string;
+  datatype?: { value: string };
+}
+
+interface RdfQuad {
+  subject: RdfTerm;
+  predicate: RdfTerm;
+  object: RdfTerm;
+}
+
+/* Binding rows: Maps of variable → term, or plain iterables of pairs. */
+type SparqlBinding = Map<string, RdfTerm> | Iterable<[PropertyKey, RdfTerm]>;
+
 interface ResultRow {
-  [key: string]: any;
+  [key: string]: RdfTerm;
 }
 
 interface QueryResult {
@@ -109,7 +127,7 @@ interface QueryResult {
   columns?: ResultColumn[];
   rows?: ResultRow[];
   boolean?: boolean;
-  quads?: any[];
+  quads?: RdfQuad[];
 }
 
 interface FormattedTerm {
@@ -236,10 +254,10 @@ export class OxigraphSparql extends LitElement {
   private _activeInputTab: InputTab;
   private _urlInput:       string;
   private _textInput:      string;
-  private _oxigraphModule: any;
+  private _oxigraphModule: typeof import('oxigraph/web.js') | null;
   private _storeLocked:    boolean;
   private _currentPage:    number;
-  private _editor:         any;
+  private _editor:         EditorView | null;
   private _currentQueryText: string;
 
   constructor() {
@@ -429,9 +447,9 @@ export class OxigraphSparql extends LitElement {
           await this._executeQuery();
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       this._setStatus(this._t.initError, 'error');
-      this._error = err.message;
+      this._error = err instanceof Error ? err.message : String(err);
       console.error('OxiGraph init error:', err);
     }
   }
@@ -459,9 +477,9 @@ export class OxigraphSparql extends LitElement {
         bubbles:  true,
         composed: true,
       }));
-    } catch (err: any) {
+    } catch (err: unknown) {
       this._setStatus(this._t.parseError, 'error');
-      this._error = err.message;
+      this._error = err instanceof Error ? err.message : String(err);
     } finally {
       this._loadingData = false;
     }
@@ -495,9 +513,9 @@ export class OxigraphSparql extends LitElement {
       const text   = await response.text();
       const format = detectRdfFormat(url, contentType, this.rdfFormat);
       await this._loadRdfString(text, format);
-    } catch (err: any) {
+    } catch (err: unknown) {
       this._setStatus(this._t.loadError, 'error');
-      this._error = err.message;
+      this._error = err instanceof Error ? err.message : String(err);
     } finally {
       this._loadingData = false;
     }
@@ -519,9 +537,9 @@ export class OxigraphSparql extends LitElement {
       if (this.autoExecute) {
         await this._executeQuery();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       this._setStatus(this._t.hdtError, 'error');
-      this._error = err.message;
+      this._error = err instanceof Error ? err.message : String(err);
     } finally {
       this._loadingData = false;
     }
@@ -565,12 +583,12 @@ export class OxigraphSparql extends LitElement {
         bubbles:  true,
         composed: true,
       }));
-    } catch (err: any) {
-      this._error = err.message;
+    } catch (err: unknown) {
+      this._error = err instanceof Error ? err.message : String(err);
       this._setStatus(this._t.queryError, 'error');
 
       this.dispatchEvent(new CustomEvent('query-error', {
-        detail:   { error: err.message },
+        detail:   { error: err instanceof Error ? err.message : String(err) },
         bubbles:  true,
         composed: true,
       }));
@@ -579,32 +597,35 @@ export class OxigraphSparql extends LitElement {
     }
   }
 
-  private _processResult(result: any): QueryResult {
+  private _processResult(result: unknown): QueryResult {
     if (typeof result === 'boolean') {
       return { type: 'boolean', boolean: result };
     }
 
     if (Array.isArray(result) || (result && Symbol.iterator in Object(result))) {
-      const entries: any[] = [...result];
+      const entries: unknown[] = [...(result as Iterable<unknown>)];
 
       if (entries.length === 0) {
         return { type: 'bindings', columns: [], rows: [] };
       }
 
-      const first = entries[0];
+      /* Binding rows come back as Maps (or iterables of pairs), graph
+         results as quad objects - probe the first entry and narrow. */
+      const first = entries[0] as RdfQuad | SparqlBinding | null;
 
       if (first && 'subject' in first && 'predicate' in first) {
-        return { type: 'graph', quads: entries };
+        return { type: 'graph', quads: entries as RdfQuad[] };
       }
 
-      if (typeof first.get === 'function' || first instanceof Map) {
+      if (first instanceof Map || 'get' in first) {
         const columnSet = new Set<string>();
         const rows: ResultRow[] = [];
 
-        for (const binding of entries) {
+        for (const entry of entries) {
+          const binding = entry as SparqlBinding;
           const row: ResultRow = {};
-          const iter: Iterable<[any, any]> =
-            typeof binding.entries === 'function' ? binding.entries() : binding;
+          const iter: Iterable<[PropertyKey, RdfTerm]> =
+            'entries' in binding ? binding.entries() : binding;
 
           for (const [key, value] of iter) {
             const colName: string =
@@ -636,7 +657,7 @@ export class OxigraphSparql extends LitElement {
     this._statusType    = type;
   }
 
-  private _formatTerm(term: any): FormattedTerm {
+  private _formatTerm(term: RdfTerm | null | undefined): FormattedTerm {
     if (!term) return { type: 'empty', value: '' };
     if (term.termType === 'NamedNode')  return { type: 'uri',   value: term.value };
     if (term.termType === 'BlankNode')  return { type: 'bnode', value: '_:' + term.value };
@@ -888,7 +909,7 @@ export class OxigraphSparql extends LitElement {
 
   private _renderGraphResult(): TemplateResult {
     const quads = this._result!.quads || [];
-    const lines = quads.map((q: any) => {
+    const lines = quads.map((q: RdfQuad) => {
       const s = this._shortenUri(q.subject?.value   ?? String(q.subject));
       const p = this._shortenUri(q.predicate?.value ?? String(q.predicate));
       let o: string;
@@ -1048,7 +1069,7 @@ export class OxigraphSparql extends LitElement {
   // CELL RENDER
   // =====================
 
-  private _renderCell(term: any): TemplateResult {
+  private _renderCell(term: RdfTerm): TemplateResult {
     const f: FormattedTerm = this._formatTerm(term);
 
     switch (f.type) {

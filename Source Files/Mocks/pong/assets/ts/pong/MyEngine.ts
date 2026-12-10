@@ -5,35 +5,52 @@ export interface MyIGameOptions extends IGameOptions {
   hz: number;
 }
 
+/* The Engine internals consumed by this subclass are private in ts-pong -
+   mirror their types instead of reaching through `as any`. */
+interface EngineInternals {
+  _options: PartialBy<MyIGameOptions, "canvasElementId"> & { devicePixels?: boolean };
+  _interval: number;
+  _width: number;
+  _height: number;
+  _front: HTMLCanvasElement;
+  _back: HTMLCanvasElement;
+  _front2d: CanvasRenderingContext2D;
+  _back2d: CanvasRenderingContext2D;
+}
+
 export class MyEngine extends Engine {
   hz: number;
   devicePixels: boolean;
 
+  private get internals(): EngineInternals {
+    return this as unknown as EngineInternals;
+  }
+
   constructor(game: Game, options?: PartialBy<MyIGameOptions, "canvasElementId">) {
     super(game, options);
-    if ("hz" in (this as any)._options) {
-      this.hz = (this as any)._options.hz;
-      (this as any)._interval = 1000.0 / this.hz;
-      console.log(`Setting interval to ${(this as any)._interval}, ${this.hz}Hz`);
+    if ("hz" in this.internals._options) {
+      this.hz = this.internals._options.hz;
+      this.internals._interval = 1000.0 / this.hz;
+      console.debug(`Setting interval to ${this.internals._interval}, ${this.hz}Hz`);
     }
-    if ("devicePixels" in (this as any)._options) {
-      this.devicePixels = (this as any)._options.devicePixels;
+    if ("devicePixels" in this.internals._options) {
+      this.devicePixels = this.internals._options.devicePixels;
       const ratio = window.devicePixelRatio;
 
-      (this as any)._front.width = (this as any)._back.width = (this as any)._width * ratio;
-      (this as any)._front.height = (this as any)._back.height = (this as any)._height * ratio;
+      this.internals._front.width = this.internals._back.width = this.internals._width * ratio;
+      this.internals._front.height = this.internals._back.height = this.internals._height * ratio;
 
-      (this as any)._front2d.imageSmoothingEnabled = false;
-      (this as any)._back2d.imageSmoothingEnabled = false;
+      this.internals._front2d.imageSmoothingEnabled = false;
+      this.internals._back2d.imageSmoothingEnabled = false;
 
       /*
-      (this as any)._front2d.scale(ratio);
-      (this as any)._back2d.scale(ratio);
+      this.internals._front2d.scale(ratio);
+      this.internals._back2d.scale(ratio);
       */
 
-      console.log(`Enabled device pixels`);
+      console.debug(`Enabled device pixels`);
     }
 
-    //(this as any)._interval = 1000.0 / ((this as any)._options.fps * 4);
+    //this.internals._interval = 1000.0 / (this.internals._options.fps * 4);
   }
 }

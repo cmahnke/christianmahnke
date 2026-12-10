@@ -1,4 +1,4 @@
-import { World, Runtime, CanvasRenderer, BrowserEventManager, popmotionController } from "@atlas-viewer/atlas";
+import { World, Runtime, BrowserEventManager, popmotionController } from "@atlas-viewer/atlas";
 
 const renderer = setupContainer(container);
 const viewport = { width: 800, height: 600, x: 0, y: 0, scale: 1 };

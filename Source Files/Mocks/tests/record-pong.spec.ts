@@ -22,7 +22,7 @@ test("start recording", async ({ page }) => {
   const iterationTimeout = 3 * 60 * 1000;
   test.setTimeout(timeout);
   test.slow();
-  console.log(`Set timeout to ${timeout}, ${iterationTimeout} for a single game`);
+  console.debug(`Set timeout to ${timeout}, ${iterationTimeout} for a single game`);
   const canvasHandle = await page.locator(`#${canvasID}`);
   expect(canvasHandle).toBeTruthy();
   let counter;
@@ -30,7 +30,7 @@ test("start recording", async ({ page }) => {
   const start = async () => {
     await page.click("#game-start");
     await page.click("#record");
-    console.log(`Started game and recording ${counter}`);
+    console.debug(`Started game and recording ${counter}`);
   };
 
   const stopAndDownload = async () => {
@@ -41,15 +41,15 @@ test("start recording", async ({ page }) => {
     }
     await page.click("#game-start");
     await page.click("#record");
-    console.log(`Downloaded and restarted`);
+    console.debug(`Downloaded and restarted`);
   };
 
   page.on("download", (download) => {
-    var fileName = download.suggestedFilename();
-    var nr = counter.toString().padStart(recordings.toString().length, "0");
+    let fileName = download.suggestedFilename();
+    const nr = counter.toString().padStart(recordings.toString().length, "0");
     fileName = fileName.replace(/(.*)(\..*)/g, `$1-${nr}$2`);
     download.saveAs(fileName);
-    console.log(`3a)Download triggered, saving as '${fileName}'`);
+    console.debug(`3a)Download triggered, saving as '${fileName}'`);
     test.info().annotations.push({
       type: "download",
       description: `Downloaded to '${fileName}'`
@@ -60,14 +60,14 @@ test("start recording", async ({ page }) => {
     if (msg.type() === "log") {
       if (msg.text() == "(Re-)starting demo.") {
         if (counter > 0) {
-          console.log(`Restarted ${counter}`);
+          console.debug(`Restarted ${counter}`);
         }
         counter++;
       } else if (msg.text().match(/Player . won!/)) {
-        console.log("Finished round");
+        console.debug("Finished round");
         stopAndDownload();
       } else {
-        //console.log(`Got ${msg.text()}`);
+        //console.debug(`Got ${msg.text()}`);
       }
     }
   });
@@ -76,10 +76,10 @@ test("start recording", async ({ page }) => {
   await page.click("#game-stop");
   start();
   counter = 0;
-  console.log("Started first round");
+  console.debug("Started first round");
 
   await waitFor(() => {
-    //console.log(`${counter} > ${recordings}`);
+    //console.debug(`${counter} > ${recordings}`);
     return counter > recordings;
   });
 });

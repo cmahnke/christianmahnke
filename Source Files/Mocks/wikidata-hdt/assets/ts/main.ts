@@ -36,7 +36,7 @@ sparqlInput.value = DEFAULT_QUERY;
 function runQuery(): void {
   const query = sparqlInput.value.trim();
   if (!query) return;
-  console.log('Running SPARQL query:', query);
+  console.debug('Running SPARQL query:', query);
   rdfGraph.sparqlQuery = query;
 }
 
@@ -53,13 +53,13 @@ rdfGraph.addEventListener('load-error', ((e: CustomEvent) => {
 }) as EventListener);
 
 rdfGraph.addEventListener('graph-ready', ((e: CustomEvent) => {
-  console.log('Graph ready, quads:', e.detail.quadCount);
+  console.debug('Graph ready, quads:', e.detail.quadCount);
 }) as EventListener);
 
 rdfGraph.addEventListener('node-selected', ((e: CustomEvent) => {
-  console.log(`\n=== ${e.detail.id} ===`);
-  console.log(e.detail.label);
-  if (e.detail.properties) console.log(e.detail.properties);
+  console.debug(`\n=== ${e.detail.id} ===`);
+  console.debug(e.detail.label);
+  if (e.detail.properties) console.debug(e.detail.properties);
 }) as EventListener);
 
 rdfGraph.addEventListener('node-expanded', (() => {

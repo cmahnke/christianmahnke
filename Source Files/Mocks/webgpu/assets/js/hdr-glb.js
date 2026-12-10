@@ -7,9 +7,9 @@ import { checkHDR, checkHDRCanvas } from "hdr-canvas";
 
 let scene, renderer, camera, controls, model;
 
-export function initModel(canvas, modelUrl, replacements) {
+export function initModel(canvas, modelUrl) {
   if (canvas === null) {
-    console.log("Model canvas is null!");
+    console.debug("Model canvas is null!");
   }
 
   const loader = new GLTFLoader();
@@ -20,13 +20,13 @@ export function initModel(canvas, modelUrl, replacements) {
     function (gltf) {
       model = gltf.scene;
 
-      //console.log("Updating material")
+      //console.debug("Updating material")
       model.traverse((element) => {
         if (element?.material?.type != undefined) {
           let targetMaterial = new THREE.MeshBasicMaterial();
           THREE.MeshBasicMaterial.prototype.copy.call(targetMaterial, element.material);
           element.material = targetMaterial;
-          //console.log(`Replaced texture for ${element.name}`, element)
+          //console.debug(`Replaced texture for ${element.name}`, element)
         }
       });
 
@@ -48,18 +48,18 @@ export function initModel(canvas, modelUrl, replacements) {
               newTexture.flipY = false;
               child.material.map = newTexture;
 
-              console.log(child);
+              console.debug(child);
             }
           });
         }
       }
       */
     },
-    function (xhr) {
-      //console.log( ( xhr.loaded / xhr.total * 100 ) + '% loaded' );
+    function () {
+      //console.debug( ( xhr.loaded / xhr.total * 100 ) + '% loaded' );
     },
     function (error) {
-      console.log("An error happened", error);
+      console.debug("An error happened", error);
     }
   );
 

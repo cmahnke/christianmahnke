@@ -16,7 +16,7 @@ export function gitSymlinkResolverPlugin() {
     name: "vite-plugin-git-symlink-resolver",
     enforce: "pre",
 
-    async resolveId(source, importer, options) {
+    async resolveId(source, importer) {
       if (!importer || source.startsWith("\0") || source.includes("node_modules")) {
         return null;
       }
@@ -42,13 +42,13 @@ export function gitSymlinkResolverPlugin() {
             try {
               const stats = await fs.stat(potentialRedirectPath);
               if (stats.isFile()) {
-                console.log(
+                console.debug(
                   `[GitSymlinkResolver] Redirecting ${path.relative(process.cwd(), originalFilePath)} to ${path.relative(process.cwd(), potentialRedirectPath)}`
                 );
                 return await fs.readFile(potentialRedirectPath, "utf-8");
               }
             } catch (e) {
-              console.log(`[GitSymlinkResolver] File ${originalFilePath} isn't a redirect`, e);
+              console.debug(`[GitSymlinkResolver] File ${originalFilePath} isn't a redirect`, e);
             }
           }
           return originalFileContent;

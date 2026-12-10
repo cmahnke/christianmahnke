@@ -9,7 +9,7 @@ interface LinkedArtEntity {
     transferred_title_from?: LinkedArtEntity[] | LinkedArtEntity;
     transferred_title_to?: LinkedArtEntity[] | LinkedArtEntity;
     timespan?: LinkedArtEntity;
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 interface LinkedArtObject extends LinkedArtEntity {
@@ -49,8 +49,9 @@ async function fetchData(): Promise<void> {
 
         renderLinkedArt(data);
         renderRawJson(data);
-    } catch (e: any) {
-        errorDisplay.textContent = "Error: " + e.message + " (Check CORS settings on the source URL)";
+    } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : String(e);
+        errorDisplay.textContent = "Error: " + message + " (Check CORS settings on the source URL)";
         errorDisplay.style.display = 'block';
     }
 }
@@ -180,8 +181,8 @@ function renderLinkedArt(data: LinkedArtObject): void {
     if (data.changed_ownership_through) {
         const transfers = Array.isArray(data.changed_ownership_through) ? data.changed_ownership_through : [data.changed_ownership_through];
         const content = transfers.map(t => {
-            let label = t._label || t.content || t.name || t.type || 'Unknown';
-            let html = '';
+            const label = t._label || t.content || t.name || t.type || 'Unknown';
+            let html;
 
             // Try to construct a better label if default is generic or unknown
             if (label === 'Unknown' || label === 'Activity' || label === 'Acquisition' || label === 'Transfer') {
@@ -269,7 +270,7 @@ function toggleJson(): void {
 
 function syntaxHighlight(json: string): string {
     json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+    return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, function (match) {
         let cls = 'number';
         if (/^"/.test(match)) {
             if (/:$/.test(match)) {
@@ -287,5 +288,10 @@ function syntaxHighlight(json: string): string {
 }
 
 // Expose to window for HTML onclick handler
-(window as any).fetchData = fetchData;
-(window as any).toggleJson = toggleJson;
+const win = window as Window & {
+    fetchData?: typeof fetchData;
+    toggleJson?: typeof toggleJson;
+};
+
+win.fetchData = fetchData;
+win.toggleJson = toggleJson;

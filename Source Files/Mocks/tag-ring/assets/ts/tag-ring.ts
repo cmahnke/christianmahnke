@@ -1,5 +1,5 @@
 import * as d3 from "d3";
-import { chord, ribbon, Chord, ChordGroup } from "d3-chord";
+import { chord, ribbon, ChordGroup, ChordSubgroup } from "d3-chord";
 import { arc, Arc } from "d3-shape";
 
 import type { Tags } from "./transformations";
@@ -32,6 +32,14 @@ interface IndividualRibbonData {
   originalSourceIndex: number;
   originalTargetIndex: number;
   id: string; // Unique ID for data binding
+}
+
+/* The manually positioned arc groups (step 2 below) carry their source and
+   target subgroups inline, which the d3-chord ChordGroup type does not
+   model. */
+interface CustomChordGroup extends ChordGroup {
+  source: ChordSubgroup;
+  target: ChordSubgroup;
 }
 
 interface ChordData {
@@ -208,7 +216,7 @@ function renderD3ChordDiagram(
   });
 
   // --- Step 2: Manually calculate custom arc groups based on accumulated ribbon widths ---
-  const customGroups: ChordGroup[] = [];
+  const customGroups: CustomChordGroup[] = [];
   let totalSumOfActualAngularWidths = 0;
   nodes.forEach((node) => {
     totalSumOfActualAngularWidths += nodeAccumulatedRibbonWidth.get(node.index) || 0;
@@ -218,7 +226,7 @@ function renderD3ChordDiagram(
   const scalingFactor = totalSumOfActualAngularWidths > 0 ? totalAvailableAngle / totalSumOfActualAngularWidths : 0;
 
   let currentAngle = 0;
-  const finalNodeGroupMap = new Map<number, ChordGroup>(); // This will be the definitive map for node groups
+  const finalNodeGroupMap = new Map<number, CustomChordGroup>(); // This will be the definitive map for node groups
 
   // Sort nodes by name for consistent arc order
   nodes
@@ -228,7 +236,7 @@ function renderD3ChordDiagram(
       const startAngle = currentAngle;
       const endAngle = currentAngle + arcWidth;
 
-      const newGroup: ChordGroup = {
+      const newGroup: CustomChordGroup = {
         index: node.index,
         startAngle: startAngle,
         endAngle: endAngle,
@@ -249,7 +257,9 @@ function renderD3ChordDiagram(
     .data(customGroups) // Use our custom-calculated groups
     .join("g");
 
-  const arcGenerator: Arc<any, ChordGroup> = arc<ChordGroup>().innerRadius(innerRadius).outerRadius(outerRadius);
+  /* First generic is the generator's `this` context: the path element the
+     attr call binds it to. */
+  const arcGenerator: Arc<SVGPathElement, CustomChordGroup> = arc<CustomChordGroup>().innerRadius(innerRadius).outerRadius(outerRadius);
 
   const arcPathsSelection = groupElements
     .append("path")
@@ -272,19 +282,19 @@ function renderD3ChordDiagram(
     .append("a")
     .attr("href", (d: ChordGroup) => `${linkPrefix}${nodeNameMap.get(d.index) || ""}`)
     .append("text")
-    .each((d: ChordGroup & { angle?: number }) => {
+    .each((d: CustomChordGroup & { angle?: number }) => {
       d.angle = (d.startAngle + d.endAngle) / 2; // Use the new group angles
     })
     .attr("dy", "0.35em")
     .attr(
       "transform",
-      (d: ChordGroup & { angle: number }) => `
+      (d: CustomChordGroup & { angle: number }) => `
             rotate(${(d.angle * 180) / Math.PI - 90})
             translate(${outerRadius + labelOffset})
             ${d.angle > Math.PI ? "rotate(180)" : ""}
         `
     )
-    .attr("text-anchor", (d: ChordGroup & { angle: number }) => (d.angle > Math.PI ? "end" : null))
+    .attr("text-anchor", (d: CustomChordGroup & { angle: number }) => (d.angle > Math.PI ? "end" : null))
     .text((d: ChordGroup) => nodeNameMap.get(d.index) || "")
     .style("fill", "#333");
 
@@ -348,7 +358,7 @@ function renderD3ChordDiagram(
       });
     });
 
-  const ribbonGenerator = ribbon<IndividualRibbonData>()
+  const ribbonGenerator = ribbon<IndividualRibbonData & { effectiveWidth: number }, ChordSubgroup>()
     .radius(innerRadius)
     .source((d) => d.source)
     .target((d) => d.target);
@@ -357,7 +367,7 @@ function renderD3ChordDiagram(
     .append("g")
     .attr("class", "ribbons-group")
     .selectAll("path")
-    .data(processedRibbonData, (d) => d.id) // Use the now-modified processedRibbonData
+    .data(processedRibbonData, (d: IndividualRibbonData & { effectiveWidth: number }) => d.id) // Use the now-modified processedRibbonData
     .join("path")
     .attr("class", "ribbon-path")
     .attr("d", ribbonGenerator)
@@ -388,7 +398,7 @@ function renderD3ChordDiagram(
       d3.select(`#group-arc-${d.originalSourceIndex}`).transition().duration(100).attr("fill-opacity", 1).attr("stroke-width", 2);
       d3.select(`#group-arc-${d.originalTargetIndex}`).transition().duration(100).attr("fill-opacity", 1).attr("stroke-width", 2);
     })
-    .on("mouseout", function (event: MouseEvent, d: IndividualRibbonData) {
+    .on("mouseout", function () {
       // Reset only the hovered ribbon to default
       d3.select(this).transition().duration(200).attr("fill-opacity", 0.6);
       // Reset all arcs to default
@@ -428,7 +438,7 @@ function renderD3ChordDiagram(
       // Highlight the hovered arc
       d3.select(this).transition().duration(100).attr("fill-opacity", 1).attr("stroke-width", 2);
     })
-    .on("mouseout", function (event: MouseEvent, d: ChordGroup) {
+    .on("mouseout", function () {
       // Reset all ribbons to default
       ribbonPathsSelection.transition().duration(200).attr("fill-opacity", 0.6);
       // Reset all arcs to default
@@ -465,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      let padding =
+      const padding =
         parseInt(window.getComputedStyle(container, null).getPropertyValue("padding-left")) +
         parseInt(window.getComputedStyle(container, null).getPropertyValue("padding-right"));
       const width = container.getBoundingClientRect().width - padding;

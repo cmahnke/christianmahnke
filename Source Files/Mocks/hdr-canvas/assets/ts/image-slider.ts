@@ -1,1 +1,1 @@
-../../../../../assets/ts/image-slider.ts
+../../../../../themes/projektemacher-base/assets/ts/shortcodes/image-slider.ts

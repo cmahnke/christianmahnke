@@ -8,7 +8,7 @@ async function getHeights(url) {
     const json = await response.json();
     //Sanity check
     if (json.height !== json.data.length || json.width !== json.data[0].length) {
-      console.log("dimensions don't match!");
+      console.debug("dimensions don't match!");
     }
 
     return json;
@@ -22,7 +22,7 @@ async function generateHandler(url, image) {
   const initialScale = map.meta.scale;
   const clientScale = image.clientWidth / image.naturalWidth;
   const scale = initialScale * clientScale;
-  //console.log(`Calculated scales: ${clientScale} => ${scale}`);
+  //console.debug(`Calculated scales: ${clientScale} => ${scale}`);
 
   return (e) => {
     let x, y;
@@ -42,14 +42,14 @@ async function generateHandler(url, image) {
     } else {
       console.warn("Vibrate not supported!");
     }
-    //console.log(`Value at ${x} ${y}: ${map.data[y][x]}`);
+    //console.debug(`Value at ${x} ${y}: ${map.data[y][x]}`);
   };
 }
 
 export async function initTouch(element, heightMapUrl) {
   const startTouch = (e) => {
     e.preventDefault();
-    const current = e.changedTouches[0];
+    
   };
 
   const endTouch = (e) => {

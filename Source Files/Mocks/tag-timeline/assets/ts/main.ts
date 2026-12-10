@@ -4,5 +4,6 @@ const url = "/meta/posts/index.json";
 const tagsUrl = "/meta/tags/index.json";
 
 document.addEventListener("DOMContentLoaded", () => {
-  const visualizer = new TimelineVisualizer("timeline-container", url, tagsUrl);
+  /* The instance wires itself to the container; no reference is kept. */
+void new TimelineVisualizer("timeline-container", url, tagsUrl);
 });

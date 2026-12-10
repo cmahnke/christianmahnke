@@ -4,6 +4,29 @@ import { loadHdtFromUrl } from './loader';
 
 // ── Namespaces ────────────────────────────────────────────────────────────────
 
+/* The oxigraph typings type Store.query() as any; the SELECT result shape
+   (one Map per row, variable name → term) is declared here so the call
+   sites do not need any-casts. Terms carry value and termType. */
+export type SparqlTerm = oxigraph.NamedNode | oxigraph.Literal | oxigraph.BlankNode | oxigraph.Variable;
+export type SparqlBindings = Map<string, SparqlTerm>;
+
+/* EntityData API response: only the members the label fetch reads. */
+interface EntityLabels {
+  labels?: { [lang: string]: { value: string } | undefined };
+  descriptions?: { [lang: string]: { value: string } | undefined };
+}
+
+/* SPARQL JSON result bindings (wikidata query service): only the variable
+   the incoming-links query reads. */
+interface SparqlJsonBindings {
+  subject?: { value: string };
+}
+
+/* JSON-LD entity node as served by the EntityData API; values are strings,
+   nested @value/@id objects or arrays of both. */
+type JsonLdValue = string | { '@value'?: string; '@id'?: string } | JsonLdValue[];
+type JsonLdNode = { '@id'?: string } & Record<string, JsonLdValue | undefined>;
+
 const WD          = 'http://www.wikidata.org/entity/';
 const RDFS_LABEL  = 'http://www.w3.org/2000/01/rdf-schema#label';
 const SCHEMA_DESC = 'http://schema.org/description';
@@ -84,7 +107,7 @@ function isUrl(value: string): boolean {
     const { protocol } = new URL(value, 'https://example.com'); // Dummy base
     return protocol === 'http:' || protocol === 'https:';
   } catch {
-    // Wenn kein Protokoll, aber Pfad (z. B. /path), ist es eine relative URL
+    // Wenn kein Protokoll, aber Pfad (z. B. /path), ist es eine relative URL
     return value.startsWith('/') || value.startsWith('./') || value.startsWith('../');
   }
 }
@@ -189,9 +212,9 @@ export async function fetchWikidataLabels(
 
     try {
       const response = await fetch(url);
-      const json     = await response.json();
+      const json     = await response.json() as { entities?: { [qid: string]: EntityLabels } };
 
-      for (const [qid, entity] of Object.entries(json.entities ?? {}) as any[]) {
+      for (const [qid, entity] of Object.entries(json.entities ?? {})) {
         let label:       string | null = null;
         let description: string | null = null;
 
@@ -265,18 +288,18 @@ export async function fetchWikidataDetails(
     return wikidataStore.getEntityFromStore(qid);
   }
 
-  const json       = JSON.parse(text);
-  const graph      = json['@graph'] ?? [json];
-  const entityNode = graph.find((n: any) =>
+  const json       = JSON.parse(text) as { '@graph'?: JsonLdNode[] };
+  const graph      = json['@graph'] ?? [json] as JsonLdNode[];
+  const entityNode = graph.find((n: JsonLdNode) =>
     n['@id'] === `${WD}${qid}`
-  ) ?? {};
+  ) ?? {} as JsonLdNode;
 
   const properties = new Map<string, string[]>();
   for (const [key, val] of Object.entries(entityNode)) {
     if (key.startsWith('@')) continue;
     const values       = Array.isArray(val) ? val : [val];
     const stringValues = values
-      .map((v: any) => (typeof v === 'object' ? v['@value'] ?? v['@id'] ?? '' : String(v)))
+      .map((v: JsonLdValue) => (typeof v === 'object' ? (Array.isArray(v) ? '' : v['@value'] ?? v['@id'] ?? '') : String(v)))
       .filter(Boolean);
     if (stringValues.length > 0) properties.set(key, stringValues);
   }
@@ -387,7 +410,10 @@ export class WikidataStore {
 
     // 2. Load HDT
     const loadedStore = await loadHdtFromUrl(url);
-    for (const quad of loadedStore) {
+    // The oxigraph typings do not declare Store as iterable, the runtime
+    // class is - iterate lazily instead of match(), which would materialize
+    // every quad of the store in one array.
+    for (const quad of loadedStore as unknown as Iterable<oxigraph.Quad>) {
       addSafe(this._store, quad as oxigraph.Quad);
     }
 
@@ -425,7 +451,7 @@ export class WikidataStore {
     try {
       const rows = this._store.query(
         'SELECT DISTINCT ?s WHERE { ?s ?p ?o }'
-      ) as any[];
+      ) as SparqlBindings[];
 
       for (const row of rows) {
         const uri = row.get('s')?.value ?? '';
@@ -436,7 +462,7 @@ export class WikidataStore {
 
         const propRows = this._store.query(
           `SELECT ?p WHERE { <${WD}${qid}> ?p ?o }`
-        ) as any[];
+        ) as SparqlBindings[];
 
         if (propRows.length > 2) {
           this._fetchedEntities.add(qid);
@@ -527,7 +553,7 @@ export class WikidataStore {
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
       const json = await res.json();
 
-      incomingQids = (json.results.bindings as any[])
+      incomingQids = (json.results.bindings as SparqlJsonBindings[])
         .map(b => extractQid(b.subject?.value ?? ''))
         .filter((q): q is string => q !== null);
     } catch (e) {
@@ -559,13 +585,13 @@ export class WikidataStore {
     try {
       const lr = this._store.query(
         `SELECT ?l WHERE { <${uri}> <${RDFS_LABEL}> ?l } LIMIT 1`
-      ) as any[];
-      if (lr.length > 0) label = lr[0].get('l').value;
+      ) as SparqlBindings[];
+      if (lr.length > 0) label = lr[0].get('l')!.value;
 
       const dr = this._store.query(
         `SELECT ?d WHERE { <${uri}> <${SCHEMA_DESC}> ?d } LIMIT 1`
-      ) as any[];
-      if (dr.length > 0) description = dr[0].get('d').value;
+      ) as SparqlBindings[];
+      if (dr.length > 0) description = dr[0].get('d')!.value;
     } catch (e) {
       console.warn(`[WikidataStore] getLabelsFromStore failed for ${qid}:`, e);
     }
@@ -581,10 +607,10 @@ export class WikidataStore {
     try {
       const rows = this._store.query(
         `SELECT ?p ?o WHERE { <${uri}> ?p ?o }`
-      ) as any[];
+      ) as SparqlBindings[];
       for (const row of rows) {
-        const key = row.get('p').value;
-        const val = row.get('o').value;
+        const key = row.get('p')!.value;
+        const val = row.get('o')!.value;
         if (!properties.has(key)) properties.set(key, []);
         properties.get(key)!.push(val);
       }

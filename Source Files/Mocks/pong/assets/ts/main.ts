@@ -1,11 +1,10 @@
 import "ts-pong/src/styles.scss";
 import { setupRecorder } from "../js/recorder.js";
 
-import { Engine } from "ts-pong/src/engine/Engine";
-import { Pong, loader } from "ts-pong/src/pong";
+import { loader } from "ts-pong/src/pong";
 
 import { MyPong } from "./pong/MyPong";
-import { MyEngine, MyIGameOptions } from "./pong/MyEngine";
+import { MyEngine } from "./pong/MyEngine";
 import "../scss/base.scss";
 
 //import { images, sounds } from './pong/resources';
@@ -29,11 +28,11 @@ engine.start(loader).then(() => {
   const gameStop = document.getElementById("game-stop") as HTMLInputElement;
   const gameStart = document.getElementById("game-start") as HTMLInputElement;
   gameStop.addEventListener("click", () => {
-    console.log("Stopping game");
+    console.debug("Stopping game");
     pong.stop();
   });
   gameStart.addEventListener("click", () => {
-    console.log("Starting game");
+    console.debug("Starting game");
     pong.continuousDemo();
   });
   setupRecorder();

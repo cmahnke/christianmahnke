@@ -94,7 +94,7 @@ export class TimelineVisualizer {
         throw new Error(`Failed to fetch data: ${response.statusText}`);
       }
       this.tags = await response.json();
-      console.log("Loaded tags:", this.tags);
+      console.debug("Loaded tags:", this.tags);
     } catch (error) {
       console.error(error);
     }
@@ -121,8 +121,8 @@ export class TimelineVisualizer {
     }
 
     const dates = this.filteredEntries.map(e => new Date(e.date).getTime());
-    let minDate = Math.min(...dates);
-    let maxDate = Math.max(...dates);
+    const minDate = Math.min(...dates);
+    const maxDate = Math.max(...dates);
 
     // Pad to year boundaries
     const minD = new Date(minDate);
@@ -145,7 +145,7 @@ export class TimelineVisualizer {
     });
     this.currentTags = Array.from(tagsSet).sort();
 
-    const series = this.currentTags.map(tag => ({
+    const series: echarts.LineSeriesOption[] = this.currentTags.map(tag => ({
       name: tag,
       type: 'line',
       data: []
@@ -191,7 +191,7 @@ export class TimelineVisualizer {
           xAxisIndex: [0]
         }
       ],
-      series: series as any
+      series: series
     };
 
     this.chart.setOption(option, true); // true = notMerge (reset)
@@ -199,7 +199,7 @@ export class TimelineVisualizer {
     this.chart.on('dataZoom', () => this.updateSeriesData());
 
     this.chart.off('mouseover');
-    this.chart.on('mouseover', (params: any) => {
+    this.chart.on('mouseover', (params: echarts.ECElementEvent) => {
       if (params.componentType === 'series') {
         this.tooltip.innerHTML = `<strong>${params.seriesName}</strong>`;
         this.tooltip.style.display = 'block';
@@ -212,7 +212,7 @@ export class TimelineVisualizer {
     });
 
     this.chart.off('mousemove');
-    this.chart.on('mousemove', (params: any) => {
+    this.chart.on('mousemove', (params: echarts.ECElementEvent) => {
       if (params.componentType === 'series') {
         if (params.event && params.event.event) {
           const e = params.event.event;
@@ -233,8 +233,10 @@ export class TimelineVisualizer {
   private updateSeriesData(): void {
     if (this.filteredEntries.length === 0) return;
 
-    const option = this.chart.getOption() as any;
-    if (!option.dataZoom || !option.dataZoom[0]) return;
+    const option = this.chart.getOption();
+    /* getOption may hand back a single component or an array; only the
+       array form carries the current dataZoom window. */
+    if (!Array.isArray(option.dataZoom) || !option.dataZoom[0]) return;
 
     const start = option.dataZoom[0].start;
     const end = option.dataZoom[0].end;

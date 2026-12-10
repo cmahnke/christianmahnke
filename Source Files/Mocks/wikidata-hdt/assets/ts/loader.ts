@@ -21,7 +21,7 @@ const wasmReady: Promise<void> = (async () => {
   await init_oxigraph({ wasm_oxigraph });
 })();
 
-function parseTerm(value: string, position: "subject" | "predicate" | "object") {
+function parseTerm(value: string, position: "subject" | "predicate" | "object"): oxigraph.Term {
   if (value.startsWith("_:")) {
     return oxigraph.blankNode(value.slice(2));
   }
@@ -60,9 +60,12 @@ export function hdtToOxigraph(hdt: Hdt): oxigraph.Store {
     try {
       store.add(
         oxigraph.quad(
-          parseTerm(strings[i], "subject") as any,
-          parseTerm(strings[i + 1], "predicate") as any,
-          parseTerm(strings[i + 2], "object") as any,
+          /* The HDT strings are parsed leniently per position (invalid
+             triples are skipped below), the position downcasts the common
+             Term union to the quad parameter types. */
+          parseTerm(strings[i], "subject") as oxigraph.Quad_Subject,
+          parseTerm(strings[i + 1], "predicate") as oxigraph.Quad_Predicate,
+          parseTerm(strings[i + 2], "object") as oxigraph.Quad_Object,
           oxigraph.defaultGraph()
         )
       );
@@ -94,7 +97,8 @@ export async function loadHdtFromUrl(url: string): Promise<oxigraph.Store> {
     throw new Error(
       isTimeout
         ? `Download of "${url}" timed out after ${DOWNLOAD_TIMEOUT_MS} ms`
-        : `Network error while fetching HDT file from "${url}": ${message}`
+        : `Network error while fetching HDT file from "${url}": ${message}`,
+      { cause: networkError }
     );
   } finally {
     clearTimeout(timeoutId);
@@ -109,7 +113,7 @@ export async function loadHdtFromUrl(url: string): Promise<oxigraph.Store> {
     buffer = await response.arrayBuffer();
   } catch (readError) {
     const message = readError instanceof Error ? readError.message : String(readError);
-    throw new Error(`Error reading response body from "${url}": ${message}`);
+    throw new Error(`Error reading response body from "${url}": ${message}`, { cause: readError });
   }
 
   if (buffer.byteLength === 0) {
@@ -121,7 +125,7 @@ export async function loadHdtFromUrl(url: string): Promise<oxigraph.Store> {
     hdt = await new Hdt(new Uint8Array(buffer));
   } catch (parseError) {
     const message = parseError instanceof Error ? parseError.message : String(parseError);
-    throw new Error(`Error parsing HDT data from "${url}" (${buffer.byteLength} bytes): ${message}`);
+    throw new Error(`Error parsing HDT data from "${url}" (${buffer.byteLength} bytes): ${message}`, { cause: parseError });
   }
 
   const store = hdtToOxigraph(hdt);
