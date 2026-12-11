@@ -54,7 +54,7 @@
     "svgo": "4.1.0",
     "three": "^0.187.0",
     "tify": "^0.36.2",
-    "ts-pong": "git+https://git@github.com/cmahnke/typescript-pong"
+    "ts-pong": "https://github.com/cmahnke/typescript-pong/archive/9fa2dc35f106f971ba5dbbfd76c2d05fbcc83470.tar.gz"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -109,10 +109,5 @@
     "vite-plugin-stylelint": "^6.4.0",
     "vite-plugin-top-level-await": "^1.6.0",
     "vite-plugin-wasm": "^3.6.0"
-  },
-  "overrides": {
-    "ts-pong": {
-      "canvas": "^3.0.0"
-    }
   }
 }
