@@ -651,7 +651,8 @@ p {
         .pdf-preview,
         .html-video,
         .script,
-        .hdr-warning {
+        .hdr-warning,
+        .graph-print {
           margin: 12pt;
           break-inside: avoid;
           column-span: all;
@@ -666,19 +667,6 @@ p {
            span stays via .script above. */
         oxigraph-sparql {
           break-inside: auto;
-        }
-
-        /* The rdf-graph shortcode's web sheet (--graph-height: 100vh in
-           scss/shortcodes/graph-viz.scss) never loads in the print build
-           (article.html only links article.css), so the canvas box sizes to
-           the render browser's viewport. Pin a print-sane full-page height
-           instead: the custom property inherits into the shadow DOM, where
-           both :host and #cy-container resolve var(--graph-height). ~24cm
-           fits the content area (29.7 - 1.25 - 1cm) minus the spanner margin
-           and keeps the .script break-inside: avoid satisfiable
-           (blog-visualisation p2 previously rendered a blank box). */
-        rdf-graph {
-          --graph-height: 24cm;
         }
 
         /* The compare block nests inside figure.image-compare-figure for the
@@ -938,6 +926,24 @@ p {
           }
         }
 
+        /* Graph fallback twin (graph-viz.pdf-article.html): the 2048px webp
+           resize of graph.pdf.jpg prints at ~300 dpi over the content
+           width - the img is full width, so no fit-content shrink-wrap and
+           the .media-print-note card measures its 80% against the spanner
+           width. The hairline border mirrors .pdf-preview's preview image;
+           the webp is always landscape square-ish, so no max-height clamp
+           is needed. */
+        .graph-print {
+          figure {
+            text-align: center;
+
+            img {
+              border: 1px solid black;
+              width: 100%;
+            }
+          }
+        }
+
         /* 3D model twins (aframe-3d-model.pdf-article.html): the wrapper
            carries fixed 600x300px sizing from the page SCSS
            (scss/3d/3d-model.scss), which loads in the print build too -
@@ -954,8 +960,9 @@ p {
 
         /* Unified media overlay card (.media-print-note, emitted by the
            video / pdf-preview / youtube / streetview / aframe-3d-model /
-           hdr-model print twins): the "… is embedded here" message plus the
-           media link on an extra line ride as one white card filling the
+           hdr-model / graph-viz print twins): the "… is embedded here"
+           message plus the media link on an extra line ride as one white
+           card filling the
            LOWER 25% band of the preview (anchored at the bottom edge,
            min-height 25% of the media box, content centred vertically in
            the card via flexbox). When the message + wrapped URL are taller
@@ -979,7 +986,8 @@ p {
         .video-preview-box,
         .pdf-preview-box,
         .youtube-preview,
-        .streetview-print-box {
+        .streetview-print-box,
+        .graph-print-box {
           position: relative;
         }
 

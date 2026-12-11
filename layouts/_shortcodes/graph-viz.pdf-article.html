@@ -1,0 +1,78 @@
+{{- /* Print-only twin of the graph-viz shortcode: the <rdf-graph> web
+ * component loads the HDT file and renders it via the Oxigraph WASM plus
+ * Cytoscape - that takes minutes, so the print build (article.html +
+ * Vivliostyle) prints a blank box instead of the graph. This twin replaces
+ * the component with the static raster of the fallback PDF: graph.pdf is
+ * regenerated headlessly by scripts/render-graph-pdf.mjs together with its
+ * 300 dpi graph.pdf.jpg derivative, which is embedded here and resized to
+ * 2048px (~300 dpi over the content width). The unified .media-print-note
+ * card (shared with the video / pdf-preview / youtube / streetview /
+ * 3d-model print twins) carries the interactive version's URL; caption=
+ * adds an optional numbered figure caption. pdf= overrides the fallback
+ * PDF's name in the page bundle. Without the raster derivative the build
+ * fails. */}}
+{{- $pdf := "graph.pdf" -}}
+{{- with .Get "pdf" -}}
+  {{- $pdf = . -}}
+{{- end -}}
+{{- /* URL-encoded params (e.g. "Scaling%20down.pdf") must resolve against the
+    * on-disk resource names - decode via urls.Parse before path handling. */ -}}
+{{- with urls.Parse $pdf -}}
+  {{- with .Path -}}{{- $pdf = . -}}{{- end -}}
+{{- end -}}
+
+{{- $caption := "" -}}
+{{- with .Get "caption" -}}
+  {{- $caption = . -}}
+{{- end -}}
+
+{{- $class := "graph-print" -}}
+{{- with .Get "class" -}}
+  {{- $class = printf "%s %s" $class . -}}
+{{- end -}}
+
+{{- $defaultPage := $.Page -}}
+{{- range $.Page.Translations -}}
+  {{- if .Site.IsDefault -}}{{- $defaultPage = . -}}{{- end -}}
+{{- end -}}
+
+{{- $pdflink := path.Join .Page.Path $pdf -}}
+{{- $file := path.Join .Page.Path $pdf -}}
+{{- $filePath := printf "content%s" $file -}}
+{{- $preview := printf "%s.jpg" $pdf -}}
+{{- if not (fileExists $filePath) -}}
+  {{- warnf "[graph-viz.pdf-article.html] File %s (URL path %s) doesn't exist!" $filePath $file -}}
+{{- end -}}
+
+{{- /* The note card links the interactive version, i.e. the regular page -
+    * .Permalink inside the pdf-article output would be the article.html
+    * print URL, so the html output format is resolved explicitly. */ -}}
+{{- $canonical := "" -}}
+{{- with .Page.OutputFormats.Get "html" -}}
+  {{- $canonical = .Permalink -}}
+{{- end -}}
+{{- if eq $canonical "" -}}
+  {{- errorf "[graph-viz.pdf-article.html] Page %s has no html output format, cannot link the interactive graph" .Page.Path -}}
+{{- end -}}
+
+<div class="{{ $class }}">
+  <figure>
+    {{- with $defaultPage.Resources.Get $preview -}}
+      {{- $preview := "" -}}
+      {{- if gt .Width 2048 -}}
+        {{- $preview = .Resize (printf "%dx webp picture" 2048) -}}
+      {{- else -}}
+        {{- $preview = .Resize (printf "%dx webp picture" .Width) -}}
+      {{- end -}}
+      <div class="graph-print-box">
+        <img src="{{ $preview.RelPermalink }}" alt="{{ i18n "graphInteractive" | plainify }}" class="gallery-preview" />
+        <div class="media-print-note"><p>{{ i18n "graphInteractive" }}</p><a href="{{ $canonical }}">{{ $canonical }}</a></div>
+      </div>
+      {{- with $caption -}}
+        <figcaption><p>{{ . | markdownify }}</p></figcaption>
+      {{- end -}}
+    {{- else -}}
+      {{- errorf "[graph-viz.pdf-article.html] File %s (URL path %s) doesn't exist! Regenerate the graph fallback via scripts/render-graph-pdf.mjs" (printf "content%s%s" (path.Join .Page.Path $pdf) ".jpg") (printf "%s%s" $pdflink ".jpg") -}}
+    {{- end -}}
+  </figure>
+</div>

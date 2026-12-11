@@ -193,6 +193,11 @@ The templates involved:
 * PDF-friendly shortcode overrides live next to the regular ones, e.g.
   `layouts/_shortcodes/figure.pdf-article.html`, `footnote.pdf-article.html`,
   `gallery.pdf-article.html`, plus `_markup/render-link.pdf-article.html`
+* `graph-viz` is one of them: `graph-viz.pdf-article.html` replaces the WASM
+  web component (which cannot finish rendering in the print build) with the
+  static 2048 px webp of `graph.pdf.jpg` – the fallback PDF that
+  `scripts/render-graph-pdf.mjs` regenerates together with its derivatives –
+  plus a `.media-print-note` card linking the interactive version
 
 ### 2. PDF generation: `scripts/article_pdfs.py`
 

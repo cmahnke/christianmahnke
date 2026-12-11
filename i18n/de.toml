@@ -93,6 +93,9 @@ other = "Verweise"
 [pdfPlaceholder]
 other = "An dieser Stelle ist eine PDF-Datei eingebunden."
 
+[graphInteractive]
+other = "Die interaktive Version dieses Graphen ist online verfügbar."
+
 [printNoHDR]
 other = "HDR-Inhalte können nicht ausgedruckt werden!"
 

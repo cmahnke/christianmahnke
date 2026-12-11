@@ -89,6 +89,9 @@ other = "References"
 [pdfPlaceholder]
 other = "A PDF file is embedded here."
 
+[graphInteractive]
+other = "The interactive version of this graph is available online."
+
 [printNoHDR]
 other = "HDR content cannot be printed!"
 
