@@ -63,7 +63,7 @@ npm run render-model-previews
 # assets/scss/shortcodes. The bundles are committed, so this keeps them in
 # sync with their sources; the dependency install is skipped when
 # node_modules already exists (fresh CI checkouts start without it).
-( cd "Source Files/Mocks" && { [ -d node_modules ] || npm c --no-audit --no-fund ; } && npm run shortcodes )
+( cd "Source Files/Mocks" && { [ -d node_modules ] || npm i --no-audit --no-fund ; } && npm run shortcodes )
 
 ./scripts/bibtex.sh
 find content/post -name '*.pdf' -print -exec convert -flatten -density 300 {}[0] -quality 100 {}.jpg \;
