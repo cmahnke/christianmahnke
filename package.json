@@ -47,7 +47,8 @@
     "tagcloud": "svgo --config themes/projektemacher-base/config/svgo.config.js -i Source\\ Files/Icons/Tagcloud.svg -o static/images/tagcloud.svg",
     "svgo": "npm run background && npm run icons && npm run logos",
     "lint-md": "markdownlint 'content/**/*.md' 'content/*.md'",
-    "render-model-previews": "node scripts/render-model-previews.mjs"
+    "render-model-previews": "node scripts/render-model-previews.mjs",
+    "render-graph-pdf": "node scripts/render-graph-pdf.mjs"
   },
   "overrides": {
     "canvas": "npm:dry-uninstall"

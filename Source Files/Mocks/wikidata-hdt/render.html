@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Graph-PDF-Renderer</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+      }
+      #report {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+        padding: 4px 8px;
+        background: #111;
+        color: #4f4;
+        font: 13px monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="report">Initialisiere WASM…</div>
+    <rdf-graph
+      id="graph"
+      src="/meta/wikidata/enriched_entities.hdt"
+      languages="mul,de,en"
+      node-scaling="log"
+      wikidata="incoming"
+      style="--graph-height: 3000px"
+    >
+      <script type="application/sparql-query">
+PREFIX schema: <http://schema.org/>
+
+SELECT ?s ?p ?o ?isTagged WHERE {
+  <https://christianmahnke.de/post/> schema:blogPost ?post .
+  ?post ?p ?o .
+  BIND(?post AS ?s)
+  FILTER(?p NOT IN (
+    schema:author,
+    schema:url,
+    schema:workTranslation,
+    <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>
+  ))
+  FILTER(?o NOT IN (
+    schema:BlogPosting
+  ))
+  OPTIONAL {
+    ?post schema:identifier ?ident .
+    ?ident a schema:PropertyValue ;
+            schema:propertyID "projektemacher" ;
+            schema:value "tag" .
+    BIND(true AS ?isTagged)
+  }
+}
+      </script>
+    </rdf-graph>
+
+    <script type="module">
+      import '/assets/js/shortcodes/graph-viz.js';
+
+      const graph = document.getElementById('graph');
+      const report = document.getElementById('report');
+      const SETTLE_MS = 2000;
+
+      const say = (message) => { report.textContent = message; };
+      const fail = (error) => {
+        console.error('[render] ' + error);
+        window.__graphError = String(error);
+      };
+
+      graph.addEventListener('load-error', (event) => fail('HDT: ' + event.detail.error));
+      graph.addEventListener('query-error', (event) => fail('SPARQL: ' + event.detail.error));
+      graph.addEventListener('store-loaded', (event) => say(`Store geladen: ${event.detail.quadCount} Quads, Query läuft…`));
+
+      graph.addEventListener('graph-ready', async (event) => {
+        try {
+          const cy = event.detail.cy;
+          say(`Graph fertig (${cy.nodes().length} Knoten, ${cy.edges().length} Kanten), Layout stabilisiert…`);
+          await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+
+          say('Exportiere SVG…');
+          let svg = cy.svg({ full: true, scale: 1 });
+
+          const head = svg.match(/<svg[^>]*>/);
+          if (!head) throw new Error('Kein <svg>-Knoten im Export gefunden');
+          const width = Number(head[0].match(/\bwidth="([\d.]+)"/)?.[1]);
+          const height = Number(head[0].match(/\bheight="([\d.]+)"/)?.[1]);
+          if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+            throw new Error('SVG-Export ohne verwertbare width/height');
+          }
+          /* The page is printed square: pad the shorter side of the viewBox so
+             the content letterboxes inside a square canvas instead of the page. */
+          const side = Math.max(width, height);
+          const dx = (side - width) / 2;
+          const dy = (side - height) / 2;
+          const square = head[0].replace(/>$/, ` viewBox="${-dx} ${-dy} ${side} ${side}">`);
+          svg = svg.replace(head[0], square);
+
+          window.__graphMeta = { width: side, height: side, nodes: cy.nodes().length, edges: cy.edges().length };
+          window.__graphSvg = svg;
+          say(`SVG exportiert: ${Math.round(width)}×${Math.round(height)} px`);
+        } catch (error) {
+          fail(error);
+        }
+      });
+    </script>
+  </body>
+</html>

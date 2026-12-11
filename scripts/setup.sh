@@ -66,6 +66,15 @@ npm run render-model-previews
 ( cd "Source Files/Mocks" && { [ -d node_modules ] || npm i --no-audit --no-fund ; } && npm run shortcodes )
 
 ./scripts/bibtex.sh
+
+# Regenerate the blog-visualisation graph PDF via headless Chrome (needs the
+# HDT file and a Puppeteer browser). Falls back to the committed graph.pdf.
+if [ -n "$RENDER_GRAPH_PDF" ] ; then
+    npm run render-graph-pdf
+else
+    echo "Set RENDER_GRAPH_PDF to something to regenerate content/post/blog-visualisation/graph.pdf"
+fi
+
 find content/post -name '*.pdf' -print -exec convert -flatten -density 300 {}[0] -quality 100 {}.jpg \;
 find content/post -name '*.mp4' -print -exec ffmpeg -y -ss 00:00:03 -i {} -vframes 1 {}.jpg \;
 
