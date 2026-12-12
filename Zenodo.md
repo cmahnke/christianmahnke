@@ -198,6 +198,10 @@ The templates involved:
   static 2048 px webp of `graph.pdf.jpg` – the fallback PDF that
   `scripts/render-graph-pdf.mjs` regenerates together with its derivatives –
   plus a `.media-print-note` card linking the interactive version
+* `no-print` is a pure suppression shortcode: `no-print.html` renders the
+  inner markdown on screen, `no-print.pdf-article.html` emits nothing, so
+  browser-only notes (e.g. blog-visualisation's "Es kann etwas dauern, bis
+  der Graph geladen und berechnet wurde.") stay out of the print HTML and PDF
 
 ### 2. PDF generation: `scripts/article_pdfs.py`
 

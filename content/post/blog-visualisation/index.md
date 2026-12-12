@@ -28,7 +28,7 @@ Vor etwa einem Jahr habe ich schon einmal versucht, die [Bloginhalte in einer Vi
 
 Nun habe ich einen neuen Versuch gewagt. Diesmal habe ich den [Triple Store aus dem letzten Beitrag verwendet](/post/blog-sparql/) verwendet und das Ergebnis kann sich durchaus sehen lassen.
 
-**Es kann etwas dauern, bis der Graph geladen und berechnet wurde.**
+{{< no-print >}}**Es kann etwas dauern, bis der Graph geladen und berechnet wurde.**{{< /no-print >}}
 
 {{< graph-viz src="/meta/wikidata/enriched_entities.hdt" languages="mul,de,en" >}}
 

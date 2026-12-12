@@ -27,7 +27,7 @@ About a year ago, I tried [visualising the blog content](/en/post/tag-pairs/)...
 
 Now I’ve given it another go. This time I’ve used the [Triple Store from the last post](/en/post/blog-sparql/) and the result is certainly impressive:
 
-**It may take a moment for the graph to load and calculate.**
+{{< no-print >}}**It may take a moment for the graph to load and calculate.**{{< /no-print >}}
 
 {{< graph-viz src="/meta/wikidata/enriched_entities.hdt" languages="mul,en,de" >}}
 
