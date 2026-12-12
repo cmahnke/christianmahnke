@@ -2,4 +2,10 @@
  * (browser-only notes like the "Es kann etwas dauern, bis der Graph
  * geladen und berechnet wurde." loading note) is absent from the print
  * HTML and the generated PDF entirely - no CSS hiding involved. The web
- * shortcode (no-print.html) renders the inner markdown normally. */ -}}
+ * shortcode (no-print.html) renders the inner markdown normally.
+ *
+ * The inner is evaluated but deliberately not emitted - Hugo rejects a
+ * shortcode call with a closing tag whose template never evaluates
+ * .Inner ("does not evaluate .Inner or .InnerDeindent, yet a closing tag
+ * was provided"). */ -}}
+{{- with .Inner -}}{{- end -}}
