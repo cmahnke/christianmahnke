@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Glas on Christian Mahnke</title>
+		<link>https://christianmahnke.de/tags/Glass/</link>
+		<description>Recent content in Glas on Christian Mahnke</description>
+		<generator>Hugo</generator>
+		<language>de</language>
+		
+			<managingEditor>mail@christianmahnke.de (Christian Mahnke)</managingEditor>
+		
+		
+			<webMaster>mail@christianmahnke.de (Christian Mahnke)</webMaster>
+		
+		
+			<copyright>Christian Mahnke</copyright>
+		
+		
+			<lastBuildDate>Fri, 04 Dec 2026 13:30:44 +0200</lastBuildDate>
+		
+			<atom:link href="https://christianmahnke.de/tags/Glass/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Schale aus Alexandritglas</title>
+				<link>https://christianmahnke.de/post/object-alexandrite-glass/citation.bib</link>
+				<pubDate>Fri, 04 Dec 2026 13:30:44 +0200</pubDate><author>mail@christianmahnke.de (Christian Mahnke)</author>
+				<guid>https://christianmahnke.de/post/object-alexandrite-glass/citation.bib</guid>
+				<description>&lt;p&gt;Manchmal kann ich mich für interessantes Glas begeistern&amp;hellip;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>UV-Photogrammetrie</title>
+				<link>https://christianmahnke.de/post/uv-photogrammetry/</link>
+				<pubDate>Thu, 05 Sep 2024 11:33:44 +0200</pubDate><author>mail@christianmahnke.de (Christian Mahnke)</author>
+				<guid>https://christianmahnke.de/post/uv-photogrammetry/</guid>
+				<description>&lt;p&gt;&lt;strong&gt;In diesem Beitrag wird die weltweit erste HDR Darstellung einer UV-Photogrammetrie im Browser präsentiert.&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
