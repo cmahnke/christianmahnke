@@ -14,6 +14,7 @@ params:
 tags:
   - Architecture
   - Travel
+  - SpaTown
 ---
 
 Aus der losen Serie über Kurorte: Nun sind auch die Bilder vom vorletzten Ortsbesuch aus dem Labor zurück...

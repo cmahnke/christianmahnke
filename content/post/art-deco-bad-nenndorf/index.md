@@ -15,9 +15,10 @@ params:
     - https://www.wikidata.org/wiki/Q28067896
     - https://www.wikidata.org/wiki/Q4946461
 tags:
-- Architecture
-- ArtDeco
-- Travel
+  - Architecture
+  - ArtDeco
+  - SpaTown
+  - Travel
 ---
 
 Mit dem Älterwerden besucht man auch Orte, an die man vor zehn Jahren noch nicht einmal gedacht hat. In den letzten Jahren sind das immer häufiger Kurorte.

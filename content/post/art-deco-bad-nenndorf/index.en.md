@@ -15,9 +15,10 @@ params:
     - https://www.wikidata.org/wiki/Q28067896
     - https://www.wikidata.org/wiki/Q4946461
 tags:
-- Architecture
-- ArtDeco
-- Travel
+  - Architecture
+  - ArtDeco
+  - SpaTown
+  - Travel
 ---
 
 As you get older, you find yourself visiting places you wouldn’t even have thought of ten years ago. In recent years, these have increasingly been spa towns.

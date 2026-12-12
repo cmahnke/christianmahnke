@@ -14,6 +14,7 @@ params:
 tags:
   - Architecture
   - Travel
+  - SpaTown
 ---
 
 From the informal series on spa towns: The photos from my penultimate visit are now back from the lab...
