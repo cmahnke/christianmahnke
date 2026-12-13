@@ -10,6 +10,10 @@
   the hook's footnote span already carries the citation in the "Text: URL"
   form (or the bare link for URL-only citations), so it replaces the
   redundant inline link here. */ -}}
+{{- /* The inner (with a closing tag) is the visible link text: the shortcode
+  renders <a href="{url}">Inner</a> - replacing a plain markdown link so
+  cited URLs never appear twice in print. */ -}}
+{{- $inner := .Inner -}}
 {{- $rawId := "" -}}
 {{- $text := "" -}}
 {{- with .Get 1 -}}
@@ -83,7 +87,20 @@
   {{- .Page.Store.Set "footnotes" $list -}}
 {{- end -}}
 
-{{- if eq $kind "text" -}}
+{{- if eq $kind "structured" -}}
+  {{- /* The layout mirrors the render hook's link footnotes: visible link
+    plus a .footnote span (bold text: URL) relocated into the page footnote
+    area. The full record stays in the end list. */ -}}
+  {{- if and $inner $url -}}
+    <a href="{{ $url | safeURL }}">{{ $inner | safeHTML }}</a><span class="footnote link"><span style="font-weight: bold;">{{ $inner | safeHTML }}</span>: <a href="{{ $url | safeURL }}">{{ $url }}</a></span>
+  {{- else if $inner -}}
+    {{ $inner | safeHTML }}<span class="footnote link"><span style="font-weight: bold;">{{ $inner | safeHTML }}</span>{{ with $content }}: {{ . }}{{ end }}{{ with $isbn }} — ISBN {{ . }}{{ end }}</span>
+  {{- else if $url -}}
+    <span class="footnote link"><span style="font-weight: bold;">{{ $label | safeHTML }}</span>: <a href="{{ $url | safeURL }}">{{ $url }}</a></span>
+  {{- else -}}
+    <span class="footnote link"><span style="font-weight: bold;">{{ $label | safeHTML }}</span>{{ with $content }}: {{ . }}{{ end }}{{ with $isbn }} — ISBN {{ . }}{{ end }}</span>
+  {{- end -}}
+{{- else if eq $kind "text" -}}
   {{- $value := $text | markdownify -}}
   {{- $value = replaceRE `<a[^>]*>.*?</a><span class="footnote">(.*?)</span>` "$1" $value -}}
   <span class="footnote">{{ $value | safeHTML }}</span>

@@ -13,6 +13,7 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q7109791
     references:
       - about: artist
+        id: zeitler1920
         label: "Zeitler, Julius. 1920. Otto Richard Bossert: Leben und Werk eines graphischen Künstlers. Leipzig: Voigtländer."
         content: p. 109
         url: https://digital.slub-dresden.de/werkansicht/dlf/343702/1
@@ -39,7 +40,7 @@ I have found a woodcut by [Otto Richard Bossert](https://de.wikipedia.org/wiki/O
 {{</ gallery >}}
 
 Otto Richard Bossert was mainly a graphic artist and illustrator who worked in Leipzig. The SLUB Dresden has the catalogue raisonné
-[digitised](https://digital.slub-dresden.de/werkansicht/dlf/343702/1)
+{{< footnote cite="zeitler1920" >}}digitised{{< /footnote >}}
 
 The name of the motif is ["Girl looking up from reading"](https://digital.slub-dresden.de/werkansicht/dlf/343702/109), it is the design for a postcard from 1914.
 

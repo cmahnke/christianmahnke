@@ -28,6 +28,14 @@
       top: 10rem;
       max-width: 12rem;
 
+      /* Pages with a Verweise section render the related posts in normal
+         flow directly below it instead of the margin-note position. */
+      &.related-posts--flow {
+        position: static;
+        inset: auto;
+        max-width: unset;
+      }
+
       /*
       @media screen and (min-width: 100em) {
         display: block;

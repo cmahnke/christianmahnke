@@ -17,6 +17,7 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q137668638
     references:
       - about: artist
+        id: appel2022
         label: "Appel, Thomas. 2022. Göttinger Künstlerlexikon: Maler – Grafiker – Bildhauer – Architekten. Vom 14. bis zur Mitte des 20. Jahrhunderts. Göttingen: Universitätsverlag Göttingen."
         content: Eintrag Eva Roemer, S. 471
         url: https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf
@@ -54,7 +55,7 @@ Da ich seit Jahren eine lockere Zusammenarbeit mit Gerbrand Caspers pflege, biet
 * [The Linosaurus: Eva Roemer](https://gerrie-thefriendlyghost.blogspot.com/2011/07/eva-roemer.html)
 * [DAS HAUS DER FRAU: Eva Roemer](https://www.dashausderfrau.nl/roemer-eva.html) - hier ist auch der abgebildete Druck zu finden.
 
-Eva Roemer war auch mit Göttingen verbunden (sie lebte 1914–26 in der Stadt), daher sind weitere Informationen zu ihr im [Göttinger Künstlerlexikon](https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf) von Thomas Appel zu finden.
+Eva Roemer war auch mit Göttingen verbunden (sie lebte 1914–26 in der Stadt), daher sind weitere Informationen zu ihr im {{< footnote cite="appel2022" >}}Göttinger Künstlerlexikon{{< /footnote >}} von Thomas Appel zu finden.
 
 # Update 2.1.2026
 

@@ -44,7 +44,7 @@ Another contribution from the Projektemacher Labs...
 
 As this blog is also about transporting analogue content into the digital space in an innovative way, here is an attempt to make fabrics tangible...
 
-Some time ago I bought a fabric sample book{{< footnote label="Spitschka, Wilhelm. 1928. Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung. Stuttgart: Franckh." url="http://www.worldcat.org/oclc/249121078" >}}:
+Some time ago I bought a fabric sample book{{< footnote label="Spitschka, Wilhelm. 1928. Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung. Stuttgart: Franckh." url="http://www.worldcat.org/oclc/249121078" />}}:
 
 The patterns are not simply printed, but carefully cut out and glued in. The corresponding entry can be found at [Blaufußtölpel](https://xn--blaufusstlpel-qmb.de/post/textil-atlas-1928/). The aim of this article is to make them tangible in a new way.
 

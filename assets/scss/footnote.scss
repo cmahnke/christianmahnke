@@ -12,10 +12,46 @@ $box-border: #ff5477 !default;
   }
 }
 
+// Combined "Verweise" section: footnote lines and bibliography lines share
+// one container so line height and width are uniform.
+.footnote-container {
+  font-size: 1em;
+
+  hr {
+    border: 0.5pt solid $box-border !important;
+    margin-top: 0;
+    width: 30%;
+    margin-inline-start: 0;
+    margin-inline-end: auto;
+  }
+
+  .footnote-line {
+    margin: 0 0 0.4em 0;
+
+    .footnote-number {
+      margin-right: 1pt;
+    }
+  }
+}
+
+.references-heading {
+  font-family: 'Josefin Sans Variable', Futura, sans-serif;
+  font-weight: bold;
+  font-size: 1em;
+  margin-top: 2.5em;
+}
+
+/* Adjacent footnote markers: only the first of a run pulls toward the
+   preceding text, following sup siblings sit tight (e.g. two citations on
+   one source). */
+.post-body sup.footnote-ref-container ~ sup.footnote-ref-container {
+  margin-left: 0;
+}
+
 .footnote-ref,
-.footnotes .footnote-backref {
+.footnote-backref {
   &:before,
   &:after {
-    content: unset !important;
+    content: '' !important;
   }
 }

@@ -15,6 +15,7 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q95259741
     references:
       - about: artist
+        id: appel2022
         label: "Appel, Thomas. 2022. Göttinger Künstlerlexikon: Maler – Grafiker – Bildhauer – Architekten. Vom 14. bis zur Mitte des 20. Jahrhunderts. Göttingen: Universitätsverlag Göttingen."
         content: Eintrag Erich Zimmer, S. 560
         url: https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf
@@ -41,6 +42,6 @@ Ich habe einen Holzschnitt von Erich Zimmer (1908-2001) erstanden...
 ]
 {{</ gallery >}}
 
-Erich Zimmer war ein Göttinger Künstler. Weitere Informationen zu ihm sind im [Göttinger Künstlerlexikon](https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf) von Thomas Appel zu finden. Dort ist auch ein Holzschnitt mit dem Titel "Einhorn, Mensch mit Musikinstrument" aufgeführt, allerdings mit dem Entstehungsdatum 1995.
+Erich Zimmer war ein Göttinger Künstler. Weitere Informationen zu ihm sind im {{< footnote cite="appel2022" >}}Göttinger Künstlerlexikon{{< /footnote >}} von Thomas Appel zu finden. Dort ist auch ein Holzschnitt mit dem Titel "Einhorn, Mensch mit Musikinstrument" aufgeführt, allerdings mit dem Entstehungsdatum 1995.
 Da das Blatt mit handschriftlichen Glückwünschen für das Jahr 1981 durch den Künstler beschrieben ist, kann die Entstehung auf 1980 datiert werden.
 

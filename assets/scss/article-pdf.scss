@@ -1244,12 +1244,21 @@ a {
 
 .references-heading {
   font-size: 1.5rem;
-  margin-top: 1.2em;
+  margin-top: 2.5em;
   letter-spacing: -1px;
   font-variant-caps: small-caps;
 }
 
 .footnote-container {
+  /* Separator above the Verweise lines, matching the web footnote look */
+  hr {
+    border: 0.5pt solid $box-border;
+    margin-top: 0;
+    width: 30%;
+    margin-inline-start: 0;
+    margin-inline-end: auto;
+  }
+
   .footnote-number {
     margin-right: 1pt;
   }

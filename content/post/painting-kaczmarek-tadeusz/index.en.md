@@ -32,7 +32,7 @@ outputs:
   - pdf-article
 ---
 
-I have found a painting by [Tadeusz Kaczmarek](https://jbc.jelenia-gora.pl/dlibra/publication/45520/edition/41040/content) ([automatic translation](https://jbc-jelenia--gora-pl.translate.goog//Content/41040/kaczmarek.html?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=de&_x_tr_pto=wapp)) (1937-2006)..{{< footnote label="Kaczmarek, Aleksandra. 2021. 'Kaczmarek Tadeusz'. Słownik Biograficzny Ziemi Jeleniogórskiej. Jelenia Góra: Jeleniogórskie Centrum Informacji i Edukacji Regionalnej Książnica Karkonoska." url="https://jbc.jelenia-gora.pl/dlibra/publication/45520/edition/41040/content" >}}.<!--more-->
+I have found a painting by {{< footnote label="Kaczmarek, Aleksandra. 2021. 'Kaczmarek Tadeusz'. Słownik Biograficzny Ziemi Jeleniogórskiej. Jelenia Góra: Jeleniogórskie Centrum Informacji i Edukacji Regionalnej Książnica Karkonoska." url="https://jbc.jelenia-gora.pl/dlibra/publication/45520/edition/41040/content" >}}Tadeusz Kaczmarek{{< /footnote >}} ([automatic translation](https://jbc-jelenia--gora-pl.translate.goog//Content/41040/kaczmarek.html?_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=de&_x_tr_pto=wapp)) (1937-2006).<!--more-->
 
 ...and because one wants to be on the beach in summer in the middle of winter, I bought it.
 

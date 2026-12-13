@@ -12,7 +12,7 @@ Zu Abschluss von 2024, hier der Jahresrückblick für Projektemacher.org. Im Lau
 Einige der Highlight sind:
 * [70er Jahre Tapete](https://vorsatzpapier.projektemacher.org/post/tapete-20/) - die dann auch als [erstes HDR IIIF Bild veröffentlicht wurde](/post/hdr-iiif/).
   * Und der dazugehörige [Lightning Talk](/post/iiif-online-meeting-2024-slides/) beim IIIF Online Meeting 2024
-* [Fritz Neumann (1928–2014) ist nicht Ric!](https://ric-unknownartist.projektemacher.org/de/post/mystery-again/) - Aber der richtige [Fritz Neumann (1897-1984) wurde endlich gefunden](https://ric-unknownartist.projektemacher.org/post/fritz-neumann-spandauer-volksblatt-19-2-1972/){{< footnote label="Spandauer Volksblatt: 19. Februar 1972, Artikel über Fritz Neumann." url="https://ric-unknownartist.projektemacher.org/post/fritz-neumann-spandauer-volksblatt-19-2-1972/" >}}
+* [Fritz Neumann (1928–2014) ist nicht Ric!](https://ric-unknownartist.projektemacher.org/de/post/mystery-again/) - Aber der richtige {{< footnote label="Spandauer Volksblatt: 19. Februar 1972, Artikel über Fritz Neumann." url="https://ric-unknownartist.projektemacher.org/post/fritz-neumann-spandauer-volksblatt-19-2-1972/" >}}Fritz Neumann (1897-1984) wurde endlich gefunden{{< /footnote >}}
 * [Über die rücksichtslose Art der großstädtischen Ausflügler.](https://briefsteller.de/post/der-haussekretaer/286/) - der erste Eintrag mit Text to Speech
 * [die neue linie - März 1930](https://xn--blaufusstlpel-qmb.de/post/die-neue-linie-3-1930/) - *Die* Bauhaus Lifestyle-Zeitschrift.
 * ["Reihenhaus-Fassaden Geschäfts- und Wohnhäuser aus alter und neuer Zeit"](https://backsteinexpressionismus.projektemacher.org/post/reihenhaus-fassaden/) - Viele Beispiele avantgardistischer Architektur von 1929

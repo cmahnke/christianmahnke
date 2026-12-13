@@ -22,4 +22,4 @@ Seit Anfang 2019 betreibe ich das Blog ["Ric - An Unknown Artist"](https://ric-u
 
 Darauf hin habe ich nach einigen Hinweisen noch mal alte Berliner Adressbücher durchforstet und festgestellt, das der richtige Künstler ca. 50 Jahre in Berlin Spandau / Haselhorst lebte.
 
-Eine Anfrage beim Archivs des Stadtgeschichtlichen Museums Spandau brachte nun die Lösung, [mehr dort im Blog](https://ric-unknownartist.projektemacher.org/de/post/fritz-neumann-spandauer-volksblatt-19-2-1972/){{< footnote label="Spandauer Volksblatt: 19. Februar 1972, Artikel über Fritz Neumann." url="https://ric-unknownartist.projektemacher.org/de/post/fritz-neumann-spandauer-volksblatt-19-2-1972/" >}}.
+Eine Anfrage beim Archivs des Stadtgeschichtlichen Museums Spandau brachte nun die Lösung, [mehr dort im Blog](https://ric-unknownartist.projektemacher.org/de/post/fritz-neumann-spandauer-volksblatt-19-2-1972/).

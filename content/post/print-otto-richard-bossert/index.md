@@ -13,6 +13,7 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q7109791
     references:
       - about: artist
+        id: zeitler1920
         label: "Zeitler, Julius. 1920. Otto Richard Bossert: Leben und Werk eines graphischen Künstlers. Leipzig: Voigtländer."
         content: S. 109
         url: https://digital.slub-dresden.de/werkansicht/dlf/343702/1
@@ -39,7 +40,7 @@ Ich habe einen Holzschnitt von [Otto Richard Bossert](https://de.wikipedia.org/w
 {{</ gallery >}}
 
 Otto Richard Bossert war hauptsächlich Grafiker und Illustrator, der in Leipzig wirkte. Die SLUB Dresden hat das Werksverzeichnis
-[digitalisiert](https://digital.slub-dresden.de/werkansicht/dlf/343702/1)
+{{< footnote cite="zeitler1920" >}}digitalisiert{{< /footnote >}}
 
 Der Name des Motivs ist ["Mädchen vom Lesen aufblickend"](https://digital.slub-dresden.de/werkansicht/dlf/343702/109), es handelt sich um den Entwurf einer Postkarte von 1914.
 

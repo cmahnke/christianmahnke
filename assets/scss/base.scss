@@ -1104,7 +1104,8 @@ a:visited {
     }
 
     .section-content-title,
-    h2, h3 {
+    h2, h3,
+    .update-heading {
         /*width: max-content;*/
         max-width: fit-content;
         display: flex;

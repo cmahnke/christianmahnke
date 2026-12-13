@@ -17,7 +17,8 @@ params:
       - http://vocab.getty.edu/aat/300021508
     date: 1914
     references:
-      - label: "Schiefler, Gustav, und Max Liebermann. 1991. Max Liebermann : Sein Graphisches Werk = the Graphic Work : 1876-1923. 4., erweiterte Aufl. San Francisco: A. Wofsy."
+      - id: schiefler1991
+        label: "Schiefler, Gustav, und Max Liebermann. 1991. Max Liebermann : Sein Graphisches Werk = the Graphic Work : 1876-1923. 4., erweiterte Aufl. San Francisco: A. Wofsy."
         content: Nr 155, Seite 98
         url: https://archive.org/details/maxliebermanngra0000gust/mode/2up
         isbn: 978-1-55660-077-7
@@ -56,6 +57,6 @@ Von ihm stammt der Satz: "Ick kann jar nich soville fressen, wie ick kotzen möc
 
 # Update 26.4.2026
 
-Die Grafik ist im Werkverzeichnis von Gustav Schiefler auf Seite 98 unter der Nummer 155 veröffentlicht: _Schiefler, Gustav, und Max Liebermann. 1991. Max Liebermann : Sein Graphisches Werk = the Graphic Work : 1876-1923. 4., erweiterte Aufl. San Francisco: A. Wofsy._
-Ebenfalls im [Internet Archiv erhältlich](https://archive.org/details/maxliebermanngra0000gust/mode/2up).
+Die Grafik ist im Werkverzeichnis von Gustav Schiefler auf Seite 98 unter der Nummer 155 veröffentlicht.
+Ebenfalls im {{< footnote cite="schiefler1991" >}}Internet Archiv erhältlich{{< /footnote >}}.
 

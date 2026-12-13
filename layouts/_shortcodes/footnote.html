@@ -14,6 +14,10 @@
   citations of the same entry (same anchor key) share one list entry and
   number; the first call's data wins. A cite= key that matches no
   params.linkedart.references entry raises a build warning. */ -}}
+{{- /* The inner (with a closing tag) is the visible link text: the shortcode
+  renders <a href="{url}">Inner</a> plus its marker, replacing a plain
+  markdown link so cited URLs never appear twice in print. */ -}}
+{{- $inner := .Inner -}}
 {{- $rawId := "" -}}
 {{- $text := "" -}}
 {{- with .Get 1 -}}
@@ -90,4 +94,12 @@
   {{- .Page.Store.Set "footnotes" $list -}}
 {{- end -}}
 
-<sup id="fnref:{{ $key }}" class="foonote-ref-container"><a href="#fn:{{ $key }}" class="footnote-ref" role="doc-noteref">{{ $number }}</a></sup>
+{{- if and $inner (eq $kind "structured") -}}
+  {{- if $url -}}
+    <a href="{{ $url | safeURL }}">{{ $inner | safeHTML }}</a><sup id="fnref:{{ $key }}" class="footnote-ref-container"><a href="#fn:{{ $key }}" class="footnote-ref" role="doc-noteref">{{ $number }}</a></sup>
+  {{- else -}}
+    {{ $inner | safeHTML }}<sup id="fnref:{{ $key }}" class="footnote-ref-container"><a href="#fn:{{ $key }}" class="footnote-ref" role="doc-noteref">{{ $number }}</a></sup>
+  {{- end -}}
+{{- else -}}
+  <sup id="fnref:{{ $key }}" class="footnote-ref-container"><a href="#fn:{{ $key }}" class="footnote-ref" role="doc-noteref">{{ $number }}</a></sup>
+{{- end -}}

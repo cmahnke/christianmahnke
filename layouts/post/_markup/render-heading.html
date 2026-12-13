@@ -1,0 +1,1 @@
+<h{{ .Level }} id="{{ .Anchor }}" {{- with .Attributes.class }} class="{{ . }}" {{- end }}{{ if hasPrefix .Anchor "update-" }} class="update-heading"{{ end }}>{{ .Text }}</h{{ .Level }}>

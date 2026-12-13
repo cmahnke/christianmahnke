@@ -75,7 +75,7 @@
   {{- end -}}
 </div>
 {{- if and (not .Params.metaPage) (ne .Kind "section") (not (.HasShortcode "related")) -}}
-  <div class="related-posts">
+  <div class="related-posts{{ if $.Page.Store.Get "hasReferences" }} related-posts--flow{{ end }}">
     {{ with site.RegularPages.Related . | first 5 }}
       <div class="related-header">{{ i18n "relatedContent" }}:</div>
       <ul>

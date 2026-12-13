@@ -96,12 +96,6 @@ other = "Literatur"
 [literature_online]
 other = "Online-Ressource"
 
-[refs_artwork]
-other = "Zum Werk"
-
-[refs_artist]
-other = "Zur Person"
-
 [isbn_resolver]
 other = "https://de.wikipedia.org/wiki/Spezial:ISBN-Suche/{{ .isbn }}"
 

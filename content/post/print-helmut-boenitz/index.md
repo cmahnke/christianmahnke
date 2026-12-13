@@ -18,6 +18,7 @@ params:
     date: 1976
     references:
       - about: artist
+        id: appel2022
         label: "Appel, Thomas. 2022. Göttinger Künstlerlexikon: Maler – Grafiker – Bildhauer – Architekten. Vom 14. bis zur Mitte des 20. Jahrhunderts. Göttingen: Universitätsverlag Göttingen."
         content: Eintrag Helmut Bönitz, S. 221
         url: https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf
@@ -45,7 +46,7 @@ Ich habe eine Radierung von Helmut Bönitz (1914-1999) ([bei artnet](https://www
 ]
 {{</ gallery >}}
 
-Helmut Bönitz (1914-1999) war ein Göttinger Künstler, weshalb er auch im [Göttinger Künstlerlexikon](https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf) von Thomas Appel zu finden. In diesem Blog ist bereits eine [Collage von ihm zu finden](/post/collage-helmut-boenitz/).
+Helmut Bönitz (1914-1999) war ein Göttinger Künstler, weshalb er auch im {{< footnote cite="appel2022" >}}Göttinger Künstlerlexikon{{< /footnote >}} von Thomas Appel zu finden. In diesem Blog ist bereits eine [Collage von ihm zu finden](/post/collage-helmut-boenitz/).
 
 Die Radierung ist auf das Jahr 1976 datiert und zeigt oben Links die [Jacobi-Kirche](https://de.wikipedia.org/wiki/St._Jacobi_(G%C3%B6ttingen)) in Göttingen, sie ist direkt und in der Platte signiert und datiert. Auch wenn es auf dem Bild schwer zu erkennen ist, wurde der Druck mit mehreren Platten angefertigt, wodurch er ein wenig die Anmutung eines Comics mit einzelnen Panels hat.
 

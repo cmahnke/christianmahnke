@@ -18,7 +18,8 @@ params:
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
     references:
-      - label: "Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977."
+      - id: sartorius-wv
+        label: "Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977."
         content: cat. no. 209, p. 303
         isbn: 978-3-00-034543-2
   wikidata:
@@ -77,5 +78,5 @@ I have now – admittedly by pure chance – managed to identify the motif on th
 
 If you’re interested, you’ll find your card in the catalogue *Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977*, catalogue no. 209, p. 303
 [...]
-{{< /quote >}}
+{{< /quote >}}{{< footnote cite="sartorius-wv" />}}
 

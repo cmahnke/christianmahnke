@@ -11,7 +11,8 @@ params:
     artist:
       wikidata: https://www.wikidata.org/wiki/Q11376888
     references:
-      - label: "Keinen, Imao. 1892. Keinen kachō gafu 景年花鳥画譜 (Album of Bird-and-Flower Pictures). Band 3 (Herbst). Verlag: Nishimura Sōzaemon XII."
+      - id: keinen1892
+        label: "Keinen, Imao. 1892. Keinen kachō gafu 景年花鳥画譜 (Album of Bird-and-Flower Pictures). Band 3 (Herbst). Verlag: Nishimura Sōzaemon XII."
         url: https://www.britishmuseum.org/collection/object/A_HG-0-253-3
   wikidata:
     - https://www.wikidata.org/wiki/Q11376888
@@ -36,7 +37,7 @@ Ich habe einen japanischen Farbholzschnitt von [Imao Keinen (1855-1924)](https:/
 
 Das Bild stammt aus einer Reihe von Büchern mit Motiven, es ist also eigentlich eine Buchseite, die Heftung / Bindung ist auch noch erkennbar. Die Serie enthält Vögel und Blumen der vier Jahreszeiten (englisch "Album of Bird-and-Flower Pictures", original transliteriert "Keinen Kacho Gafu"), die Seite oben ist Teil des 3. Bandes (Herbst).
 
-Die [Seite](https://www.britishmuseum.org/collection/image/1613213177) und das [gesamte Werk](https://www.britishmuseum.org/collection/object/A_HG-0-253-3) ist im British Museum digitalisiert verfügbar (Inventar Nr. HG,0.253.3),
+Die [Seite](https://www.britishmuseum.org/collection/image/1613213177) und das {{< footnote cite="keinen1892" >}}gesamte Werk{{< /footnote >}} ist im British Museum digitalisiert verfügbar (Inventar Nr. HG,0.253.3),
 
 Dadurch lässt es sich auch gut datieren: Der Band erschien 1892.
 

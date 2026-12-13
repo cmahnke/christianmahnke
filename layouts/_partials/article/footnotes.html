@@ -1,31 +1,34 @@
-{{- /* Renders the combined "Verweise/References" section from two sources:
+{{- /* Renders the combined "Verweise/References" section as flat lines from
+  two sources:
 
   1. The page's ordered footnote store, filled by the footnote shortcode
      (text-only claim support and structured inline entries, marker-referenced,
-     numbered by the shortcode in document order).
+     numbered by the shortcode in document order). These lines carry the
+     fn: anchors and back-refs for their markers.
   2. params.linkedart.references - the curated bibliography that is also
-     exported to the LinkedArt JSON. Unmarked entries are grouped by their
-     `about` field ("artwork", default, or "artist") under sub-headings.
+     exported to the LinkedArt JSON. Unmarked entries are appended with
+     continuing numbers; they have no in-text markers.
 
-  Structured store entries whose normalized label matches a
-  linkedart.references entry appear once, in the numbered area (the
-  front-matter record is the base, inline fields fill gaps). Called with
-  (dict "page" . "print" true|false); print uses the footnote-container
-  markup the PDF pipeline expects, screen the ol/backref markup. Text
-  entries are stored raw and markdownified at render time; the store is
-  deleted afterwards so output formats never leak entries into each other.
+  A linkedart entry whose normalized label matches a structured store entry
+  is skipped (the store entry already carries its data via cite=/label=).
+  Every entry renders as one line (number + content) in a single
+  .footnote-container, so line height and width are uniform. Text entries
+  are stored raw and markdownified at render time; the store is deleted
+  afterwards so output formats never leak entries into each other. Called
+  with (dict "page" . "print" true|false); the markup is identical for both.
   Renders nothing without entries. */ -}}
 {{- $page := .page -}}
-{{- $print := .print -}}
 {{- $store := $page.Store.Get "footnotes" -}}
 {{- $la := $page.Params.linkedart.references -}}
 
-{{- /* Collect unmarked linkedart entries as bibliography, grouped by
-  about; marker-referenced duplicates are handled in the numbered area. */ -}}
-{{- $bibArtwork := slice -}}
-{{- $bibArtist := slice -}}
+{{- $lines := slice -}}
+{{- $max := 0 -}}
+{{- range $e := $store -}}
+  {{- $lines = $lines | append $e -}}
+  {{- if gt $e.number $max -}}{{- $max = $e.number -}}{{- end -}}
+{{- end -}}
 {{- with $la -}}
-  {{- range $entry := $la -}}
+  {{- range $entry := . -}}
     {{- $norm := partial "functions/normalize-ref-label.html" ($entry.label | default "") -}}
     {{- $matched := false -}}
     {{- range $store -}}
@@ -34,103 +37,53 @@
       {{- end -}}
     {{- end -}}
     {{- if not $matched -}}
-      {{- if eq ($entry.about | default "artwork") "artist" -}}
-        {{- $bibArtist = $bibArtist | append $entry -}}
-      {{- else -}}
-        {{- $bibArtwork = $bibArtwork | append $entry -}}
-      {{- end -}}
+      {{- $max = add $max 1 -}}
+      {{- $lines = $lines | append (dict
+          "key" (printf "b%x" (hash.FNV32a $norm))
+          "number" $max
+          "kind" "bibliography"
+          "label" $entry.label
+          "content" $entry.content
+          "url" $entry.url
+          "isbn" $entry.isbn) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 
-{{- $numbered := slice -}}
-{{- with $store -}}{{- $numbered = sort . "number" -}}{{- end -}}
-
-{{- if or $numbered $bibArtwork $bibArtist -}}
-  {{- if $print -}}
-    <div class="footnotes" role="doc-endnotes">
-      {{- with $numbered -}}
-        <div class="footnote-container">
-          {{- range . -}}
-            {{- $render := "" -}}
-            {{- $plain := true -}}
-            {{- if eq .kind "text" -}}
-              {{- $render = .text -}}
-              {{- $plain = false -}}
-            {{- else -}}
-              {{- with .label -}}{{- $render = printf "%s" . -}}{{- end -}}
-              {{- with .content -}}{{- $render = printf "%s: %s" $render . -}}{{- end -}}
-              {{- with .isbn -}}{{- $render = printf "%s — ISBN %s" $render . -}}{{- end -}}
-              {{- with .url -}}{{- $render = printf "%s — %s" $render . -}}{{- end -}}
-            {{- end -}}
-            {{- if strings.Contains $render "xn--" -}}
-              {{- warnf "[print/footnotes.html] Invalid Punicode domain name in footnote for post %s" $page.RelPermalink -}}
-            {{- end -}}
-            <span class="footnote-number">{{ .number }}</span>: <span class="footnote-content">{{ if $plain }}{{ $render }}{{ else }}{{ $render | markdownify }}{{ end }}</span><br/>
-          {{- end -}}
-        </div>
-      {{- end -}}
-      {{- with $bibArtwork -}}
-        <div class="literature">
-          <div class="literature-heading">{{ i18n "refs_artwork" }}</div>
-          <ol class="literature-list">
-            {{- range . -}}
-            <li><span class="literature-citation">{{ .label }}</span>{{ with .content }}<span class="literature-locator">: {{ . }}</span>{{ end }}{{ with .isbn }} <span class="literature-isbn">ISBN <a class="literature-isbn-link" href="{{ i18n "isbn_resolver" (dict "isbn" .) | safeURL }}">{{ . }}</a></span>{{ end }}{{ with .url }} <a class="literature-online" href="{{ . | safeURL }}">{{ i18n "literature_online" }}</a>{{ end }}</li>
-            {{- end -}}
-          </ol>
-        </div>
-      {{- end -}}
-      {{- with $bibArtist -}}
-        <div class="literature">
-          <div class="literature-heading">{{ i18n "refs_artist" }}</div>
-          <ol class="literature-list">
-            {{- range . -}}
-            <li><span class="literature-citation">{{ .label }}</span>{{ with .content }}<span class="literature-locator">: {{ . }}</span>{{ end }}{{ with .isbn }} <span class="literature-isbn">ISBN <a class="literature-isbn-link" href="{{ i18n "isbn_resolver" (dict "isbn" .) | safeURL }}">{{ . }}</a></span>{{ end }}{{ with .url }} <a class="literature-online" href="{{ . | safeURL }}">{{ i18n "literature_online" }}</a>{{ end }}</li>
-            {{- end -}}
-          </ol>
-        </div>
-      {{- end -}}
-    </div>
-  {{- else -}}
-    <div class="references-heading">{{ i18n "references" }}</div>
-    <div class="footnotes" role="doc-endnotes">
-      {{- with $numbered -}}
-        <hr>
-        <ol>
-          {{- range . -}}
-            {{- if eq .kind "text" -}}
-              <li id="fn:{{ .key }}">
-                <p>{{ .text | markdownify }}&nbsp;<a href="#fnref:{{ .key }}" class="footnote-backref" role="doc-backlink">↩︎</a></p>
-              </li>
-            {{- else -}}
-              <li id="fn:{{ .key }}">
-                <p><span class="literature-citation">{{ .label }}</span>{{ with .content }}<span class="literature-locator">: {{ . }}</span>{{ end }}{{ with .isbn }} <span class="literature-isbn">ISBN <a class="literature-isbn-link" href="{{ i18n "isbn_resolver" (dict "isbn" .) | safeURL }}">{{ . }}</a></span>{{ end }}{{ with .url }} <a class="literature-online" href="{{ . | safeURL }}">{{ i18n "literature_online" }}</a>{{ end }}&nbsp;<a href="#fnref:{{ .key }}" class="footnote-backref" role="doc-backlink">↩︎</a></p>
-              </li>
+{{- if $lines -}}
+  {{- $page.Store.Set "hasReferences" true -}}
+  <div class="references-heading">{{ i18n "references" }}</div>
+  <div class="footnote-container">
+    <hr>
+    {{- range $lines -}}
+      {{- if eq .kind "text" -}}
+        <p id="fn:{{ .key }}" class="footnote-line"><span class="footnote-number">{{ .number }}</span>: <span class="footnote-content">{{ .text | markdownify | replaceRE `<span class="footnote[^"]*">.*?</span>` "" | safeHTML }}</span>&nbsp;<a href="#fnref:{{ .key }}" class="footnote-backref" role="doc-backlink">↩︎</a></p>
+      {{- else -}}
+        {{- $contentParts := slice -}}
+        {{- with .label -}}{{- $contentParts = $contentParts | append . -}}{{- end -}}
+        {{- with .content -}}{{- $contentParts = $contentParts | append (printf ": %s" .) -}}{{- end -}}
+        {{- with .isbn -}}{{- $contentParts = $contentParts | append (printf " — ISBN <a class=\"literature-isbn-link\" href=\"%s\">%s</a>" (i18n "isbn_resolver" (dict "isbn" .)) .) -}}{{- end -}}
+        {{- with .url -}}
+          {{- /* DOI urls render the DOI as link text; Zenodo record urls carry
+            their DOI derivably (10.5281/zenodo.<record id>) - no lookup needed.
+            Both are prefixed with "DOI: " in the rendered line. */ -}}
+          {{- $linkText := . -}}
+          {{- $prefix := "" -}}
+          {{- if hasPrefix . "https://doi.org/" -}}
+            {{- $linkText = strings.TrimPrefix "https://doi.org/" . -}}
+            {{- $prefix = "DOI: " -}}
+          {{- else if strings.Contains . "zenodo.org/records/" -}}
+            {{- $zenodoId := findRESubmatch `records/(\d+)` . 1 -}}
+            {{- with $zenodoId -}}
+              {{- $linkText = printf "10.5281/zenodo.%s" (index (index . 0) 1) -}}
+              {{- $prefix = "DOI: " -}}
             {{- end -}}
           {{- end -}}
-        </ol>
+          {{- $contentParts = $contentParts | append (printf " — %s<a href=\"%s\">%s</a>" $prefix . $linkText) -}}
+        {{- end -}}
+        <p{{ if ne .kind "bibliography" }} id="fn:{{ .key }}"{{ end }} class="footnote-line"><span class="footnote-number">{{ .number }}</span>: <span class="footnote-content">{{ delimit $contentParts "" | safeHTML }}</span>{{ if ne .kind "bibliography" }}&nbsp;<a href="#fnref:{{ .key }}" class="footnote-backref" role="doc-backlink">↩︎</a>{{ end }}</p>
       {{- end -}}
-      {{- with $bibArtwork -}}
-        <div class="literature">
-          <div class="literature-heading">{{ i18n "refs_artwork" }}</div>
-          <ol class="literature-list">
-            {{- range . -}}
-            <li><span class="literature-citation">{{ .label }}</span>{{ with .content }}<span class="literature-locator">: {{ . }}</span>{{ end }}{{ with .isbn }} <span class="literature-isbn">ISBN <a class="literature-isbn-link" href="{{ i18n "isbn_resolver" (dict "isbn" .) | safeURL }}">{{ . }}</a></span>{{ end }}{{ with .url }} <a class="literature-online" href="{{ . | safeURL }}">{{ i18n "literature_online" }}</a>{{ end }}</li>
-            {{- end -}}
-          </ol>
-        </div>
-      {{- end -}}
-      {{- with $bibArtist -}}
-        <div class="literature">
-          <div class="literature-heading">{{ i18n "refs_artist" }}</div>
-          <ol class="literature-list">
-            {{- range . -}}
-            <li><span class="literature-citation">{{ .label }}</span>{{ with .content }}<span class="literature-locator">: {{ . }}</span>{{ end }}{{ with .isbn }} <span class="literature-isbn">ISBN <a class="literature-isbn-link" href="{{ i18n "isbn_resolver" (dict "isbn" .) | safeURL }}">{{ . }}</a></span>{{ end }}{{ with .url }} <a class="literature-online" href="{{ . | safeURL }}">{{ i18n "literature_online" }}</a>{{ end }}</li>
-            {{- end -}}
-          </ol>
-        </div>
-      {{- end -}}
-    </div>
-  {{- end -}}
+    {{- end -}}
+  </div>
 {{- end -}}
 {{- $page.Store.Delete "footnotes" -}}
