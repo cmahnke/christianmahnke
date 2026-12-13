@@ -1,7 +1,6 @@
 import { css } from 'lit';
 
-export const componentStyles = css`
-  :host {
+export const componentStyles = css`oxigraph-sparql{
     --sparql-font-family: inherit;
     --sparql-font-size: 1rem;
     --sparql-line-height: 1.2;
@@ -53,102 +52,74 @@ export const componentStyles = css`
     font-size: var(--sparql-font-size);
     line-height: var(--sparql-line-height);
     color: var(--sparql-color);
-  }
-
-  *,
-  *::before,
-  *::after {
+  }oxigraph-sparql *, oxigraph-sparql *::before, oxigraph-sparql *::after{
     box-sizing: border-box;
-  }
-
-  /* ========================================
+  }/* ========================================
      WRAPPER
      ======================================== */
-  .wrapper {
+    oxigraph-sparql .wrapper{
     background: var(--sparql-bg);
     border-top: var(--sparql-section-gap);
     border-bottom: var(--sparql-section-gap);
-  }
-
-  /* ========================================
+  }/* ========================================
      HEADER
      ======================================== */
-  .header {
+    oxigraph-sparql .header{
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     padding: 1em 0;
     border-bottom: var(--sparql-section-gap);
-  }
-
-  .header h2 {
+  }oxigraph-sparql .header h2{
     margin: 0;
     font-size: 1rem;
     font-weight: 400;
     text-transform: uppercase;
     color: var(--sparql-color-muted);
-  }
-
-  .header-meta {
+  }oxigraph-sparql .header-meta{
     display: flex;
     align-items: center;
     gap: .5em;
-  }
-
-  .meta-badge {
+  }oxigraph-sparql .meta-badge{
     font-size: 0.72rem;
     color: var(--sparql-color-muted);
-  }
-
-  .meta-badge.locked::before {
+  }oxigraph-sparql .meta-badge.locked::before{
     content: '● ';
     color: var(--sparql-accent);
-  }
-
-  /* ========================================
+  }/* ========================================
      SOURCE NOTICE (locked)
      ======================================== */
-  .source-notice {
+    oxigraph-sparql .source-notice{
     display: flex;
     align-items: baseline;
     gap: .5em;
     padding: .625em 0;
     border-bottom: var(--sparql-section-gap);
     font-size: 0.78rem;
-  }
-
-  .source-label {
+  }oxigraph-sparql .source-label{
     text-transform: uppercase;
     color: var(--sparql-color-muted);
     flex-shrink: 0;
-  }
-
-  .source-value {
+  }oxigraph-sparql .source-value{
     font-family: var(--sparql-editor-font);
     font-size: 0.76rem;
     color: var(--sparql-color);
     word-break: break-all;
-  }
-
-  /* ========================================
+  }/* ========================================
      DATA SECTION
      ======================================== */
-  .data-section {
+    oxigraph-sparql .data-section{
     padding: 14px 0;
     border-bottom: var(--sparql-section-gap);
-  }
-
-  /* ========================================
+  }/* ========================================
      TAB BAR
      ======================================== */
-  .tab-bar {
+    oxigraph-sparql .tab-bar{
     display: flex;
     gap: 0;
     margin-bottom: .6em;
     border-bottom: 1px solid var(--sparql-border-color);
-  }
-
-  .tab-bar button {
+  }oxigraph-sparql .tab-bar button{
     padding: .4em 1em;
     border: none;
     border-bottom: 2px solid transparent;
@@ -157,26 +128,18 @@ export const componentStyles = css`
     font-family: var(--sparql-font-family);
     font-size: 0.78rem;
     color: var(--sparql-color-muted);
-  }
-
-  .tab-bar button:hover {
+  }oxigraph-sparql .tab-bar button:hover{
     color: var(--sparql-color);
-  }
-
-  .tab-bar button.active {
+  }oxigraph-sparql .tab-bar button.active{
     color: var(--sparql-color);
     border-bottom-color: var(--sparql-color);
-  }
-
-  /* ========================================
+  }/* ========================================
      INPUT ROWS
      ======================================== */
-  .input-row {
+    oxigraph-sparql .input-row{
     display: flex;
     gap: 8px;
-  }
-
-  .input-row input[type="text"] {
+  }oxigraph-sparql .input-row input[type="text"]{
     flex: 1;
     padding: 7px 10px;
     border: 1px solid var(--sparql-border-color);
@@ -185,23 +148,17 @@ export const componentStyles = css`
     font-size: 0.8rem;
     background: var(--sparql-bg);
     color: var(--sparql-color);
-  }
-
-  .input-row input[type="text"]:focus {
+  }oxigraph-sparql .input-row input[type="text"]:focus{
     outline: none;
     border-color: var(--sparql-accent);
-  }
-
-  .input-col {
+  }oxigraph-sparql .input-col{
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  /* ========================================
+  }/* ========================================
      BUTTONS
      ======================================== */
-  .btn-primary {
+    oxigraph-sparql .btn-primary{
     padding: .45em .6em .6em .6em;
     background: var(--sparql-accent);
     color: var(--sparql-accent-text);
@@ -212,18 +169,12 @@ export const componentStyles = css`
     border-radius: var(--border-radius);
     border: 0;
     line-height: 1.15;
-  }
-
-  .btn-primary:hover:not(:disabled) {
+  }oxigraph-sparql .btn-primary:hover:not(:disabled){
     background: var(--sparql-accent-hover);
-  }
-
-  .btn-primary:disabled {
+  }oxigraph-sparql .btn-primary:disabled{
     opacity: 0.4;
     cursor: default;
-  }
-
-  .btn-secondary {
+  }oxigraph-sparql .btn-secondary{
     padding: .45em .6em .6em .6em;
     background: none;
     color: var(--sparql-accent);
@@ -235,31 +186,21 @@ export const componentStyles = css`
     border: 0;
     font-size: 100%;
     line-height: 1.15;
-  }
-
-  .btn-secondary:hover:not(:disabled) {
+  }oxigraph-sparql .btn-secondary:hover:not(:disabled){
     border-color: var(--sparql-accent);
-  }
-
-  .btn-secondary:disabled {
+  }oxigraph-sparql .btn-secondary:disabled{
     opacity: 0.4;
     cursor: default;
-  }
-
-  /* ========================================
+  }/* ========================================
      EDITOR
      ======================================== */
-  .editor-section {
+    oxigraph-sparql .editor-section{
     padding: 14px 0;
     border-bottom: var(--sparql-section-gap);
-  }
-
-  .editor-section #query-editor-container[inert] {
+  }oxigraph-sparql .editor-section #query-editor-container[inert]{
     opacity: 0.4;
     cursor: not-allowed;
-  }
-
-  .cm-editor {
+  }oxigraph-sparql .cm-editor{
     width: 100%;
     min-height: var(--sparql-editor-min-height);
     background: var(--sparql-editor-bg);
@@ -271,77 +212,51 @@ export const componentStyles = css`
     line-height: 1.55;
     resize: vertical;
     tab-size: 2;
-  }
-
-  .cm-editor.cm-focused {
+  }oxigraph-sparql .cm-editor.cm-focused{
     outline: var(--outline) !important;
-  }
-
-  /* ========================================
+  }/* ========================================
      ACTIONS
      ======================================== */
-  .actions {
+    oxigraph-sparql .actions{
     display: flex;
     align-items: center;
     gap: .6em;
     padding: .6em 0;
     border-bottom: var(--sparql-section-gap);
-  }
-
-  .hint {
+  }oxigraph-sparql .hint{
     font-size: 0.72rem;
     color: var(--sparql-color-muted);
-  }
-
-  .actions .hint {
+  }oxigraph-sparql .actions .hint{
     display: var(--actions-hint-display);
-  }
-
-  .status {
+  }oxigraph-sparql .status{
     margin-left: auto;
     font-size: 1rem;
-  }
-
-  .status.success {
+  }oxigraph-sparql .status.success{
     color: var(--sparql-success-color);
-  }
-
-  .status.loading {
+  }oxigraph-sparql .status.loading{
     color: var(--sparql-color-muted);
-  }
-
-  .status.error {
+  }oxigraph-sparql .status.error{
     color: var(--sparql-error-color);
-  }
-
-  /* ========================================
+  }/* ========================================
      RESULTS
      ======================================== */
-  .results-section {
+    oxigraph-sparql .results-section{
     padding: .8em 0;
-  }
-
-  .placeholder-text {
+  }oxigraph-sparql .placeholder-text{
     color: var(--sparql-color-muted);
     font-size: var(--result-font-size, 0.85rem);
     font-style: italic;
     padding: 1.2em 0;
-  }
-
-  /* ========================================
+  }/* ========================================
      TABLE
      ======================================== */
-  .table-wrap {
+    oxigraph-sparql .table-wrap{
     overflow-x: auto;
     margin: 0 -1px;
-  }
-
-  table {
+  }oxigraph-sparql table{
     width: 100%;
     border-collapse: collapse;
-  }
-
-  thead th {
+  }oxigraph-sparql thead th{
     text-align: left;
     padding: var(--sparql-table-cell-padding);
     font-weight: 400;
@@ -349,87 +264,57 @@ export const componentStyles = css`
     border-bottom: 2px solid var(--sparql-table-border);
     background: var(--sparql-table-header-bg);
     white-space: nowrap;
-  }
-
-  tbody td {
+  }oxigraph-sparql tbody td{
     padding: var(--sparql-table-cell-padding);
     border-bottom: 1px solid var(--sparql-table-border);
     max-width: 420px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  tbody tr:nth-child(even) {
+  }oxigraph-sparql tbody tr:nth-child(even){
     background: var(--sparql-table-alt);
-  }
-
-  tbody tr:hover {
+  }oxigraph-sparql tbody tr:hover{
     background: var(--sparql-table-hover);
-  }
-
-  tbody tr:last-child td {
+  }oxigraph-sparql tbody tr:last-child td{
     border-bottom: none;
-  }
-
-  /* Cell types */
-  .uri {
+  }/* Cell types */
+    oxigraph-sparql .uri{
     color: var(--sparql-accent);
     text-decoration: none;
-  }
-
-  .uri:hover {
+  }oxigraph-sparql .uri:hover{
     text-decoration: underline;
-  }
-
-  .bnode {
+  }oxigraph-sparql .bnode{
     color: #9775fa;
     font-family: var(--sparql-editor-font);
     font-size: 0.8rem;
-  }
-
-  .lit {
+  }oxigraph-sparql .lit{
     color: var(--sparql-color);
-  }
-
-  .lang {
+  }oxigraph-sparql .lang{
     color: var(--sparql-color-muted);
     font-size: 1rem;
     margin-left: 2px;
-  }
-
-  .dt {
+  }oxigraph-sparql .dt{
     color: var(--sparql-color-muted);
     font-size: 0.7rem;
     margin-left: 3px;
     font-style: italic;
-  }
-
-  .empty {
+  }oxigraph-sparql .empty{
     color: var(--sparql-color-muted);
-  }
-
-  /* ========================================
+  }/* ========================================
      BOOLEAN
      ======================================== */
-  .boolean-result {
+    oxigraph-sparql .boolean-result{
     padding: 1em 0;
     font-family: var(--sparql-editor-font);
     font-size: 1rem;
-  }
-
-  .boolean-result.is-true {
+  }oxigraph-sparql .boolean-result.is-true{
     color: #2b8a3e;
-  }
-
-  .boolean-result.is-false {
+  }oxigraph-sparql .boolean-result.is-false{
     color: var(--sparql-error-color);
-  }
-
-  /* ========================================
+  }/* ========================================
      GRAPH RESULT
      ======================================== */
-  pre.graph-result {
+    oxigraph-sparql pre.graph-result{
     margin: 0;
     padding: .8em;
     background: var(--sparql-editor-bg);
@@ -443,19 +328,15 @@ export const componentStyles = css`
     white-space: pre-wrap;
     word-break: break-all;
     color: var(--sparql-editor-color);
-  }
-
-  /* ========================================
+  }/* ========================================
      ERROR
      ======================================== */
-  .error-box {
+    oxigraph-sparql .error-box{
     background: var(--sparql-error-bg);
     border: 1px solid var(--sparql-error-border);
     border-radius: var(--border-radius);
     padding: .8em;
-  }
-
-  .error-box pre {
+  }oxigraph-sparql .error-box pre{
     margin: 0;
     font-family: var(--sparql-editor-font);
     font-size: 0.78rem;
@@ -463,12 +344,10 @@ export const componentStyles = css`
     white-space: pre-wrap;
     word-break: break-word;
     line-height: 1.5;
-  }
-
-  /* ========================================
+  }/* ========================================
      LOADING
      ======================================== */
-  .loading {
+    oxigraph-sparql .loading{
     display: flex;
     justify-content: center;
     padding: 1.5em 0;
@@ -476,33 +355,22 @@ export const componentStyles = css`
 
   @keyframes sparql-spin {
     to { transform: rotate(360deg); }
-  }
-
-  .spinner {
+  }oxigraph-sparql .spinner{
     width: 1.25em;
     height: 1.25em;
     border: 1.5px solid var(--sparql-border-color);
     border-top-color: var(--sparql-accent);
     border-radius: 50%;
     animation: sparql-spin 0.7s linear infinite;
-  }
-
-  /* ========================================
+  }/* ========================================
      SCROLLBAR
      ======================================== */
-  .table-wrap::-webkit-scrollbar,
-  pre.graph-result::-webkit-scrollbar {
+    oxigraph-sparql .table-wrap::-webkit-scrollbar, oxigraph-sparql pre.graph-result::-webkit-scrollbar{
     height: 6px;
     width: 6px;
-  }
-
-  .table-wrap::-webkit-scrollbar-track,
-  pre.graph-result::-webkit-scrollbar-track {
+  }oxigraph-sparql .table-wrap::-webkit-scrollbar-track, oxigraph-sparql pre.graph-result::-webkit-scrollbar-track{
     background: transparent;
-  }
-
-  .table-wrap::-webkit-scrollbar-thumb,
-  pre.graph-result::-webkit-scrollbar-thumb {
+  }oxigraph-sparql .table-wrap::-webkit-scrollbar-thumb, oxigraph-sparql pre.graph-result::-webkit-scrollbar-thumb{
     background: var(--sparql-border-color);
     border-radius: var(--border-radius);
   }
@@ -510,26 +378,17 @@ export const componentStyles = css`
   /* ========================================
      RESPONSIVE
      ======================================== */
-  @media (max-width: 600px) {
-    .header {
+  @media (max-width: 600px) {oxigraph-sparql .header{
       flex-direction: column;
       gap: 4px;
-    }
-
-    .actions {
+    }oxigraph-sparql .actions{
       flex-wrap: wrap;
-    }
-
-    .status {
+    }oxigraph-sparql .status{
       margin-left: 0;
       width: 100%;
-    }
-
-    .input-row {
+    }oxigraph-sparql .input-row{
       flex-direction: column;
-    }
-
-    tbody td {
+    }oxigraph-sparql tbody td{
       max-width: 180px;
     }
   }
@@ -537,52 +396,34 @@ export const componentStyles = css`
   /* ========================================
       PRINT
       ======================================== */
-  @media print {
-    .data-section,
-    .editor-section,
-    .actions,
-    .source-notice {
+  @media print {oxigraph-sparql .data-section, oxigraph-sparql .editor-section, oxigraph-sparql .actions, oxigraph-sparql .source-notice{
       display: none;
-    }
-
-    /* Pagination is interaction-only and must not print. */
-    .pagination {
+    }/* Pagination is interaction-only and must not print. */
+    oxigraph-sparql .pagination{
       display: none;
-    }
-
-    /* PDF export (Vivliostyle): the result table has to fill the full text
+    }/* PDF export (Vivliostyle): the result table has to fill the full text
        width and fragment across pages. max-width does not constrain table
        cells in auto layout, so nowrap + ellipsis clipping only produced
        horizontal overflow past the page edge - let cells wrap instead. Rows
        stay intact while the table itself breaks page-by-page (the print
        stylesheet lets the host element fragment). */
-    .table-wrap {
+    oxigraph-sparql .table-wrap{
       overflow: visible;
       margin: 0;
-    }
-
-    table {
+    }oxigraph-sparql table{
       break-inside: auto;
-    }
-
-    thead th {
+    }oxigraph-sparql thead th{
       white-space: normal;
       overflow-wrap: anywhere;
-    }
-
-    tbody td {
+    }oxigraph-sparql tbody td{
       max-width: none;
       overflow: visible;
       text-overflow: clip;
       white-space: normal;
       overflow-wrap: anywhere;
-    }
-
-    tbody tr {
+    }oxigraph-sparql tbody tr{
       break-inside: avoid;
-    }
-
-    tbody tr:hover {
+    }oxigraph-sparql tbody tr:hover{
       background: inherit;
     }
   }
@@ -590,37 +431,26 @@ export const componentStyles = css`
   /* ========================================
      REDUCED MOTION
      ======================================== */
-  @media (prefers-reduced-motion: reduce) {
-    .spinner {
+  @media (prefers-reduced-motion: reduce) {oxigraph-sparql .spinner{
       animation-duration: 2s;
-    }
-
-    * {
+    }oxigraph-sparql *{
       transition: none !important;
     }
-  }
-
-  .pagination {
+  }oxigraph-sparql .pagination{
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.75rem 0 0.25rem;
     font-size: 0.875rem;
-  }
-
-  .pagination-info {
+  }oxigraph-sparql .pagination-info{
     color: var(--color-muted, #666);
     margin-right: auto;
-  }
-
-  .pagination-controls {
+  }oxigraph-sparql .pagination-controls{
     display: flex;
     align-items: center;
     gap: 0.25rem;
-  }
-
-  .pagination-btn {
+  }oxigraph-sparql .pagination-btn{
     min-width: 2rem;
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--color-border, #ccc);
@@ -643,9 +473,7 @@ export const componentStyles = css`
       opacity: 0.4;
       cursor: not-allowed;
     }
-  }
-
-  .pagination-ellipsis {
+  }oxigraph-sparql .pagination-ellipsis{
     padding: 0 0.25rem;
     color: var(--color-muted, #666);
   }

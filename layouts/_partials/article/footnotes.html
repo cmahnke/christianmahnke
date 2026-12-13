@@ -18,6 +18,7 @@
   with (dict "page" . "print" true|false); the markup is identical for both.
   Renders nothing without entries. */ -}}
 {{- $page := .page -}}
+{{- $print := .print -}}
 {{- $store := $page.Store.Get "footnotes" -}}
 {{- $la := $page.Params.linkedart.references -}}
 
@@ -50,7 +51,9 @@
   {{- end -}}
 {{- end -}}
 
-{{- if $lines -}}
+{{- /* Print renders no Verweise block: the page-bottom notes (the
+    .footnote spans from the print twin) carry the full records there. */ -}}
+{{- if and $lines (not $print) -}}
   {{- $page.Store.Set "hasReferences" true -}}
   <div class="references-heading">{{ i18n "references" }}</div>
   <div class="footnote-container">

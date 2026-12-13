@@ -88,17 +88,27 @@
 {{- end -}}
 
 {{- if eq $kind "structured" -}}
-  {{- /* The layout mirrors the render hook's link footnotes: visible link
-    plus a .footnote span (bold text: URL) relocated into the page footnote
-    area. The full record stays in the end list. */ -}}
+  {{- /* The page footnote carries the full record: bold label + locator +
+    ISBN + url - the label comes from the shortcode (label=) or the keyed
+    front-matter entry (cite=). The visible inner (with a closing tag) is
+    the link text in the body. */ -}}
+  {{- $note := "" -}}
+  {{- with $label -}}{{- $note = printf "<span style=\"font-weight: bold;\">%s</span>" . -}}{{- end -}}
+  {{- with $content -}}
+    {{- if $note -}}{{- $note = printf "%s: %s" $note . -}}{{- else -}}{{- $note = . -}}{{- end -}}
+  {{- end -}}
+  {{- with $isbn -}}
+    {{- if $note -}}{{- $note = printf "%s — ISBN %s" $note . -}}{{- else -}}{{- $note = printf "ISBN %s" . -}}{{- end -}}
+  {{- end -}}
+  {{- with $url -}}
+    {{- if $note -}}{{- $note = printf "%s — <a href=\"%s\">%s</a>" $note . . -}}{{- else -}}{{- $note = printf "<a href=\"%s\">%s</a>" . . -}}{{- end -}}
+  {{- end -}}
   {{- if and $inner $url -}}
-    <a href="{{ $url | safeURL }}">{{ $inner | safeHTML }}</a><span class="footnote link"><span style="font-weight: bold;">{{ $inner | safeHTML }}</span>: <a href="{{ $url | safeURL }}">{{ $url }}</a></span>
+    <a href="{{ $url | safeURL }}">{{ $inner | safeHTML }}</a><span class="footnote link">{{ $note | safeHTML }}</span>
   {{- else if $inner -}}
-    {{ $inner | safeHTML }}<span class="footnote link"><span style="font-weight: bold;">{{ $inner | safeHTML }}</span>{{ with $content }}: {{ . }}{{ end }}{{ with $isbn }} — ISBN {{ . }}{{ end }}</span>
-  {{- else if $url -}}
-    <span class="footnote link"><span style="font-weight: bold;">{{ $label | safeHTML }}</span>: <a href="{{ $url | safeURL }}">{{ $url }}</a></span>
+    {{ $inner | safeHTML }}<span class="footnote link">{{ $note | safeHTML }}</span>
   {{- else -}}
-    <span class="footnote link"><span style="font-weight: bold;">{{ $label | safeHTML }}</span>{{ with $content }}: {{ . }}{{ end }}{{ with $isbn }} — ISBN {{ . }}{{ end }}</span>
+    <span class="footnote link">{{ $note | safeHTML }}</span>
   {{- end -}}
 {{- else if eq $kind "text" -}}
   {{- $value := $text | markdownify -}}

@@ -658,14 +658,26 @@ p {
           column-span: all;
         }
 
-        /* The oxigraph-sparql result table (blog-sparql) is taller than one
-           page (LIMIT 25 default query): as an unbreakable spanner
-           Vivliostyle duplicates its fragments and paints them over the
-           following text (p2: rows overlapping 'BEISPIELE', cells past the
-           page edge). Let the host fragment page-by-page instead; the rows
-           stay intact via the component's print styles and the full-width
-           span stays via .script above. */
-        oxigraph-sparql {
+        /* The oxigraph-sparql result table (blog-sparql) renders in LIGHT
+           DOM - the component's createRenderRoot returns itself, because
+           shadow-root hosts cannot take part in multicol spanner
+           fragmentation (Source Files/Experiments/spanner-fragmentation:
+           light-DOM spanners fragment full-width across pages in
+           vivliostyle core, shadow hosts do not). Make the host and its
+           wrapper chain layout-transparent so the plain table becomes the
+           spanner; the generic .post-body table rule above would keep
+           break-inside: avoid on it, which duplicates the fragments of an
+           unbreakable spanner again. The component's own scoped print
+           styles handle cell wrapping and hide the editor UI. */
+        oxigraph-sparql,
+        oxigraph-sparql .wrapper,
+        oxigraph-sparql .results-section,
+        oxigraph-sparql .table-wrap {
+          display: contents;
+        }
+
+        oxigraph-sparql table {
+          column-span: all;
           break-inside: auto;
         }
 
@@ -1250,15 +1262,6 @@ a {
 }
 
 .footnote-container {
-  /* Separator above the Verweise lines, matching the web footnote look */
-  hr {
-    border: 0.5pt solid $box-border;
-    margin-top: 0;
-    width: 30%;
-    margin-inline-start: 0;
-    margin-inline-end: auto;
-  }
-
   .footnote-number {
     margin-right: 1pt;
   }

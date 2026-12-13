@@ -198,8 +198,25 @@ function detectRdfFormat(url: string, contentType: string, fallback: string): st
 
 export class OxigraphSparql extends LitElement {
 
-  static override get styles() {
-    return componentStyles;
+  /* Light DOM rendering: the result table must be a plain element in the
+     page's layout tree. Shadow-root hosts cannot take part in multicol
+     spanner fragmentation, which broke the PDF export of wide result
+     tables (see Source Files/Experiments/spanner-fragmentation). The
+     stylesheet is injected as a scoped <style> instead of
+     adoptedStyleSheets, which only exists for shadow roots; every
+     selector in componentStyles is prefixed with the element tag. */
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
+  private _injectStyles(): void {
+    if (this.querySelector(':scope > style[data-oxigraph-sparql-styles]')) {
+      return;
+    }
+    const style = document.createElement('style');
+    style.setAttribute('data-oxigraph-sparql-styles', '');
+    style.textContent = componentStyles.cssText;
+    this.insertBefore(style, this.firstChild);
   }
 
   static override get properties(): Record<string, object> {
@@ -347,6 +364,7 @@ export class OxigraphSparql extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this._injectStyles();
     this._initOxigraph();
   }
 
