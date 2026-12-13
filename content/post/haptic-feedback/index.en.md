@@ -1,7 +1,7 @@
 ---
 date: 2024-10-15T18:22:44+02:00
 title: "Haptic Feedback"
-description: 'A page from "Textil-Atlas: ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung: Textilwarenkunde und Gewebemuster" by Wilhelm Spitschka made tangible with IIIF'
+description: 'A page from "Textil-Atlas: ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung: Textilwarenkunde und Gewebemuster" by Wilhelm Spitschka made tangible with IIIF'
 keywords: Touch, Haptic Internet
 params:
   pdfDownload: false
@@ -44,10 +44,7 @@ Another contribution from the Projektemacher Labs...
 
 As this blog is also about transporting analogue content into the digital space in an innovative way, here is an attempt to make fabrics tangible...
 
-Some time ago I bought a fabric sample book:
-<p class="reference">
-Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung by Wilhelm Spitschka, Franckh, Stuttgart 1928. <a class="worldcat" href="http://www.worldcat.org/oclc/249121078">&nbsp;</a>
-</p>
+Some time ago I bought a fabric sample book{{< footnote label="Spitschka, Wilhelm. 1928. Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung. Stuttgart: Franckh." url="http://www.worldcat.org/oclc/249121078" >}}:
 
 The patterns are not simply printed, but carefully cut out and glued in. The corresponding entry can be found at [Blaufußtölpel](https://xn--blaufusstlpel-qmb.de/post/textil-atlas-1928/). The aim of this article is to make them tangible in a new way.
 

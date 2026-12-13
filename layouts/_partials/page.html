@@ -46,6 +46,9 @@
       <div class="post-body">
         {{- .Content -}}
       </div>
+      {{- if not .Params.metaPage -}}
+        {{- partial "article/footnotes.html" (dict "page" . "print" false) -}}
+      {{- end -}}
   </div>
 
   {{- if eq .Kind "section" -}}

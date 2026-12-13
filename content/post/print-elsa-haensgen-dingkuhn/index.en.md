@@ -13,6 +13,11 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q6477113
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
+    references:
+      - about: artist
+        label: "Handbuch des Kunstmarktes: Kunstadressbuch für das Deutsche Reich, Danzig und Deutsch-Österreich. 1926. Berlin: Antiqua Verlags-Gesellschaft."
+        content: p. 195
+        url: https://doi.org/10.11588/diglit.52375#0195
   wikidata:
     - https://www.wikidata.org/wiki/Q6477113
     - https://www.wikidata.org/wiki/Q107972843
@@ -42,3 +47,4 @@ In the "Handbuch des Kunstmarktes: Kunstadressbuch für das Deutsche Reich, Danz
 The signature is a good opportunity to point out the dangers of [paper silverfish](https://en.wikipedia.org/wiki/Ctenolepisma_longicaudatum), which have presumably nibbled away parts of the signature here...
 
 The picture shows three children dancing in front of a picket fence, with oak trees in the background.
+

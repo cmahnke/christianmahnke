@@ -155,4 +155,3 @@ let json = parseJson(jsonImport);
 ## Zusammenfassung
 JSON Dateien können mittels `unicode-brotli` sehr effizient komprimiert und gebündelt werden. Wichtig ist allerdings zu erwähnen, dass die Daten zur Laufzeit dekomprimiert werden und somit im Arbeitsspeicher den Clients den kompletten Platz belegen. Das ist aber bis zu einer gewissen Größe der Ausgangsdatei im Vergleich zu den anderen Vorteil zu verkraften.
 
-{{< footnote-list >}}

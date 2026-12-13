@@ -17,6 +17,7 @@ params:
     references:
       - label: "Vallier, Dora, and Georges Braque. 1982. Braque : L’oeuvre Gravé : Catalogue Raisonné. [Paris]: Flammarion."
         content: Seite 293, Maeght, No. 1013
+        isbn: 978-2-08-155512-9
       - label: "Derrière le miroir. 1952. No. 48–49. Paris: Maeght."
         content: Maeght no. 1013, reproduced folded
   wikidata:
@@ -50,3 +51,4 @@ His late work emerged after the Second World War, and it was particularly his mi
 Another subject of these years was fishing boats on the Normandy coast (around Varengeville-sur-Mer), a theme to which this print also belongs.
 
 The print is from a series published by [Aimé Maeght](https://en.wikipedia.org/wiki/Aim%C3%A9_Maeght) and is signed on the printing plate. The print also appeared in the magazine [Derrière le miroir](https://en.wikipedia.org/wiki/Derri%C3%A8re_le_miroir) (Issue Nr. 48-49, 1952), though there it was folded in the middle.
+

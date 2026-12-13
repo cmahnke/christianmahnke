@@ -14,6 +14,11 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q52150547
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
+    references:
+      - about: artist
+        label: "Vollmer, Hans (Hrsg.). 1956. Allgemeines Lexikon der bildenden Künstler des XX. Jahrhunderts. Band 3. Leipzig: VEB E. A. Seemann Verlag."
+        content: Eintrag Paul Neidhardt, S. 466
+        url: https://archive.org/details/allgemeineslexik0003hans/page/466/mode/1up
   wikidata:
     - https://www.wikidata.org/wiki/Q52150547
     - https://www.wikidata.org/wiki/Q41638331
@@ -39,3 +44,4 @@ Paul Neidhardt war ein Maler des ostthüringenschen Künstlerkreises, der in Ger
 Im Allgemeinen Lexikon der bildenden Künstler von Hans Vollmer findet sich ein [Eintrag](https://archive.org/details/allgemeineslexik0003hans/page/466/mode/1up).
 
 Besonders die Farbigkeit ist eine schöne Ergänzung für meine Ecke maritimer Bilder.
+

@@ -45,7 +45,7 @@ Mir sind zwei Zeichnungen von [Heinrich Sielken](https://glass-portal.hier-im-ne
 ]
 {{</ gallery >}}
 
-Heinrich Sielken war ein Architekt, der in Hannover geboren wurde und ab 1920 in Bremen wirkte. 1927 veröffentlichte er einen Artikel in der Deutsche Bauzeitung ([61. Jahrgang. 1927, Nr. 58, S. 481–485](https://delibra.bg.polsl.pl/Content/14217/P-388_1927_58.pdf)) über Dreifaltigkeitskirche des Heiligen Sergius bei Moskau. Die Zeichnungen und der Artikel entstanden sehr wahrscheinlich auf einer Reise.
+Heinrich Sielken war ein Architekt, der in Hannover geboren wurde und ab 1920 in Bremen wirkte. 1927 veröffentlichte er einen Artikel in der Deutsche Bauzeitung ([61. Jahrgang. 1927, Nr. 58, S. 481–485](https://delibra.bg.polsl.pl/Content/14217/P-388_1927_58.pdf)) über Dreifaltigkeitskirche des Heiligen Sergius bei Moskau{{< footnote label="Sielken, Heinrich. 1927. Dreifaltigkeitskirche des Heiligen Sergius bei Moskau. Troizko Ssergijewskaja Lawra. Deutsche Bauzeitung, 61. Jahrgang, Nr. 58, S. 481–485." url="https://delibra.bg.polsl.pl/Content/14217/P-388_1927_58.pdf" >}}. Die Zeichnungen und der Artikel entstanden sehr wahrscheinlich auf einer Reise.
 
 Die erste Zeichnung ist ein Blick über die [Moskwa](https://de.wikipedia.org/wiki/Moskwa) auf den [Kreml](https://de.wikipedia.org/wiki/Moskauer_Kreml). Sie zeigt den [Geheimgangsturms (Тайницкая башня)](https://de.wikipedia.org/wiki/Mauer_und_T%C3%BCrme_des_Moskauer_Kremls#Geheimgangsturm), die [Erzengel-Michael-Kathedrale](https://de.wikipedia.org/wiki/Erzengel-Michael-Kathedrale_(Moskau)) und den [Glockenturm Iwan der Große](https://de.wikipedia.org/wiki/Glockenturm_Iwan_der_Gro%C3%9Fe). Sie ist auf den 28.6.1926 datiert.
 

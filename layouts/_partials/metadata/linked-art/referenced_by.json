@@ -1,6 +1,17 @@
-{{- $context := . -}}
+{{- /* Builds the Bibliography LinguisticObjects for one reference kind.
+  Called with (dict "page" . "about" "artwork"|"artist"): only entries whose
+  optional `about` field (default "artwork") matches are returned, so the
+  artwork record and the embedded artist Person can pick up their respective
+  references. Entries carry an optional url (online copy, modelled as a
+  DigitalObject access point like the theme's rights statements) and an
+  optional isbn (LinkedArt Identifier, Getty AAT 300417443). */ -}}
+{{- $page := .page -}}
+{{- $about := .about -}}
+{{- if not (in (slice "artwork" "artist") $about) -}}
+  {{- errorf "[metadata/linked-art/referenced_by.json] unknown about kind '%s' for %s" $about $page.RelPermalink -}}
+{{- end -}}
 {{- $referencedBy := slice -}}
-{{- with .Params.linkedart.references -}}
+{{- with $page.Params.linkedart.references -}}
   {{- $references := . -}}
   {{- if not (reflect.IsSlice $references) -}}
     {{- errorf "[metadata/linked-art/referenced_by.json] References needs to be slice of dicts" $references -}}
@@ -8,8 +19,15 @@
   {{- $classifiedAs := slice (dict "id" "http://vocab.getty.edu/aat/300435419" "type" "Type" "_label" "Bibliography") -}}
 
   {{- range $reference := $references -}}
-    {{- $label := .label -}}
-    {{- $content := .content -}}
+    {{- $entryAbout := $reference.about | default "artwork" -}}
+    {{- if not (in (slice "artwork" "artist") $entryAbout) -}}
+      {{- errorf "[metadata/linked-art/referenced_by.json] references[].about must be 'artwork' or 'artist' (got '%s') in %s" $entryAbout $page.RelPermalink -}}
+    {{- end -}}
+    {{- if ne $entryAbout $about -}}
+      {{- continue -}}
+    {{- end -}}
+    {{- $label := $reference.label -}}
+    {{- $content := $reference.content -}}
     {{/* Statements are embedded, they can't carry an id */}}
     {{- $entry := dict
         "type" "LinguisticObject"
@@ -18,7 +36,7 @@
         "content" $content
         "format" "text/plain"
     -}}
-    {{- with .url -}}
+    {{- with $reference.url -}}
       {{- /* Online copy of the cited work, modelled like the theme's rights
           statements: a DigitalObject carries the LinguisticObject via an
           access point. The media type is inferred from the path extension,
@@ -32,6 +50,16 @@
           "type" "DigitalObject"
           "access_point" (slice (dict "id" . "type" "DigitalObject"))
           "format" $format
+      ))) -}}
+    {{- end -}}
+    {{- with $reference.isbn -}}
+      {{- /* ISBN as a LinkedArt Identifier, classified via the Getty AAT
+          concept "ISBN" (300417443, cross-checked via Wikidata Q33057). */ -}}
+      {{- $entry = merge $entry (dict "identified_by" (slice (dict
+          "type" "Identifier"
+          "_label" "ISBN"
+          "classified_as" (slice (dict "id" "http://vocab.getty.edu/aat/300417443" "type" "Type" "_label" "ISBN"))
+          "content" .
       ))) -}}
     {{- end -}}
     {{- $referencedBy = $referencedBy | append $entry -}}

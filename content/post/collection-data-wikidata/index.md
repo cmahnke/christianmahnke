@@ -62,5 +62,5 @@ Wenn erstmal diese Grundlage existiert, können davon nicht nur die kommerzielle
 
 
 
-https://ceur-ws.org/Vol-4064/PD-paper3.pdf
+{{< footnote label="Lubiana, T., L. Rasberry, D. Mietchen (2025). The Wikidata Query Service split and its impact on the scholarly graph. Posters, Demos, Workshops and Tutorials at SEMANTiCS 2025, CEUR-WS Vol-4064." url="https://ceur-ws.org/Vol-4064/PD-paper3.pdf" >}}
 https://meta.wikimedia.org/wiki/WikiCite/WDQS_graph_split

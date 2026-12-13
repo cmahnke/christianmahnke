@@ -86,6 +86,21 @@ other = "Keywords"
 [references]
 other = "References"
 
+[literature]
+other = "Literature"
+
+[literature_online]
+other = "online resource"
+
+[refs_artwork]
+other = "About the artwork"
+
+[refs_artist]
+other = "About the artist"
+
+[isbn_resolver]
+other = "https://en.wikipedia.org/wiki/Special:BookSources/{{ .isbn }}"
+
 [pdfPlaceholder]
 other = "A PDF file is embedded here."
 

@@ -15,6 +15,7 @@ params:
     references:
       - label: "Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977."
         content: Katalognummer 233, S. 228
+        isbn: 978-3-00-034543-2
   wikidata:
     - https://www.wikidata.org/wiki/Q21014973
     - https://www.wikidata.org/wiki/Q2349238
@@ -47,3 +48,4 @@ Dies ist bereits der zweite Druck von Malte Satorius in der Sammlung, der [Erste
 Malte Sartorius (1933–2017) war Maler und Grafiker, der über drei Jahrzehnte als Professor an der Hochschule für Bildende Künste Braunschweig (HBK) lehrte. Heute verwaltet die Künstlerstiftung Malte Sartorius seinen Nachlass.
 
 Der Druck ist auch im Werkverzeichnis von Malte Sartorius ("Malte Sartorius. Das Graphische Werk - Druckgraphik von 1955 bis 1977") zu finden: "Ohne Titel", Katalognummer 233, S. 228. Dort ist er allerdings auf der Seite liegend abgebildet, die Auflage beträgt 100.
+

@@ -10,6 +10,9 @@ params:
   linkedart:
     artist:
       wikidata: https://www.wikidata.org/wiki/Q11376888
+    references:
+      - label: "Keinen, Imao. 1892. Keinen kachō gafu 景年花鳥画譜 (Album of Bird-and-Flower Pictures). Volume 3 (Autumn). Publisher: Nishimura Sōzaemon XII."
+        url: https://www.britishmuseum.org/collection/object/A_HG-0-253-3
   wikidata:
     - https://www.wikidata.org/wiki/Q11376888
     - https://www.wikidata.org/wiki/Q75837421
@@ -36,3 +39,4 @@ The picture comes from a series of books with motifs, so it is actually a book p
 The [page](https://www.britishmuseum.org/collection/image/1613213177) and the [entire work](https://www.britishmuseum.org/collection/object/A_HG-0-253-3) are available digitised in the British Museum (inventory no. HG,0.253.3),
 
 This also makes it easy to date: The volume was published in 1892.
+

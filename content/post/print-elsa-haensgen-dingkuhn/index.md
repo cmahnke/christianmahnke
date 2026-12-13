@@ -13,6 +13,11 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q6477113
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
+    references:
+      - about: artist
+        label: "Handbuch des Kunstmarktes: Kunstadressbuch für das Deutsche Reich, Danzig und Deutsch-Österreich. 1926. Berlin: Antiqua Verlags-Gesellschaft."
+        content: S. 195
+        url: https://doi.org/10.11588/diglit.52375#0195
   wikidata:
     - https://www.wikidata.org/wiki/Q6477113
     - https://www.wikidata.org/wiki/Q107972843
@@ -42,3 +47,4 @@ Im "Handbuch des Kunstmarktes: Kunstadressbuch für das Deutsche Reich, Danzig u
 Die Signatur ist ein guter Anlass auf die Gefahren von [Papierfischen](https://de.wikipedia.org/wiki/Papierfischchen) hinzuweisen, die hier vermutlich Teile der Signatur weggeknabbert haben...
 
 Das Bild zeigt drei tanzende Kinder vor einem Lattenzaun, im Hintergrund Kopfeichen.
+

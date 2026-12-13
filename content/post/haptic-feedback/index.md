@@ -1,7 +1,7 @@
 ---
 date: 2024-10-15T18:22:44+02:00
 title: "Haptisches Feedback"
-description: 'Eine Einzelseite aus "Textil-Atlas: ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung: Textilwarenkunde und Gewebemuster" von Wilhelm Spitschka fühlbar gemacht mit IIIF'
+description: 'Eine Einzelseite aus "Textil-Atlas: ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung: Textilwarenkunde und Gewebemuster" von Wilhelm Spitschka fühlbar gemacht mit IIIF'
 keywords: Touch, Berührung, Haptic Internet
 params:
   pdfDownload: false
@@ -43,10 +43,7 @@ Wieder ein Beitrag aus den Projektemacher Labs...
 
 Da es in diesem Blog auch darum gehen soll analoge Inhalte innovativ in den digitalen Raum zu transportieren, hier ein Versuch Stoffe fühlbar zu machen...
 
-Vor einiger Zeit habe ich ein Stoffmusterbuch erworben:
-<p class="reference">
-Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung von Wilhelm Spitschka, Franckh, Stuttgart 1928. <a class="worldcat" href="http://www.worldcat.org/oclc/249121078">&nbsp;</a>
-</p>
+Vor einiger Zeit habe ich ein Stoffmusterbuch erworben{{< footnote label="Spitschka, Wilhelm. 1928. Textil-Lexikon: Ein Lehrbuch und Nachschlagebuch für den Textileinzelhandel und die Gewebeverarbeitung. Stuttgart: Franckh." url="http://www.worldcat.org/oclc/249121078" >}}:
 
 Darin sind die Muster nicht einfach abgedruckt, sondern aufwendig ausgeschnitten und eingeklebt. Der entsprechende Eintrag findet sich bei [Blaufußtölpel](https://xn--blaufusstlpel-qmb.de/post/textil-atlas-1928/). Diese sollen mit diesem Beitrag auf eine neue Art erfühl und damit erfahrbar gemacht werden.
 

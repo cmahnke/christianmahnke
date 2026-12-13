@@ -93,10 +93,4 @@
     {{ end }}
   </div>
 {{- end -}}
-{{- $footnotes := partial "article/footnotes.html" . -}}
-{{- if $footnotes -}}
-  <div class="references-heading">{{ i18n "references" }}</div>
-  <div class="footnotes">
-    {{- $footnotes -}}
-  </div>
-{{- end -}}
+{{- partial "article/footnotes.html" (dict "page" . "print" true) -}}

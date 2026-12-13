@@ -15,6 +15,12 @@ params:
       wikidata: https://www.wikidata.org/wiki/Q94743711
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
+    references:
+      - about: artist
+        label: "Appel, Thomas. 2022. Göttinger Künstlerlexikon: Maler – Grafiker – Bildhauer – Architekten. Vom 14. bis zur Mitte des 20. Jahrhunderts. Göttingen: Universitätsverlag Göttingen."
+        content: entry Eva Roemer, p. 471
+        url: https://univerlag.uni-goettingen.de/bitstream/handle/3/isbn-978-3-86395-504-5/Appel_diss.pdf
+        isbn: 978-3-86395-504-5
   wikidata:
     - https://www.wikidata.org/wiki/Q94743711
     - https://www.wikidata.org/wiki/Q133742956
@@ -53,3 +59,4 @@ Eva Roemer was also associated with Göttingen (she lived in the town from 1914 
 # Update 2 January 2026
 
 The Museum Starnberger See dedicated an exhibition to her from 28 March to 26 October 2025 (https://www.museum-starnberger-see.de/ausstellungen/aktuell/eva-roemer).
+

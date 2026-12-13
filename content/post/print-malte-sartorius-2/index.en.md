@@ -15,6 +15,7 @@ params:
     references:
       - label: "Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977."
         content: cat. no. 233, p. 228
+        isbn: 978-3-00-034543-2
   wikidata:
     - https://www.wikidata.org/wiki/Q21014973
     - https://www.wikidata.org/wiki/Q2349238
@@ -47,3 +48,4 @@ This is already the second print by Malte Sartorius in the collection; [the firs
 Malte Sartorius (1933–2017) was a painter and graphic artist who taught for over three decades as a professor at the Braunschweig University of Art (HBK). Today, the Malte Sartorius Art Foundation manages his estate.
 
 The print can also be found in Malte Sartorius’s catalogue raisonné (“Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977”): “Untitled”, catalogue number 233, p. 228. There, however, it is shown lying on its side; the edition comprises 100 copies.
+

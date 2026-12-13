@@ -17,6 +17,7 @@ params:
     references:
       - label: "Vallier, Dora, und Georges Braque. 1982. Braque : L’oeuvre Gravé : Catalogue Raisonné. [Paris]: Flammarion."
         content: Seite 293, Maeght, No. 1013
+        isbn: 978-2-08-155512-9
       - label: "Derrière le miroir. 1952. No. 48–49. Paris: Maeght."
         content: Maeght No. 1013, gefaltet abgebildet
   wikidata:
@@ -51,3 +52,4 @@ Nach dem Zweiten Weltkrieg entstand sein Spätwerk, aus dem besonders seine redu
 Ein weiteres Sujet dieser Jahre waren Fischboote an der Küste der Normandie (bei Varengeville-sur-Mer), zu denen auch diese Grafik zählt.
 
 Die Grafik stammt aus einer von [Aimé Maeght](https://de.wikipedia.org/wiki/Aim%C3%A9_Maeght) herausgegebenen Serie und ist in der Druckplatte signiert. Die Grafik erschien auch in der Zeitschrift [Derrière le miroir](https://de.wikipedia.org/wiki/Derri%C3%A8re_le_miroir) (Ausgabe Nr. 48-49, 1952), dort allerdings in der Mitte gefaltet.
+

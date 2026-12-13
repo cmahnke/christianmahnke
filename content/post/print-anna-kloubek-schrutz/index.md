@@ -14,7 +14,8 @@ params:
     artist:
       wikidata: https://www.wikidata.org/wiki/Q140946340
     references:
-      - label: "Jubiläums-Ausstellung des Künstlervereins für Böhmen in Prag 1908. Ausstellungskatalog."
+      - about: artist
+        label: "Jubiläums-Ausstellung des Künstlervereins für Böhmen in Prag 1908. Ausstellungskatalog."
         content: S. 58
         url: https://databazevystav.udu.cas.cz/archiv/exhib_cz/1908_k_nj.pdf#page=58
   wikidata:
@@ -43,7 +44,7 @@ Ich habe eine Radierung von Anna Kloubek-Schrutz (1878-?) ([bei artnet](https://
 ]
 {{</ gallery >}}
 
-Über sie ließ sich nicht viel herausfinden: Sie wurde 1878 als Anna Schrutz geboren und studierte an der [Kunstgewerbeschule in Prag](https://de.wikipedia.org/wiki/Akademie_f%C3%BCr_Kunst,_Architektur_und_Design_Prag) [^1]. Dort nahm sie auch an [einigen Ausstellungen](https://databazevystav.udu.cas.cz/en/person?db=umelci&searchsurname=Schrutz&searchname=Anna) teil. Sie war Mitglied des [Metznerbunds](https://de.wikipedia.org/wiki/Metznerbund), einer Künstlervereinigung deutschsprachiger Künstler in der Tschechoslowakei, sowie des [Vereins deutscher bildender Künstler in Böhmen](https://de.wikipedia.org/wiki/K%C3%BCnstlervereinigungen_deutschsprachiger_K%C3%BCnstler_aus_B%C3%B6hmen,_M%C3%A4hren_und_Schlesien_vor_1945#Verein_deutscher_bildender_K%C3%BCnstler_in_B%C3%B6hmen_(1895%E2%80%931920)) und des [Deutschböhmischen Künstlerbunds](https://de.wikipedia.org/wiki/K%C3%BCnstlervereinigungen_deutschsprachiger_K%C3%BCnstler_aus_B%C3%B6hmen,_M%C3%A4hren_und_Schlesien_vor_1945#Deutschb%C3%B6hmischer_K%C3%BCnstlerbund_(1908%E2%80%931920)). Sie gestaltete auch Exlibris und Plakate.
+Über sie ließ sich nicht viel herausfinden: Sie wurde 1878 als Anna Schrutz geboren und studierte an der [Kunstgewerbeschule in Prag](https://de.wikipedia.org/wiki/Akademie_f%C3%BCr_Kunst,_Architektur_und_Design_Prag)){{< footnote 1 "[Jubiläums-Ausstellung des Künstlervereins für Böhmen in Prag 1908](https://databazevystav.udu.cas.cz/archiv/exhib_cz/1908_k_nj.pdf#page=58)" >}}. Dort nahm sie auch an [einigen Ausstellungen](https://databazevystav.udu.cas.cz/en/person?db=umelci&searchsurname=Schrutz&searchname=Anna) teil. Sie war Mitglied des [Metznerbunds](https://de.wikipedia.org/wiki/Metznerbund), einer Künstlervereinigung deutschsprachiger Künstler in der Tschechoslowakei, sowie des [Vereins deutscher bildender Künstler in Böhmen](https://de.wikipedia.org/wiki/K%C3%BCnstlervereinigungen_deutschsprachiger_K%C3%BCnstler_aus_B%C3%B6hmen,_M%C3%A4hren_und_Schlesien_vor_1945#Verein_deutscher_bildender_K%C3%BCnstler_in_B%C3%B6hmen_(1895%E2%80%931920)) und des [Deutschböhmischen Künstlerbunds](https://de.wikipedia.org/wiki/K%C3%BCnstlervereinigungen_deutschsprachiger_K%C3%BCnstler_aus_B%C3%B6hmen,_M%C3%A4hren_und_Schlesien_vor_1945#Deutschb%C3%B6hmischer_K%C3%BCnstlerbund_(1908%E2%80%931920)). Sie gestaltete auch Exlibris und Plakate.
 
 Das Bild zeigt eine Szene in einem niederländischen Hafen. Erkennbar ist das am Schiffstyp (Plattbodenschiff) und an den Trachten, wie den Klompen (Holzschuhe).
 Der Ort ist vermutlich der Hafen der Insel [Marken](https://de.wikipedia.org/wiki/Marken_(Niederlande)) in der [Zuiderzee](https://de.wikipedia.org/wiki/Zuiderzee) (heute [Markermeer](https://de.wikipedia.org/wiki/Markermeer)) ([ungefährer Standort auf GeoHack](https://geohack.toolforge.org/geohack.php?params=52.458508_N_5.101093_E)).
@@ -57,4 +58,3 @@ Vergleichsbilder finden sich bei der [Zuiderzeecollectie](https://www.zuiderzeec
 
 Die Insel wurde ab Ende des 19. Jahrhunderts häufig von Künstlern besucht.
 
-[^1]: [Jubiläums-Ausstellung des Künstlervereins für Böhmen in Prag 1908](https://databazevystav.udu.cas.cz/archiv/exhib_cz/1908_k_nj.pdf#page=58)

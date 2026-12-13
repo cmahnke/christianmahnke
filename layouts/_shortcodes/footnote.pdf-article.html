@@ -1,12 +1,90 @@
-{{- $id := .Get 0 -}}
-{{- $value := .Get 1 | markdownify -}}
-{{- /* The print render hook wraps every markdown link in its own footnote
-    span - nested inside this footnote span it would duplicate the entry in
-    the footnote area and glue the nested call marker to the text
-    (stop-microfilm-digitisation p1). Unwrap the hook's link + footnote
-    pair: the hook's footnote span already carries the citation in the
-    "Text: URL" form (or the bare link for URL-only citations), so it
-    replaces the redundant inline link here. */ -}}
-{{- $value = replaceRE `<a[^>]*>.*?</a><span class="footnote">(.*?)</span>` "$1" $value -}}
+{{- /* Print twin of the unified footnote shortcode: same forms, same store,
+  same anchor keys and numbers as the screen override. Text-only entries keep
+  the inline footnote span that the @footnote CSS relocates into the page
+  footnote area; structured entries render no inline span - they appear only
+  in the combined end list rendered by article/footnotes.html. The print
+  render hook wraps every markdown link in its own footnote span - nested
+  inside this footnote span it would duplicate the entry in the footnote
+  area and glue the nested call marker to the text
+  (stop-microfilm-digitisation p1). Unwrap the hook's link + footnote pair:
+  the hook's footnote span already carries the citation in the "Text: URL"
+  form (or the bare link for URL-only citations), so it replaces the
+  redundant inline link here. */ -}}
+{{- $rawId := "" -}}
+{{- $text := "" -}}
+{{- with .Get 1 -}}
+  {{- /* two positionals: legacy id + text */ -}}
+  {{- $rawId = $.Get 0 -}}
+  {{- $text = . -}}
+{{- else -}}
+  {{- /* single positional: text without id */ -}}
+  {{- with .Get 0 -}}{{- $text = . -}}{{- end -}}
+{{- end -}}
+{{- $label := .Get "label" -}}
+{{- $content := .Get "content" -}}
+{{- $url := .Get "url" -}}
+{{- $isbn := .Get "isbn" -}}
+{{- $cite := .Get "cite" -}}
 
-<span class="footnote">{{ $value | safeHTML }}</span>
+{{- $kind := "text" -}}
+{{- if or $label $content $url $isbn $cite -}}
+  {{- $kind = "structured" -}}
+{{- end -}}
+
+{{- if and $cite (not $label) -}}
+  {{- $found := "" -}}
+  {{- range $entry := $.Page.Params.linkedart.references -}}
+    {{- if eq .id $cite -}}{{- $found = $entry -}}{{- end -}}
+  {{- end -}}
+  {{- if $found -}}
+    {{- $label = $found.label -}}
+    {{- with $found.content -}}{{- if not $content -}}{{- $content = . -}}{{- end -}}{{- end -}}
+    {{- with $found.url -}}{{- if not $url -}}{{- $url = . -}}{{- end -}}{{- end -}}
+    {{- with $found.isbn -}}{{- if not $isbn -}}{{- $isbn = . -}}{{- end -}}{{- end -}}
+  {{- else -}}
+    {{- warnf "[footnote] cite '%s' not found in params.linkedart.references of %s" $cite $.Page.RelPermalink -}}
+    {{- $label = $cite -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $key := "" -}}
+{{- if $rawId -}}
+  {{- $key = printf "id%v" $rawId -}}
+{{- else if eq $kind "structured" -}}
+  {{- $key = printf "l%x" (hash.FNV32a (partial "functions/normalize-ref-label.html" ($label | default $cite))) -}}
+{{- else -}}
+  {{- $key = printf "t%x" (hash.FNV32a $text) -}}
+{{- end -}}
+
+{{- $list := .Page.Store.Get "footnotes" -}}
+{{- $number := 0 -}}
+{{- if $rawId -}}
+  {{- $number = $rawId | int -}}
+{{- else -}}
+  {{- range $list -}}{{- if gt .number $number -}}{{- $number = .number -}}{{- end -}}{{- end -}}
+  {{- $number = add $number 1 -}}
+{{- end -}}
+{{- range $list -}}{{- if eq .key $key -}}{{- $number = .number -}}{{- end -}}{{- end -}}
+
+{{- $known := false -}}
+{{- range $list -}}{{- if eq .key $key -}}{{- $known = true -}}{{- end -}}{{- end -}}
+{{- if not $known -}}
+  {{- $entry := dict "key" $key "number" $number "kind" $kind -}}
+  {{- with $text -}}{{- $entry = merge $entry (dict "text" .) -}}{{- end -}}
+  {{- with $label -}}{{- $entry = merge $entry (dict "label" .) -}}{{- end -}}
+  {{- with $content -}}{{- $entry = merge $entry (dict "content" .) -}}{{- end -}}
+  {{- with $url -}}{{- $entry = merge $entry (dict "url" .) -}}{{- end -}}
+  {{- with $isbn -}}{{- $entry = merge $entry (dict "isbn" .) -}}{{- end -}}
+  {{- if $list -}}
+    {{- $list = $list | append $entry -}}
+  {{- else -}}
+    {{- $list = slice $entry -}}
+  {{- end -}}
+  {{- .Page.Store.Set "footnotes" $list -}}
+{{- end -}}
+
+{{- if eq $kind "text" -}}
+  {{- $value := $text | markdownify -}}
+  {{- $value = replaceRE `<a[^>]*>.*?</a><span class="footnote">(.*?)</span>` "$1" $value -}}
+  <span class="footnote">{{ $value | safeHTML }}</span>
+{{- end -}}
