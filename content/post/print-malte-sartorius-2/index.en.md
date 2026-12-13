@@ -12,6 +12,9 @@ params:
     data: 1966
     owner:
       wikidata: https://www.wikidata.org/wiki/Q137668638
+    references:
+      - label: "Malte Sartorius. Das Graphische Werk – Druckgraphik von 1955 bis 1977."
+        content: cat. no. 233, p. 228
   wikidata:
     - https://www.wikidata.org/wiki/Q21014973
     - https://www.wikidata.org/wiki/Q2349238

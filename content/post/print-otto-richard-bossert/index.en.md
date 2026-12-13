@@ -11,6 +11,10 @@ params:
     title: Mädchen vom Lesen aufblickend
     artist:
       wikidata: https://www.wikidata.org/wiki/Q7109791
+    references:
+      - label: "Zeitler, Julius. 1920. Otto Richard Bossert: Leben und Werk eines graphischen Künstlers. Leipzig: Voigtländer."
+        content: p. 109
+        url: https://digital.slub-dresden.de/werkansicht/dlf/343702/1
   wikidata:
     - https://www.wikidata.org/wiki/Q7109791
     - https://www.wikidata.org/wiki/Q323270

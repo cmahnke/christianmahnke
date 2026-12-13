@@ -1,0 +1,40 @@
+{{- $context := . -}}
+{{- $referencedBy := slice -}}
+{{- with .Params.linkedart.references -}}
+  {{- $references := . -}}
+  {{- if not (reflect.IsSlice $references) -}}
+    {{- errorf "[metadata/linked-art/referenced_by.json] References needs to be slice of dicts" $references -}}
+  {{- end -}}
+  {{- $classifiedAs := slice (dict "id" "http://vocab.getty.edu/aat/300435419" "type" "Type" "_label" "Bibliography") -}}
+
+  {{- range $reference := $references -}}
+    {{- $label := .label -}}
+    {{- $content := .content -}}
+    {{/* Statements are embedded, they can't carry an id */}}
+    {{- $entry := dict
+        "type" "LinguisticObject"
+        "_label" $label
+        "classified_as" $classifiedAs
+        "content" $content
+        "format" "text/plain"
+    -}}
+    {{- with .url -}}
+      {{- /* Online copy of the cited work, modelled like the theme's rights
+          statements: a DigitalObject carries the LinguisticObject via an
+          access point. The media type is inferred from the path extension,
+          so PDF fragments like #page=58 are handled correctly. */ -}}
+      {{- $format := "text/html" -}}
+      {{- $parsed := urls.Parse . -}}
+      {{- if strings.HasSuffix $parsed.Path ".pdf" -}}
+        {{- $format = "application/pdf" -}}
+      {{- end -}}
+      {{- $entry = merge $entry (dict "digitally_carried_by" (slice (dict
+          "type" "DigitalObject"
+          "access_point" (slice (dict "id" . "type" "DigitalObject"))
+          "format" $format
+      ))) -}}
+    {{- end -}}
+    {{- $referencedBy = $referencedBy | append $entry -}}
+  {{- end -}}
+{{- end -}}
+{{- return $referencedBy -}}

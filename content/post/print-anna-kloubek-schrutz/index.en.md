@@ -13,6 +13,10 @@ params:
   linkedart:
     artist:
       wikidata: https://www.wikidata.org/wiki/Q140946340
+    references:
+      - label: "Jubiläums-Ausstellung des Künstlervereins für Böhmen in Prag 1908. Ausstellungskatalog."
+        content: p. 58
+        url: https://databazevystav.udu.cas.cz/archiv/exhib_cz/1908_k_nj.pdf#page=58
   wikidata:
     - https://www.wikidata.org/wiki/Q140946340
     - https://www.wikidata.org/wiki/Q414309
