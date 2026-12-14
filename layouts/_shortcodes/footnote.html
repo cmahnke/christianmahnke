@@ -49,6 +49,12 @@
     {{- with $found.content -}}{{- if not $content -}}{{- $content = . -}}{{- end -}}{{- end -}}
     {{- with $found.url -}}{{- if not $url -}}{{- $url = . -}}{{- end -}}{{- end -}}
     {{- with $found.isbn -}}{{- if not $isbn -}}{{- $isbn = . -}}{{- end -}}{{- end -}}
+    {{- if and (not $label) (not $content) (not $url) (not $isbn) -}}
+      {{- /* The cite target exists but carries no displayable data: the
+          footnote line would render empty (see print-georges-braque before
+          the id/data merge). */ -}}
+      {{- warnf "[footnote] cite '%s' in params.linkedart.references of %s has no label, content, url or isbn" $cite $.Page.RelPermalink -}}
+    {{- end -}}
   {{- else -}}
     {{- warnf "[footnote] cite '%s' not found in params.linkedart.references of %s" $cite $.Page.RelPermalink -}}
     {{- $label = $cite -}}

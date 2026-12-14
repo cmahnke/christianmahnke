@@ -1,10 +1,11 @@
 {{- /* Builds the Bibliography LinguisticObjects for one reference kind.
   Called with (dict "page" . "about" "artwork"|"artist"): only entries whose
   optional `about` field (default "artwork") matches are returned, so the
-  artwork record and the embedded artist Person can pick up their respective
-  references. Entries carry an optional url (online copy, modelled as a
-  DigitalObject access point like the theme's rights statements) and an
-  optional isbn (LinkedArt Identifier, Getty AAT 300417443). */ -}}
+  artwork record and the produced_by attribution can pick up their respective
+  references. Entries carry an optional isbn (LinkedArt Identifier, Getty AAT
+  300417443). The optional url (online copy) is not emitted: the API schema's
+  Statement definition forbids digitally_carried_by on referred_to_by
+  statements, the links only live in the HTML footnotes. */ -}}
 {{- $page := .page -}}
 {{- $about := .about -}}
 {{- if not (in (slice "artwork" "artist") $about) -}}
@@ -28,29 +29,22 @@
     {{- end -}}
     {{- $label := $reference.label -}}
     {{- $content := $reference.content -}}
+    {{- if not $content -}}
+      {{- /* content is required by the API Statement schema: entries without
+          it (bare cite keys, url-only references) are skipped here, they
+          still render in the HTML footnotes. */ -}}
+      {{- warnf "[metadata/linked-art/referenced_by.json] reference without content skipped for %s: %#v" $page.RelPermalink $reference -}}
+      {{- continue -}}
+    {{- end -}}
     {{/* Statements are embedded, they can't carry an id */}}
     {{- $entry := dict
         "type" "LinguisticObject"
-        "_label" $label
         "classified_as" $classifiedAs
         "content" $content
         "format" "text/plain"
     -}}
-    {{- with $reference.url -}}
-      {{- /* Online copy of the cited work, modelled like the theme's rights
-          statements: a DigitalObject carries the LinguisticObject via an
-          access point. The media type is inferred from the path extension,
-          so PDF fragments like #page=58 are handled correctly. */ -}}
-      {{- $format := "text/html" -}}
-      {{- $parsed := urls.Parse . -}}
-      {{- if strings.HasSuffix $parsed.Path ".pdf" -}}
-        {{- $format = "application/pdf" -}}
-      {{- end -}}
-      {{- $entry = merge $entry (dict "digitally_carried_by" (slice (dict
-          "type" "DigitalObject"
-          "access_point" (slice (dict "id" . "type" "DigitalObject"))
-          "format" $format
-      ))) -}}
+    {{- with $label -}}
+      {{- $entry = merge $entry (dict "_label" .) -}}
     {{- end -}}
     {{- with $reference.isbn -}}
       {{- /* ISBN as a LinkedArt Identifier, classified via the Getty AAT

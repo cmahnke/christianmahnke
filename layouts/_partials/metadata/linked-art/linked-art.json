@@ -277,7 +277,7 @@
     {{/* The Linked Art property is referred_to_by, site level statements might be present already.
         Note: the piped form '$x | merge $y' keeps the values of $x, so 'merge $x $y' is used to let the new values win.
         Only references about the artwork are attached to the object record;
-        references about the artist are attached to the embedded Person below. */}}
+        references about the artist are attached to the produced_by Production below. */}}
     {{- $references := partial "metadata/linked-art/referenced_by.json" (dict "page" $page "about" "artwork") -}}
     {{- with index $linkedArt "referred_to_by" -}}
       {{- $references = append . $references -}}
@@ -285,21 +285,23 @@
     {{- $linkedArt = merge $linkedArt (dict "referred_to_by" $references) -}}
   {{- end -}}
 
-  {{- /* References about the artist attach to the embedded Person node in
-      produced_by.carried_out_by - the canonical LinkedArt place for
-      biographical bibliography. Posts without an explicit artist
-      (anonymous) silently skip them. */ -}}
+  {{- /* References about the artist attach to the produced_by Production:
+      the API schema restricts embedded actors in carried_out_by to
+      PersonRef (id/type/_label/equivalent only, no referred_to_by), while
+      the Production activity itself carries statements. The artist
+      bibliography documents the attribution, so it belongs there. Posts
+      without an explicit artist (anonymous) silently skip them. */ -}}
   {{- if .artist -}}
     {{- $artistRefs := partial "metadata/linked-art/referenced_by.json" (dict "page" $page "about" "artist") -}}
     {{- with $artistRefs -}}
       {{- $pb := index $linkedArt "produced_by" -}}
-      {{- $cob := index $pb "carried_out_by" -}}
-      {{- if and (reflect.IsSlice $cob) (gt (len $cob) 0) -}}
-        {{- $actor := merge (index $cob 0) (dict "referred_to_by" $artistRefs) -}}
-        {{- /* non-piped merge: the updated produced_by must win over the existing key */ -}}
-        {{- $pb = merge $pb (dict "carried_out_by" (slice $actor)) -}}
-        {{- $linkedArt = merge $linkedArt (dict "produced_by" $pb) -}}
+      {{- $pbRtb := slice -}}
+      {{- with index $pb "referred_to_by" -}}
+        {{- $pbRtb = . -}}
       {{- end -}}
+      {{- $pb = merge $pb (dict "referred_to_by" (append $pbRtb $artistRefs)) -}}
+      {{- /* non-piped merge: the updated produced_by must win over the existing key */ -}}
+      {{- $linkedArt = merge $linkedArt (dict "produced_by" $pb) -}}
     {{- end -}}
   {{- end -}}
 

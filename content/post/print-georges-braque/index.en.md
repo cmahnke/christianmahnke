@@ -16,11 +16,11 @@ params:
     title: Marine
     references:
       - id: vallier1982
-      - label: "Vallier, Dora, and Georges Braque. 1982. Braque : L’oeuvre Gravé : Catalogue Raisonné. [Paris]: Flammarion."
+        label: "Vallier, Dora, and Georges Braque. 1982. Braque : L’oeuvre Gravé : Catalogue Raisonné. [Paris]: Flammarion."
         content: Seite 293, Maeght, No. 1013
         isbn: 978-2-08-155512-9
       - id: dlm1952
-      - label: "Derrière le miroir. 1952. No. 48–49. Paris: Maeght."
+        label: "Derrière le miroir. 1952. No. 48–49. Paris: Maeght."
         content: Maeght no. 1013, reproduced folded
   wikidata:
     - https://www.wikidata.org/wiki/Q153793

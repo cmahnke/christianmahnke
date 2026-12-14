@@ -13,6 +13,7 @@ params:
     references:
       - id: keinen1892
         label: "Keinen, Imao. 1892. Keinen kachō gafu 景年花鳥画譜 (Album of Bird-and-Flower Pictures). Band 3 (Herbst). Verlag: Nishimura Sōzaemon XII."
+        content: A_HG-0-253-3
         url: https://www.britishmuseum.org/collection/object/A_HG-0-253-3
   wikidata:
     - https://www.wikidata.org/wiki/Q11376888

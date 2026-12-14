@@ -18,7 +18,7 @@ params:
     title: "10. Göttinger Kunstmarkt 1979"
     references:
       - id: kunstmarkt1979
-      - label: "10. Göttinger Kunstmarkt 1979. Katalog."
+        label: "10. Göttinger Kunstmarkt 1979. Katalog."
         content: entry Wolfgang M. Ludwig
     date: 1979
   wikidata:
