@@ -1326,6 +1326,15 @@ a {
   font-size: 0.8em;
 }
 
+/* Adjacent footnote calls ("two citations on one source") get a comma
+   after the earlier call's number ("4,5"); the run's last call stays
+   comma-free. The comma lives in the call content itself - no spacing
+   after it, matching the no-trailing-space rationale above, and the next
+   call marker glues to it. */
+.footnote:has(+ .footnote)::footnote-call {
+  content: counter(footnote, decimal) ",";
+}
+
 .footnote::footnote-marker {
   content: counter(footnote, decimal) " ";
   font-size: smaller;

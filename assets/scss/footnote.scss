@@ -19,7 +19,7 @@ $box-border: #ff5477 !default;
 
   hr {
     border: 0.5pt solid $box-border !important;
-    margin-top: 0;
+    margin-top: .2rem;
     width: 30%;
     margin-inline-start: 0;
     margin-inline-end: auto;
@@ -46,6 +46,16 @@ $box-border: #ff5477 !default;
    one source). */
 .post-body sup.footnote-ref-container ~ sup.footnote-ref-container {
   margin-left: 0;
+}
+
+/* Adjacent footnote calls: a sup with a directly following sup gets a
+   comma after its number ("1,2"); the run's last sup stays comma-free.
+   The comma lives on the sup - the inner a.footnote-ref pseudos are
+   blanked below. */
+.post-body sup.footnote-ref-container:has(+ sup.footnote-ref-container) {
+  &::after {
+    content: ",";
+  }
 }
 
 .footnote-ref,
