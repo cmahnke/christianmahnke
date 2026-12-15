@@ -5,6 +5,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Ein Erfahrungsbericht über Spenden an Archive: Die transparent dokumentierte Provenienz von Objekten sollte zu den Mindestanforderungen professioneller Archive gehören und damit auch die Nennung von Spender*innen. Das kann auch den Bestandsaufbau chronisch unterfinanzierter Archive durch Bürgerbeteiligung fördern."
   wikidata:
     - https://www.wikidata.org/wiki/Q24045714
     - https://www.wikidata.org/wiki/Q106394

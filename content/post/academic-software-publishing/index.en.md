@@ -6,6 +6,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "A proposal for academic software publishers to serve as centers of expertise that, in light of growing operational demands, could alleviate the burden on researchers and turn research-based solutions into actual services and products."
   wikidata:
     - https://www.wikidata.org/wiki/Q48972887
     - https://www.wikidata.org/wiki/Q95001953

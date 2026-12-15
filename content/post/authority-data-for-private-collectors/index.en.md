@@ -5,6 +5,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Using Wikidata as a source of authority data also enables private collections and small cultural institutions to uniquely catalog and automatically link their objects."
   wikipedia:
     - https://www.wikidata.org/wiki/Q3243461
     - https://www.wikidata.org/wiki/Q180

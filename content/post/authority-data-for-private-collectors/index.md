@@ -5,6 +5,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Die Nutzung von Wikidata als Normdatenquelle ermöglicht auch privaten Sammlungen und kleinen Kultureinrichtungen die eindeutige Erschließung und maschinelle Verknüpfung ihrer Objekte."
   wikipedia:
     - https://www.wikidata.org/wiki/Q3243461
     - https://www.wikidata.org/wiki/Q180
