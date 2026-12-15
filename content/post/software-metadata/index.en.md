@@ -1,11 +1,11 @@
 ---
 date: 2026-01-14T19:52:22+02:00
 title: 'Metadata for software'
-zenodo:
-  publish: true
 description: "Software metadata for the (automatic) reuse of functionalities"
 params:
   cite: true
+  zenodo:
+    publish: true
   wikidata:
     - https://www.wikidata.org/wiki/Q5205836
     - https://www.wikidata.org/wiki/Q1142726

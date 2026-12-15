@@ -1,8 +1,6 @@
 ---
 date: 2025-02-17T17:33:44+02:00
 title: "Mikrofilmdigitalisierung beenden!"
-zenodo:
-  publish: true
 keywords: Mikrofilm, Mikroform, Mikrofiche
 #description: ""
 tags:
@@ -11,6 +9,8 @@ tags:
   - Digitisation
 params:
   cite: true
+  zenodo:
+    publish: true
   wikidata:
     - https://www.wikidata.org/wiki/Q830450
     - https://www.wikidata.org/wiki/Q118496507

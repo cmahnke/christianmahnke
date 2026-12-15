@@ -1,10 +1,10 @@
 ---
 date: 2025-11-19T20:22:44+02:00
 title: "Authority data for private collections (and small cultural institutions)"
-zenodo:
-  publish: true
 params:
   cite: true
+  zenodo:
+    publish: true
   wikipedia:
     - https://www.wikidata.org/wiki/Q3243461
     - https://www.wikidata.org/wiki/Q180

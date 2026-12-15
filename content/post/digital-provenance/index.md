@@ -1,12 +1,12 @@
 ---
 date: 2025-03-16T22:33:44+02:00
 title: "Digitale Provenienz für digitalisiertes Kulturgut"
-zenodo:
-  publish: true
 keywords: CAI, C2PA
 description: "Digital signierte Digitalisate"
 params:
   cite: true
+  zenodo:
+    publish: true
   wikidata:
     - https://www.wikidata.org/wiki/Q118496507
     - https://www.wikidata.org/wiki/Q628106

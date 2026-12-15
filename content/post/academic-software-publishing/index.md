@@ -1,12 +1,12 @@
 ---
 date: 2025-02-25T15:52:22+02:00
 title: 'KI und Software-"Entwicklung"'
-zenodo:
-  publish: true
 description: "Oder: Akademische Software-Verlage"
 params:
   #keywords:
   cite: true
+  zenodo:
+    publish: true
   wikidata:
     - https://www.wikidata.org/wiki/Q48972887
     - https://www.wikidata.org/wiki/Q95001953
