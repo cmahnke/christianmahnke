@@ -6,6 +6,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "An overview of metadata fields and formats for verifiably recording donors in cultural heritage aggregators such as DDB, Archivportal-D, or museum-digital."
   wikidata:
     - https://www.wikidata.org/wiki/Q621630
     - https://www.wikidata.org/wiki/Q24045714

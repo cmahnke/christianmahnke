@@ -11,6 +11,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Newspapers should be digitized from the original copies rather than from microforms, since only high-resolution digitized images allow for the recognition of details such as monograms and artists’ signatures in advertisements: Digitizing microforms is no longer appropriate!"
   wikidata:
     - https://www.wikidata.org/wiki/Q830450
     - https://www.wikidata.org/wiki/Q118496507
@@ -72,4 +73,3 @@ There is now a [another article](/post/digital-provenance) on potential addition
 # Update 2.4.2025
 
 This article was also linked by [Archivalia](https://archivalia.hypotheses.org/226296).
-

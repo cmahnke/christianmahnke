@@ -7,6 +7,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "A proposal on how cryptographically signed digital copies could establish the digital provenance of digitized cultural heritage and make their integrity and origin verifiable by machine."
   wikidata:
     - https://www.wikidata.org/wiki/Q118496507
     - https://www.wikidata.org/wiki/Q628106

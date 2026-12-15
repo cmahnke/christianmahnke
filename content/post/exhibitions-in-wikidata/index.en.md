@@ -10,6 +10,7 @@ tags:
 params:
   zenodo:
     publish: true
+    description: "Modeling exhibitions as entities in Wikidata makes it possible to link digital objects to their exhibition context. Using the exhibition “Was zum Quant?!” as an example."
   wikidata:
     - https://www.wikidata.org/wiki/Q138337449
     - https://www.wikidata.org/wiki/Q112061919

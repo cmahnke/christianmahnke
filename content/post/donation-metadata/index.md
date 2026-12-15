@@ -6,6 +6,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Ein Überblick über Metadatenfelder und Formate, um Spender*innen in Kulturerbeaggregatoren wie DDB, Archivportal-D oder museum-digital nachweisbar zu hinterlegen."
   wikidata:
     - https://www.wikidata.org/wiki/Q621630
     - https://www.wikidata.org/wiki/Q24045714

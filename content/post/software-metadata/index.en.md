@@ -6,6 +6,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Standardized software metadata makes it possible to locate (and thus reuse) software based on its functionalities."
   wikidata:
     - https://www.wikidata.org/wiki/Q5205836
     - https://www.wikidata.org/wiki/Q1142726

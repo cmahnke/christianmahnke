@@ -11,6 +11,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "Zeitungen sollten vom Original und nicht von Mikroformen digitalisiert werden, da nur hochauflösende Digitalisate Details z.B. wie Monogramme und Künstlersignaturen in Anzeigen erkennen lassen: Die Digitalisierung von Mikroformen ist nicht mehr zeitgemäß!"
   wikidata:
     - https://www.wikidata.org/wiki/Q830450
     - https://www.wikidata.org/wiki/Q118496507
@@ -70,4 +71,3 @@ Es gibt nun einen [weiteren Artikel](/post/digital-provenance) zu potentiellen E
 
 # Update 2.4.2025
 Dieser Artikel wurde auch von [Archivalia verlinkt](https://archivalia.hypotheses.org/226296).
-

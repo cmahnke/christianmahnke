@@ -8,6 +8,7 @@ tags:
 params:
   zenodo:
     publish: true
+    description: "Feed-Poisoning ist ein Social-Engineering-Angriff, der die Empfehlungsalgorithmen von Social-Media-Plattformen gezielt manipuliert und deshalb gängigen Sicherheitsmechanismen unentdeckt bleibt."
   wikidata:
     - https://www.wikidata.org/wiki/Q80949
     - https://www.wikidata.org/wiki/Q17068342

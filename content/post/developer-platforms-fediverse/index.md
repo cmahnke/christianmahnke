@@ -10,6 +10,7 @@ params:
   cite: true
   zenodo:
     publish: true
+    description: "GitHub ist auch ein soziales Netzwerk. Damit alternative Entwicklungsplattformen, z.B. im Rahmen von Initiativen zur digitalen Souveränität, Entwickler*innen binden können, brauchen diese eine ActivityPub-Anbindung ans Fediverse."
   wikidata:
     - https://www.wikidata.org/wiki/Q364
     - https://www.wikidata.org/wiki/Q16639197
