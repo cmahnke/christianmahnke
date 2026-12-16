@@ -94,7 +94,7 @@ Other useful flags:
 | Flag             | Effect                                                                        |
 | ---------------- | ----------------------------------------------------------------------------- |
 | `-n` `--dry-run` | Log what would be uploaded without contacting Zenodo or changing files        |
-| `-u` `--update`  | Write the returned `doi` and `deposition_id` back into the post front matter  |
+| `-u` `--update`  | Write the returned `doi` and `deposition_id` back into the post front matter; without it, every difference found on published posts is logged as a warning |
 | `--no-archive`   | Skip the archive.org freshness check that runs before each upload             |
 | `--no-verapdf`   | Skip the mandatory veraPDF PDF/A conformance check that runs before each upload |
 | `-b` `--basedir` | Hugo project root (default `.`)                                               |
@@ -247,6 +247,18 @@ The script uses the theme's `PyHugo` module to read posts and metadata.
   existing deposition and re-uploads the files (metadata is carried over unchanged)
 * Posts published before `zenodo.lastmod` tracking was introduced are skipped with a
   warning – they cannot be change-detected until a version is created once manually
+* Posts missing a `description` in any language version log a warning (the Zenodo
+  record requires one)
+* Without `--update` the script audits published posts instead of recording state:
+  a raised `lastmod` logs a **warning** instead of an info, and the published record
+  is fetched from Zenodo (`GET /api/records/{deposition_id}`, draft endpoint as
+  fallback for staged-but-unpublished deposits) and compared field by field –
+  title, description, subjects, publication date, dates, creators, rights,
+  publisher, languages, identifiers and related identifiers – against the metadata
+  the post would produce now. Every difference logs a warning naming the field and
+  both values (truncated); an unfetchable record logs a single warning. Archive.org
+  snapshot URLs are excluded from the comparison because their timestamps change
+  between runs
 * A failed upload (API error or unusable response, on the sandbox and in production)
   never modifies the post's front matter; if a front-matter write fails after a
   successful upload, the remaining languages are left untouched and reported

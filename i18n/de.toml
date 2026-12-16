@@ -87,17 +87,11 @@ other = "Beitrag aktualisiert"
 [keywords]
 other = "Schlagworte"
 
-[references]
-other = "Verweise"
-
 [literature]
 other = "Literatur"
 
 [literature_online]
 other = "Online-Ressource"
-
-[isbn_resolver]
-other = "https://de.wikipedia.org/wiki/Spezial:ISBN-Suche/{{ .isbn }}"
 
 [pdfPlaceholder]
 other = "An dieser Stelle ist eine PDF-Datei eingebunden."

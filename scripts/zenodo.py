@@ -13,6 +13,8 @@ from datetime import date, datetime, timedelta, timezone
 import sys, os, logging
 import json
 import hashlib
+import html
+import re
 import git
 import pikepdf
 import pystow
@@ -346,6 +348,122 @@ def _rdm_metadata(entry, publication_date):
         rights=[rdm.Right(id=entry.license)] if entry.license else None,
         related_identifiers=related_ids or None,
     )
+
+
+def _strip_html(value):
+    """Reduce RDM metadata text (HTML-ish) to collapsed plain text."""
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        value = value.get("storage") or json.dumps(value)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(value)))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _truncate(value, limit=100):
+    text = str(value)
+    return text if len(text) <= limit else f"{text[:limit - 3]}..."
+
+
+def _rdm_fetch_record(deposition_id, token, sandbox):
+    """Fetch a record's RDM JSON: published record first, then its draft.
+
+    Published records are public, so the token is optional; staged drafts
+    (publish=False runs) need it. Returns None when neither exists."""
+    host = "https://sandbox.zenodo.org" if sandbox else "https://zenodo.org"
+    headers = {"Accept": "application/vnd.inveniordm.v1+json", "User-Agent": "zenodo.py"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    for path in (f"/api/records/{deposition_id}", f"/api/records/{deposition_id}/draft"):
+        res = requests.get(f"{host}{path}", headers=headers, timeout=30)
+        if res.status_code == 200:
+            return res.json()
+        if res.status_code not in (404, 410):
+            raise RuntimeError(f"fetching {host}{path} failed: HTTP {res.status_code}")
+    return None
+
+
+def _rdm_record_diff(entry, publication_date, token, sandbox):
+    """Compare an entry's metadata against its Zenodo record field by field.
+
+    Fetches the record for the entry's deposition_id (falling back to the
+    draft endpoint for staged-but-unpublished deposits) and diffs it against
+    the metadata zenodo_push would upload now (same models, same
+    serialisation). Returns a list of (field, record_value, entry_value)
+    tuples for every differing field, or None when the record cannot be
+    fetched. Archive.org snapshot URLs are ignored on both sides because
+    their timestamps change between runs."""
+    data = _rdm_fetch_record(entry.deposition_id, token, sandbox)
+    if data is None:
+        return None
+    record = data.get("metadata") or {}
+    current = _rdm_metadata(entry, publication_date).model_dump(mode="json", by_alias=True, exclude_unset=True)
+    diffs = []
+
+    def add(field, record_value, entry_value):
+        if record_value != entry_value:
+            diffs.append((field, record_value, entry_value))
+
+    add("title", _strip_html(record.get("title")), _strip_html(current.get("title")))
+    add("description", _strip_html(record.get("description")), _strip_html(current.get("description")))
+
+    def subject_texts(items):
+        return sorted({(s.get("subject") or s.get("id") or "").strip().casefold() for s in items or [] if isinstance(s, dict)} - {""})
+
+    add("subjects", subject_texts(record.get("subjects")), subject_texts(current.get("subjects")))
+
+    def date_map(items):
+        return {((d.get("type") or {}).get("id")): d.get("date") for d in items or [] if isinstance(d, dict)}
+
+    add("dates", date_map(record.get("dates")), date_map(current.get("dates")))
+
+    def creator_names(items):
+        names = []
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            person = item.get("person_or_org") or {}
+            name = ", ".join(part for part in (person.get("family_name"), person.get("given_name")) if part)
+            names.append(name or person.get("name") or "")
+        return sorted(names)
+
+    add("creators", creator_names(record.get("creators")), creator_names(current.get("creators")))
+
+    def right_ids(items):
+        return sorted(r.get("id") for r in items or [] if isinstance(r, dict) and r.get("id"))
+
+    add("rights", right_ids(record.get("rights")), right_ids(current.get("rights")))
+
+    add("publisher", _strip_html(record.get("publisher")), _strip_html(current.get("publisher")))
+
+    def lang_ids(items):
+        return sorted(l.get("id") for l in items or [] if isinstance(l, dict) and l.get("id"))
+
+    add("languages", lang_ids(record.get("languages")), lang_ids(current.get("languages")))
+
+    def identifier_values(items):
+        return sorted(i.get("identifier") for i in items or [] if isinstance(i, dict) and i.get("identifier"))
+
+    add("identifiers", identifier_values(record.get("identifiers")), identifier_values(current.get("identifiers")))
+
+    def related_pairs(items):
+        pairs = set()
+        for item in items or []:
+            if not isinstance(item, dict) or not item.get("identifier"):
+                continue
+            identifier = str(item["identifier"])
+            if "web.archive.org" in identifier:
+                continue
+            relation = item.get("relation_type")
+            relation_id = relation.get("id") if isinstance(relation, dict) else relation
+            # Zenodo answers with camelCase relation ids ("isPartOf") while
+            # the request serialisation is lowercase ("ispartof")
+            pairs.add((identifier, str(relation_id or "").casefold()))
+        return sorted(pairs)
+
+    add("related_identifiers", related_pairs(record.get("related_identifiers")), related_pairs(current.get("related_identifiers")))
+
+    return diffs
 
 
 def _tag_keywords(post, conf, lang='en'):
@@ -1037,6 +1155,21 @@ def zenodo_push(entry: ZenodoEntry, token, sandbox=True, dry_run=True, update=Fa
 
     publication_date = _publication_date(entry, already_published)
 
+    # Without --update the front matter never records the upload, so changes
+    # found on existing posts are only reported, never persisted: compare the
+    # entry against its Zenodo record and warn about every differing field.
+    if already_published and entry.deposition_id and not update:
+        try:
+            diffs = _rdm_record_diff(entry, publication_date, token, sandbox)
+            if diffs is None:
+                logging.warning(f"Post '{entry.key}': Zenodo record {entry.deposition_id} not found, cannot compare metadata")
+        except Exception as e:
+            diffs = None
+            logging.warning(f"Post '{entry.key}': could not fetch Zenodo record {entry.deposition_id}, cannot compare metadata: {e}")
+        if diffs:
+            for field, record_value, entry_value in diffs:
+                logging.warning(f"Post '{entry.key}': {field} differs from Zenodo record {entry.doi}: record={_truncate(record_value)!r}, post={_truncate(entry_value)!r}")
+
     if dry_run:
         if already_published and not entry.changed:
             logging.info(f"[DRY RUN] '{entry.title}' already published and unchanged, would skip.")
@@ -1232,6 +1365,10 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
             logging.warning(f"Post {post.path} with pattern '{pattern}' not marked for upload in all languages, skipping!")
             continue
 
+        for lang, description in descriptions.items():
+            if not description:
+                logging.warning(f"Post {post.path} has no description for language '{lang}'")
+
         # Wikidata entities for the record's subjects: the post's own
         # params.wikidata plus the entities of the post's tag pages
         # (content/tags/<tag> carries params.wikidata and the human-readable
@@ -1336,7 +1473,11 @@ def check_hugo_posts(site_root, subdir, pattern, update=False, deployed_sha=None
                     )
                 elif lastmod_dt > stored_lastmod:
                     entry.changed = True
-                    logging.info(f"Post {post.path} changed since last upload: lastmod {lastmod_dt.isoformat()} > zenodo.lastmod {stored_lastmod.isoformat()}")
+                    message = f"Post {post.path} changed since last upload: lastmod {lastmod_dt.isoformat()} > zenodo.lastmod {stored_lastmod.isoformat()}"
+                    if update:
+                        logging.info(message)
+                    else:
+                        logging.warning(f"{message} (--update not enabled, front matter will not be updated)")
 
         if not entry.key:
             entry.key = str(relative.with_suffix(""))

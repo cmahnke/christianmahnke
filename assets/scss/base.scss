@@ -120,6 +120,10 @@ $menu-margin: 10em;
 
 html {
     scroll-behavior: smooth;
+    /* Keep hash targets (footnotes, headings, details) clear of the sticky
+       header: .header .wrapper is 3em + .6rem spacer = 5.4rem; 6rem adds a
+       small gap and also clears the floating mobile hamburger. */
+    scroll-padding-top: 6rem;
     --width: min($content-width, calc(100vw - 2 * $menu-margin));
 }
 
@@ -722,10 +726,6 @@ a:visited {
         max-width: $content-width;
     }
 
-    details.inline-collection {
-      scroll-margin-top: 3.2em;
-    }
-
     /*
     @media (max-width : 64em) {
         margin: 0 1rem;
@@ -904,7 +904,9 @@ a:visited {
     }
     */
 
-    .post-body sup {
+    /* Only pull superscripts tight when they directly follow a link (e.g.
+       citations after a text link); sups after plain text keep default spacing. */
+    .post-body a + sup {
       margin-left: -.2rem;
     }
 

@@ -2,7 +2,7 @@
   same anchor keys and numbers as the screen override. Text-only entries keep
   the inline footnote span that the @footnote CSS relocates into the page
   footnote area; structured entries render no inline span - they appear only
-  in the combined end list rendered by article/footnotes.html. The print
+  in the combined end list rendered by references/footnotes.html. The print
   render hook wraps every markdown link in its own footnote span - nested
   inside this footnote span it would duplicate the entry in the footnote
   area and glue the nested call marker to the text
@@ -55,7 +55,7 @@
 {{- if $rawId -}}
   {{- $key = printf "id%v" $rawId -}}
 {{- else if eq $kind "structured" -}}
-  {{- $key = printf "l%x" (hash.FNV32a (partial "functions/normalize-ref-label.html" ($label | default $cite))) -}}
+  {{- $key = printf "l%x" (hash.FNV32a (partial "functions/references/normalize-ref-label.html" ($label | default $cite))) -}}
 {{- else -}}
   {{- $key = printf "t%x" (hash.FNV32a $text) -}}
 {{- end -}}

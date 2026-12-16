@@ -83,17 +83,11 @@ other = "Post updated"
 [keywords]
 other = "Keywords"
 
-[references]
-other = "References"
-
 [literature]
 other = "Literature"
 
 [literature_online]
 other = "online resource"
-
-[isbn_resolver]
-other = "https://en.wikipedia.org/wiki/Special:BookSources/{{ .isbn }}"
 
 [pdfPlaceholder]
 other = "A PDF file is embedded here."
