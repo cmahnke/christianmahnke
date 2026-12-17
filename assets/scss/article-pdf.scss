@@ -1085,6 +1085,19 @@ p {
           td,
           th {
             padding-left: 6pt;
+          }
+
+          /* Headers keep whole words: overflow-wrap: anywhere shrank the
+             min-content width to a single character, so the auto table
+             algorithm collapsed the first column of exhibitions-in-wikidata
+             below the header word ('Eigen-/schaft', 'Propert/y'). Long
+             content keeps breaking in the body cells below. */
+          th {
+            overflow-wrap: normal;
+            hyphens: none;
+          }
+
+          td {
             overflow-wrap: anywhere;
           }
         }
