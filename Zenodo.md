@@ -94,7 +94,7 @@ Other useful flags:
 | Flag             | Effect                                                                        |
 | ---------------- | ----------------------------------------------------------------------------- |
 | `-n` `--dry-run` | Log what would be uploaded without contacting Zenodo or changing files        |
-| `-u` `--update`  | Write the returned `doi` and `deposition_id` back into the post front matter; without it, every difference found on published posts is logged as a warning |
+| `-u` `--update`  | Write the returned `doi` and `deposition_id` back into the post front matter. **Default: on for production, off for the sandbox**; an explicit `--update`/`--no-update` always wins. Without it, every difference found on published posts is logged as a warning |
 | `--no-archive`   | Skip the archive.org freshness check that runs before each upload             |
 | `--no-verapdf`   | Skip the mandatory veraPDF PDF/A conformance check that runs before each upload |
 | `-b` `--basedir` | Hugo project root (default `.`)                                               |
@@ -361,7 +361,9 @@ Notes:
   deposition, creates a new version via `update_zenodo()`
 * Extracts `doi` and `deposition_id` from the API response
 * With `--update`, merges `{doi, deposition_id, lastmod}` into the `zenodo` front matter
-  block of every language version of the post
+  block of every language version of the post (default for production runs, `--no-update`
+  to disable; sandbox runs never write the front matter unless `--update` is passed
+  explicitly)
 
 ### 4. Front matter contract
 

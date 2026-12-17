@@ -1498,7 +1498,7 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", "-n", action="store_true", help="Perform a dry run without uploading or changing files.")
     parser.add_argument("--token", help="Zenodo API Token")
     parser.add_argument("--production", "-p", action="store_false", dest="sandbox", default=True, help="Upload to production Zenodo instead of the sandbox")
-    parser.add_argument("--update", "-u", action="store_true", default=False, help="Write the returned doi and deposition_id back into the post front matter")
+    parser.add_argument("--update", "-u", action=argparse.BooleanOptionalAction, default=None, help="Write the returned doi and deposition_id back into the post front matter (default: on for production, off for sandbox; --no-update disables)")
     parser.add_argument("--publish", action="store_true", default=False, help="Publish the staged Zenodo deposits (default: leave them as drafts)")
     parser.add_argument("--no-archive", dest="archive", action="store_false", default=True, help="Skip the archive.org freshness check before uploading")
     parser.add_argument("--no-verapdf", dest="verapdf", action="store_false", default=True, help="Skip the mandatory veraPDF conformance check before uploading")
@@ -1507,6 +1507,11 @@ if __name__ == "__main__":
 
     if args.debug:
         logging.basicConfig(level=logging.DEBUG)
+
+    if args.update is None:
+        args.update = not args.sandbox
+        if args.update:
+            logging.info("Production mode: front matter updates enabled by default (--no-update to disable)")
 
     site_root = Path(args.basedir).resolve()
     logging.info(f"Trying to load config from {site_root} and process posts in subdir '{args.sub}' with pattern '{args.pattern}'")
