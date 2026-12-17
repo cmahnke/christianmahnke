@@ -8,6 +8,8 @@ params:
   zenodo:
     publish: true
     description: "Ein Vorschlag für akademische Software-Verlage als Kompetenzzentren, die angesichts wachsender betrieblicher Anforderungen Forschende entlasten und Problemlösungen aus der Forschung zu echten Services / Produkten machen könnten."
+    doi: 10.5281/zenodo.25361385
+    deposition_id: '25361385'
   wikidata:
     - https://www.wikidata.org/wiki/Q48972887
     - https://www.wikidata.org/wiki/Q95001953

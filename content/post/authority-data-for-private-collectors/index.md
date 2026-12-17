@@ -6,6 +6,9 @@ params:
   zenodo:
     publish: true
     description: "Die Nutzung von Wikidata als Normdatenquelle ermöglicht auch privaten Sammlungen und kleinen Kultureinrichtungen die eindeutige Erschließung und maschinelle Verknüpfung ihrer Objekte."
+    doi: 10.5281/zenodo.25361420
+    deposition_id: '25361420'
+    lastmod: '2025-11-20T00:00:00+02:00'
   wikipedia:
     - https://www.wikidata.org/wiki/Q3243461
     - https://www.wikidata.org/wiki/Q180

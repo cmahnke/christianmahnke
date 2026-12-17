@@ -7,6 +7,9 @@ params:
   zenodo:
     publish: true
     description: "Standardisierte Software-Metadaten ermöglichen die Auffindbarkeit (und damit Nachnutzung) von Software an Hand ihrer Funktionalitäten."
+    doi: 10.5281/zenodo.25361382
+    deposition_id: '25361382'
+    lastmod: '2026-10-13T00:00:00+02:00'
   wikidata:
     - https://www.wikidata.org/wiki/Q5205836
     - https://www.wikidata.org/wiki/Q1142726

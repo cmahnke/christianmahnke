@@ -12,6 +12,9 @@ params:
   zenodo:
     publish: true
     description: "Newspapers should be digitized from the original copies rather than from microforms, since only high-resolution digitized images allow for the recognition of details such as monograms and artists’ signatures in advertisements: Digitizing microforms is no longer appropriate!"
+    doi: 10.5281/zenodo.25361429
+    deposition_id: '25361429'
+    lastmod: '2025-04-02T00:00:00+02:00'
   wikidata:
     - https://www.wikidata.org/wiki/Q830450
     - https://www.wikidata.org/wiki/Q118496507

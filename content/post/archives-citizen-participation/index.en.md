@@ -6,6 +6,9 @@ params:
   zenodo:
     publish: true
     description: "A case study on donations to archives: The transparent documentation of an item’s provenance should be a minimum requirement for professional archives, and this should include the identification of donors. This can also help chronically underfunded archives build their collections through public participation."
+    doi: 10.5281/zenodo.25361427
+    deposition_id: '25361427'
+    lastmod: '2024-12-31T00:00:00+02:00'
   wikidata:
     - https://www.wikidata.org/wiki/Q24045714
     - https://www.wikidata.org/wiki/Q106394

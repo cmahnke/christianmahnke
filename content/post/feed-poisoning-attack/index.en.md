@@ -9,6 +9,8 @@ params:
   zenodo:
     publish: true
     description: "Feed poisoning is a social engineering attack that specifically manipulates the recommendation algorithms of social media platforms and therefore goes undetected by standard security mechanisms."
+    doi: 10.5281/zenodo.25361414
+    deposition_id: '25361414'
   wikidata:
     - https://www.wikidata.org/wiki/Q80949
     - https://www.wikidata.org/wiki/Q17068342

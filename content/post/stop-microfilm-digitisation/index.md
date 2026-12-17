@@ -12,6 +12,9 @@ params:
   zenodo:
     publish: true
     description: "Zeitungen sollten vom Original und nicht von Mikroformen digitalisiert werden, da nur hochauflösende Digitalisate Details z.B. wie Monogramme und Künstlersignaturen in Anzeigen erkennen lassen: Die Digitalisierung von Mikroformen ist nicht mehr zeitgemäß!"
+    doi: 10.5281/zenodo.25361429
+    deposition_id: '25361429'
+    lastmod: '2025-04-02T00:00:00+02:00'
   wikidata:
     - https://www.wikidata.org/wiki/Q830450
     - https://www.wikidata.org/wiki/Q118496507

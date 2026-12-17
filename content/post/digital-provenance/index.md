@@ -8,6 +8,9 @@ params:
   zenodo:
     publish: true
     description: "Ein Vorschlag, wie kryptografisch signierte Digitalisate die digitale Provenienz für digitalisiertes Kulturgut nachweisen und deren Integrität und Herkunft maschinell überprüfbar machen könnten."
+    doi: 10.5281/zenodo.25361389
+    deposition_id: '25361389'
+    lastmod: '2025-04-02T00:00:00+02:00'
   wikidata:
     - https://www.wikidata.org/wiki/Q118496507
     - https://www.wikidata.org/wiki/Q628106

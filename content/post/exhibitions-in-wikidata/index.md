@@ -11,6 +11,8 @@ params:
   zenodo:
     publish: true
     description: "Die Modellierung von Ausstellungen als Entitäten in Wikidata ermöglicht die Verknüpfung digitaler Objekte mit ihrem Ausstellungskontext. Am Beispiel der Ausstellung “Was zum Quant?!”."
+    doi: 10.5281/zenodo.25361400
+    deposition_id: '25361400'
   wikidata:
     - https://www.wikidata.org/wiki/Q138337449
     - https://www.wikidata.org/wiki/Q112061919
