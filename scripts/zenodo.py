@@ -24,6 +24,7 @@ import subprocess
 import tempfile
 import time
 import random
+import yaml
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from types import SimpleNamespace
@@ -488,13 +489,131 @@ def _get_zenodo_block(post, lang):
     return block if isinstance(block, dict) else {}
 
 
+def _yaml_scalar(value):
+    """Minimal YAML scalar rendering that reads back unchanged.
+
+    Strings are single-quoted unless a plain scalar round-trips exactly
+    (so numeric-looking ids keep string type and datetimes keep the 'T')."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if value is None:
+        return "''"
+    text = str(value)
+    if re.fullmatch(r"[A-Za-z0-9._/+-]+", text):
+        try:
+            parsed = yaml.safe_load(text)
+        except yaml.YAMLError:
+            parsed = None
+        if isinstance(parsed, str) and parsed == text:
+            return text
+    return "'" + text.replace("'", "''") + "'"
+
+
+def _yaml_key_lines(indent, key, value):
+    """Render the front matter lines for one key/value pair."""
+    pad = " " * indent
+    if isinstance(value, list):
+        return [pad + key + ":"] + [pad + "  - " + _yaml_scalar(item) for item in value]
+    return [pad + key + ": " + _yaml_scalar(value)]
+
+
 def _set_zenodo_block(post, lang, block):
-    """Write the zenodo block under params, removing any top-level copy."""
+    """Add missing or changed keys to the params.zenodo front matter block.
+
+    Surgical line-level patch: only zenodo key lines are inserted or
+    replaced in place; key order, quoting, comments, date formats, the
+    body and the trailing newline stay byte-identical, and the file is not
+    written at all when the block already matches. A full re-serialization
+    (frontmatter.dump via addMetadata) would sort keys alphabetically,
+    reformat datetimes and drop comments - never use it for this."""
+    path = Path(str(post.getFile(lang)))
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        text = f.read()
+    lines = text.split("\n")
+    if not lines or lines[0].strip() != "---":
+        raise RuntimeError(f"{path}: no YAML front matter found")
+    close = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() in ("---", "..."):
+            close = i
+            break
+    if close is None:
+        raise RuntimeError(f"{path}: unterminated YAML front matter")
+    fm_lines = lines[1:close]
+
+    try:
+        current = yaml.safe_load("\n".join(fm_lines)) or {}
+    except yaml.YAMLError as e:
+        raise RuntimeError(f"{path}: cannot parse front matter: {e}") from e
+    zenodo = (current.get("params") or {}).get("zenodo") or {}
+    changes = {}
+    for key, value in block.items():
+        if key not in zenodo or zenodo[key] != value:
+            changes[key] = value
+    if not changes:
+        return
+
+    def block_end(start, level):
+        end = start + 1
+        while end < len(fm_lines):
+            line = fm_lines[end]
+            indent = len(line) - len(line.lstrip(" "))
+            if line.strip() and indent <= level and not line.lstrip().startswith("#"):
+                break
+            end += 1
+        return end
+
+    # Only an indented zenodo block counts as params.zenodo; a top-level
+    # zenodo copy is left alone instead of being relocated.
+    zenodo_at = None
+    params_at = None
+    for i, line in enumerate(fm_lines):
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip(" "))
+        if indent > 0 and stripped.startswith("zenodo:"):
+            if stripped != "zenodo:":
+                raise RuntimeError(f"{path}: unsupported inline zenodo block")
+            zenodo_at = i
+        elif indent == 0 and stripped == "params:":
+            params_at = i
+    if zenodo_at is not None:
+        zenodo_indent = len(fm_lines[zenodo_at]) - len(fm_lines[zenodo_at].lstrip(" "))
+        end = block_end(zenodo_at, zenodo_indent)
+        child_indent = zenodo_indent + 2
+        for key, value in changes.items():
+            prefix = " " * child_indent + key + ":"
+            child_at = None
+            for i in range(zenodo_at + 1, end):
+                if fm_lines[i] == prefix or fm_lines[i].startswith(prefix + " "):
+                    child_at = i
+                    break
+            new_lines = _yaml_key_lines(child_indent, key, value)
+            if child_at is None:
+                fm_lines[end:end] = new_lines
+                end = end + len(new_lines)
+            else:
+                fm_lines[child_at:child_at + 1] = new_lines
+                end = end + len(new_lines) - 1
+    elif params_at is not None:
+        end = block_end(params_at, 0)
+        new_lines = ["  zenodo:"]
+        for key, value in changes.items():
+            new_lines = new_lines + _yaml_key_lines(4, key, value)
+        fm_lines[end:end] = new_lines
+    else:
+        new_lines = ["params:", "  zenodo:"]
+        for key, value in changes.items():
+            new_lines = new_lines + _yaml_key_lines(4, key, value)
+        fm_lines = fm_lines + new_lines
+
+    result = lines[:1] + fm_lines + lines[close:]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(result))
     metadata = post.getMetadata(lang)
-    metadata.pop("zenodo", None)
-    params = dict(metadata.get("params") or {})
-    params["zenodo"] = block
-    post.addMetadata("params", params, lang)
+    params = metadata.get("params") or {}
+    if isinstance(params, dict):
+        params["zenodo"] = dict(params.get("zenodo") or {})
+        params["zenodo"].update(block)
 
 
 @dataclass
