@@ -1,11 +1,9 @@
 ---
-date: 2026-12-10T18:22:44+02:00
+date: 2026-12-19T18:22:44+02:00
 title: "Blog Beiträge bei Zenodo"
 params:
-  cite: true
   wikidata:
     - https://www.wikidata.org/wiki/Q96473517
-draft: true
 tags:
   - Blog
   - Archive
