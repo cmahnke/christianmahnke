@@ -4,7 +4,7 @@
     {{- $doi = . -}}
 {{- end -}}
 {{- with $doi -}}
-  {{- if partialCached "doi-published.html" . -}}
+  {{- if partialCached "doi-published.html" . . -}}
     {{- /* The badge image and its footnote call occupy ONE .zenodo-badge
          block, so pagination cannot fragment them onto separate lines:
          the marker paints as the same item as the image. The footnote

@@ -21,7 +21,7 @@
       {{- $show := true -}}
       {{- if $strict -}}
         {{- with .Params.zenodo.doi -}}
-          {{- if not (partialCached "doi-published.html" .) -}}{{- $show = false -}}{{- end -}}
+          {{- if not (partialCached "doi-published.html" . .) -}}{{- $show = false -}}{{- end -}}
         {{- else -}}
           {{- $show = false -}}
         {{- end -}}
@@ -29,7 +29,7 @@
         {{- /* Pages with a DOI that does not resolve are hidden entirely;
              pages without a DOI keep the PDF-level behavior below. */ -}}
         {{- with .Params.zenodo.doi -}}
-          {{- if not (partialCached "doi-published.html" .) -}}{{- $show = false -}}{{- end -}}
+          {{- if not (partialCached "doi-published.html" . .) -}}{{- $show = false -}}{{- end -}}
         {{- end -}}
       {{- end -}}
       {{- if $show -}}

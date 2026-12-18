@@ -37,7 +37,7 @@
         </div>
       {{- end -}}
       {{- with .Params.zenodo.doi -}}
-        {{- if partialCached "doi-published.html" . -}}
+        {{- if partialCached "doi-published.html" . . -}}
           <div class="doi-reference">
             {{- partial "doi.html" (dict "doi" . "labelKey" "zenodoDoiPrefix") -}}
           </div>

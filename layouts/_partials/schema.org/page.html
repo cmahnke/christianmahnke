@@ -69,6 +69,12 @@
     {{- $schemaOrg = $schemaOrg | merge (dict "mentions" .) -}}
   {{- end -}}
 
+  {{- with .Params.zenodo.doi -}}
+    {{- if partialCached "doi-published.html" . . -}}
+      {{- $schemaOrg = $schemaOrg | merge (dict "sameAs" (slice (printf "https://doi.org/%s" .))) -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- if $graphMode -}}
     {{- if $hasLinkedArt -}}
       {{- with ($page.OutputFormats.Get "html").Permalink -}}
