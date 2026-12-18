@@ -1,3 +1,5 @@
+@use "icons" as *;
+
 .post {
   .zenodo-badge {
     text-align: end;
@@ -7,6 +9,87 @@
       &:after {
         content: '' !important;
       }
+    }
+  }
+}
+
+.zenodo-list {
+  .exists-link {
+    font-size: 1em;
+    font-weight: inherit;
+
+    &::before,
+    &::after {
+      content: "" !important;
+    }
+  }
+
+  a.exists-link.pdf {
+    display: inline;
+  }
+
+  a.exists-link.pdf::before {
+    content: url($pdf-dark) !important;
+    display: inline-block;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.15em;
+    margin-right: 0.4em !important;
+  }
+
+  a.doi-link {
+    white-space: nowrap;
+  }
+
+  a.doi-link::before {
+    content: url($zenodo-dark) !important;
+    display: inline-block;
+    height: 1.2em;
+    width: 1.55em;
+    vertical-align: -0.15em;
+    margin-right: 0.3em !important;
+  }
+
+  a.doi-link::after {
+    content: "" !important;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1em;
+    margin-bottom: 1rem;
+  }
+
+  .zenodo-links {
+    flex-basis: 100%;
+    margin-left: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    column-gap: 0.8em;
+  }
+
+  @media (max-width: 35em) {
+    li {
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+
+    a.exists-link.pdf {
+      flex-basis: 100%;
+      text-align: right;
+    }
+
+    .doi-prefix {
+      display: none;
+    }
+
+    .zenodo-links {
+      flex-wrap: wrap;
+      row-gap: 0.25em;
+      margin-top: 0.25em;
     }
   }
 }

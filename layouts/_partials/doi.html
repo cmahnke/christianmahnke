@@ -1,10 +1,16 @@
 {{- $doi := . -}}
 {{- $labelKey := "doiPrefix" -}}
+{{- $label := "" -}}
 {{- if reflect.IsMap . -}}
   {{- $doi = .doi -}}
   {{- with .labelKey -}}
     {{- $labelKey = . -}}
   {{- end -}}
+  {{- with .label -}}
+    {{- /* Optional label override (e.g. the compact "DOI" in zenodo-list);
+           wins over labelKey when set */ -}}
+    {{- $label = . -}}
+  {{- end -}}
 {{- end -}}
 {{- $doiPrefix := "https://doi.org/" -}}
-<span class="doi-prefix">{{ i18n $labelKey }}: </span><a href="{{ $doiPrefix }}{{ $doi }}" title="{{ i18n "doiLink" }}" class="doi-link">{{ $doi }}</a>
+<span class="doi-prefix">{{ with $label }}{{ . }}{{ else }}{{ i18n $labelKey }}{{ end }}: </span><a href="{{ $doiPrefix }}{{ $doi }}" title="{{ i18n "doiLink" }}" class="doi-link">{{ $doi }}</a>

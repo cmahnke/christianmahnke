@@ -39,12 +39,15 @@
         {{- $pdfUrls := slice $articlePdf $slugPdf | uniq -}}
         <li>
           <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-          {{- if not $strict -}}
-            {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink") "class" "pdf") -}}
-          {{- end -}}
-          {{- with .Params.zenodo.doi -}}
-            {{- partial "doi.html" (dict "doi" . "labelKey" "zenodoDoiPrefix") -}}
-          {{- end -}}
+          <span class="zenodo-links">
+            {{- if not $strict -}}
+              {{- partial "shortcodes/exists-link.html" (dict "context" . "url" $articlePdf "urls" $pdfUrls "label" (i18n "zenodoPdfLink") "class" "pdf") -}}
+            {{- end -}}
+            {{- with .Params.zenodo.doi -}}
+              {{- /* Compact label: the zenodo icon already marks the link */ -}}
+              {{- partial "doi.html" (dict "doi" . "label" "DOI") -}}
+            {{- end -}}
+          </span>
         </li>
       {{- end -}}
     {{- end -}}
