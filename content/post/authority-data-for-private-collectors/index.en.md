@@ -15,6 +15,8 @@ params:
     - https://www.wikidata.org/wiki/Q11203476
     - https://www.wikidata.org/wiki/Q77446257
     - https://www.wikidata.org/wiki/Q27302
+    - https://www.wikidata.org/wiki/Q768717
+    - https://www.wikidata.org/wiki/Q9388534
 tags:
   - CulturalPolicy
   - Metadata
