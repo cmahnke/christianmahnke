@@ -14,6 +14,7 @@ params:
     - https://www.wikidata.org/wiki/Q1404526
     - https://www.wikidata.org/wiki/Q77446257
     - https://www.wikidata.org/wiki/Q768717
+    - https://www.wikidata.org/wiki/Q1093434
 tags:
   - CulturalPolicy
   - Archive

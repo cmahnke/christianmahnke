@@ -26,6 +26,7 @@ params:
     - https://www.wikidata.org/wiki/Q621630
     - https://www.wikidata.org/wiki/Q12498524
     - https://www.wikidata.org/wiki/Q127524766
+    - https://www.wikidata.org/wiki/Q109302883
 lastmod: 2025-04-02T00:00:00+02:00
 ---
 
