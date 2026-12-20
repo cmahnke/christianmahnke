@@ -8,6 +8,7 @@ tags:
   - Blog
   - Archive
   - Zenodo
+  - Printing
 ---
 
 Selected blog posts are now also being published on Zenodo...
