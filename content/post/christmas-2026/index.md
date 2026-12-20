@@ -10,7 +10,6 @@ params:
   wikidata:
     - https://www.wikidata.org/wiki/Q191529
     - https://www.wikidata.org/wiki/Q622508
-draft: true
 tags:
 - DIY
 - Christmas
@@ -21,7 +20,7 @@ Frohe Weihnachten an alle Leser, dieses Jahr wieder gibt es ein Geschenk...
 
 Schon fast eine Tradition: Die [Bastelanleitung](./instructions-2026.pdf) für die Weihnachtskarten.
 
-{{< figure src="card-2023.jpg" alt="Weihnachtskarte" caption="Fertige Weihnachtskarte" class="christmas-card" >}}
+{{< figure src="card-2026.jpg" alt="Weihnachtskarte" caption="Fertige Weihnachtskarte" class="christmas-card" >}}
 
 Die benutzten Tapeten sind von [Zeitzeug](http://zeitzeug.de/) in Göttingen und auch bei [Vorsatzpapier](https://vorsatzpapier.projektemacher.org/post/tapete-18/) ([zweite Tapete](https://vorsatzpapier.projektemacher.org/post/tapete-19/)) hochauflösend abgebildet.
 
