@@ -8,7 +8,7 @@ tags:
   - Projektemacher.org
 ---
 
-As 2026 draws to a close, here is the annual review for Projektemacher.org. Around XXX articles were published over the course of the year.
+As 2026 draws to a close, here is the annual review for Projektemacher.org. More then 130 articles were published over the course of the year.
 <!--more-->
 Some of the highlights are:
 * [Never Built Göttingen in 3D](/en/post/never-built-goettingen-3d/)
@@ -23,8 +23,8 @@ Some of the highlights are:
 
 * [ChristianMahnke.de](https://christianmahnke.de/)
   * Art articles now contain [LinkedArt](https://linked.art/) metadata
-  * [SPARQL Query](/post/blog-sparql/)
-  * The [Art Collection](/en/art-collection/)
+  * [SPARQL Query](https://christianmahnke.de/en/post/blog-sparql/)
+  * The [Art Collection](https://christianmahnke.de/en/art-collection/)
   * The search function now supports [WebMCP](https://webmachinelearning.github.io/webmcp/)
 * [Backsteinexpressionismus](https://backsteinexpressionismus.projektemacher.org/)
   * [English translation](https://backsteinexpressionismus.projektemacher.org/en/) available
@@ -35,10 +35,15 @@ Some of the highlights are:
 * [Kinderbücher](https://kinderbücher.projektemacher.org/)
   * [Timeline](https://xn--kinderbcher-zhb.projektemacher.org/timeline/) added
   * The books now have tables of contents
+  * Experimental support for displaying sheet music ([Vieilles Chansons et rondes](https://xn--kinderbcher-zhb.projektemacher.org/post/vieilles-chansons-et-rondes/))
 * [Projektemacher](http://projektemacher.org/en/)
   * The search function now supports [WebMCP](https://webmachinelearning.github.io/webmcp/)
 * [Ric - An unknown artist](https://ric-unknownartist.projektemacher.org/)
   * Now has a search
+* [Vorsatzpapier](https://vorsatzpapier.projektemacher.org/)
+  * Content-based keywords
+* [Schriftmuster](https://schriftmuster.projektemacher.org/)
+  * Content-based keywords
 
 ## Miscellaneous
 * The first [book](https://christianmahnke.de/post/coat-hangers-book/) has been published.

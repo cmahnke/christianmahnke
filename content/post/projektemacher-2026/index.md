@@ -8,7 +8,7 @@ tags:
   - Projektemacher.org
 ---
 
-Da sich das Jahr 2026 dem Ende zuneigt, folgt hier der Jahresrückblick für Projektemacher.org. Im Laufe des Jahres wurden rund XXX Artikel veröffentlicht.
+Da sich das Jahr 2026 dem Ende zuneigt, folgt hier der Jahresrückblick für Projektemacher.org. Im Laufe des Jahres wurden über 130 Artikel veröffentlicht.
 <!--more-->
 Einige der Höhepunkte sind:
 * [Never Built Göttingen in 3D](/post/never-built-goettingen-3d/)
@@ -23,8 +23,8 @@ Einige der Höhepunkte sind:
 
 * [ChristianMahnke.de](https://christianmahnke.de/)
   * Kunstartikel enthalten nun [LinkedArt](https://linked.art/)-Metadaten
-  * [SPARQL Abfragen](/post/blog-sparql/)
-  * Die [Kunstsammlung](/art-collection/)
+  * [SPARQL Abfragen](https://christianmahnke.de/post/blog-sparql/)
+  * Die [Kunstsammlung](https://christianmahnke.de/art-collection/)
   * Die Suche unterstützt nun [WebMCP](https://webmachinelearning.github.io/webmcp/)
 * [Backsteinexpressionismus](https://backsteinexpressionismus.projektemacher.org/)
   * [Englische Übersetzung](https://backsteinexpressionismus.projektemacher.org/en/) verfügbar
@@ -35,10 +35,15 @@ Einige der Höhepunkte sind:
 * [Kinderbücher](https://kinderbücher.projektemacher.org/)
   * [Zeitstrahl](https://xn--kinderbcher-zhb.projektemacher.org/timeline/) hinzugefügt
   * Die Bücher haben nun Inhaltsverzeichnisse
+  * Experimentelle Unterstützung für die Anzeige von Noten ([Vieilles Chansons et rondes](https://xn--kinderbcher-zhb.projektemacher.org/post/vieilles-chansons-et-rondes/))
 * [Projektemacher](https://projektemacher.org/)
   * Die Suche unterstützt nun [WebMCP](https://webmachinelearning.github.io/webmcp/)
 * [Ric - An unknown artist](https://ric-unknownartist.projektemacher.org/)
-  * Nun mit Suche
+  * Nun auch mit Suche
+* [Vorsatzpapier](https://vorsatzpapier.projektemacher.org/)
+  * Inhaltsbasierte Schlagworte
+* [Schriftmuster](https://schriftmuster.projektemacher.org/)
+  * Inhaltsbasierte Schlagworte
 
 ## Verschiedenes
 * Das erste [Buch](https://christianmahnke.de/post/coat-hangers-book/) ist erschienen.
