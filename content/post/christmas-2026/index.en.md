@@ -15,7 +15,7 @@ tags:
 - Christmas
 ---
 
-Merry Christmas to all readers, this year again there is a present...
+Merry Christmas to all our readers – as is now tradition, here’s another card...
 <!--more-->
 
 Almost a tradition: the [crafting instructions](./instructions-2026.pdf) for the Christmas cards.

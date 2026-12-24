@@ -15,7 +15,7 @@ tags:
 - Christmas
 ---
 
-Frohe Weihnachten an alle Leser, dieses Jahr wieder gibt es ein Geschenk...
+Frohe Weihnachten an alle Leser, wie es bereits Tradition ist, gibt es wieder eine Karte...
 <!--more-->
 
 Schon fast eine Tradition: Die [Bastelanleitung](./instructions-2026.pdf) für die Weihnachtskarten.

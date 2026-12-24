@@ -7,7 +7,7 @@ params:
   preview:
     image: card-2025.jpg
     hide: true
-  wikidata: 
+  wikidata:
     - https://www.wikidata.org/wiki/Q1715
     - https://www.wikidata.org/wiki/Q191529
     - https://www.wikidata.org/wiki/Q622508
@@ -16,7 +16,7 @@ tags:
 - Christmas
 ---
 
-Frohe Weihnachten an alle Leser, dieses Jahr wieder gibt es ein Geschenk...
+Frohe Weihnachten an alle Leser, dieses Jahr gibt es wieder ein Geschenk...
 <!--more-->
 
 Schon fast eine Tradition: Die [Bastelanleitung](./instructions-2025.pdf) für die Weihnachtskarten.
