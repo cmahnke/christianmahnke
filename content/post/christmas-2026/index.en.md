@@ -22,7 +22,7 @@ Almost a tradition: the [crafting instructions](./instructions-2026.pdf) for the
 
 {{< figure src="card-2026.jpg" alt="Christmas card" caption="Finished Christmas card" class="christmas-card" >}}
 
-The wallpaper used is from [Zeitzeug](http://zeitzeug.de/) in Göttingen and also shown in high resolution at [Vorsatzpapier](https://vorsatzpapier.projektemacher.org/post/tapete-18/) ([second wallpaper](https://vorsatzpapier.projektemacher.org/post/tapete-19/)).
+The wallpaper used is from [Zeitzeug](http://zeitzeug.de/) in Göttingen and also shown in high resolution at [Vorsatzpapier](https://vorsatzpapier.projektemacher.org/post/tapete-51/).
 
 ## Preview
 
