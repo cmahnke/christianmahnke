@@ -32,6 +32,83 @@ lastmod: 2026-12-28T00:00:00+02:00
 Ein Ergebnis meiner Arbeit mit HDR-Inhalten im Browser ist ein NPM-Modul, das auch zur Erstellung der Beiträge in diesem Blog verwendet wurde.
 In diesem Beitrag werden die letzten Änderungen zusammengefasst. Bei neuen Versionen wird er aktualisiert.
 
+
+## Version 0.6.0
+
+### Einleitung
+
+In dieser Version wird der mitgelieferte benutzerdefinierte Three.js-Renderer zugunsten des standardmäßigen `WebGPURenderer` (der seit Three.js r180 HDR-Canvases nativ unterstützt) entfernt, die UltraHDR-Decodierung um eine direkte Steuerung der Gain-Map-Gewichtung erweitert und eine WebGPU-HDR-Fähigkeitsprüfung hinzugefügt, sodass Browser ohne funktionierenden Extended-Tone-Mapping-Canvas weiterhin eine saubere SDR-Darstellung anstelle einer beschnittenen Überblendung liefern. **In dieser Version wird die exportierte API entfernt** (`hdr-canvas/three/*`) – siehe "Migration" weiter unten.
+
+### Wesentliche Änderungen
+
+- Die gebündelte Three.js-Integration wurde entfernt (Verzeichnis `three/`, Paketexport `./three/*`):
+  - `HDRWebGPURenderer.js` und `HDRWebGPUBackend.js` sind nicht mehr vorhanden; verwenden Sie stattdessen den Standard-`WebGPURenderer` mit `outputType: THREE.HalfFloatType` (siehe Abschnitt "Migration").
+  - Die Hilfsfunktion `WebGPU.isAvailable()` (`three/WebGPU.js`) wurde entfernt; prüfen Sie stattdessen `navigator.gpu` / `checkWebGPUHDRCanvas()`.
+  - Keine weiteren exportierten APIs wurden entfernt oder geändert.
+
+### Migration: benutzerdefinierter Three.js-Renderer → Standard-Renderer mit HDR
+
+Seit three.js r180 liefert ein einfacher `WebGPURenderer` mit `outputType: THREE.HalfFloatType` bereits eine HDR-Canvas-Oberfläche (`rgba16float` mit erweitertem Tone-Mapping). Der mitgelieferte benutzerdefinierte Renderer wird daher für HDR mit erweiterter Helligkeit auf sRGB-Primärfarben nicht mehr benötigt.
+
+Vorher (0.4.0 / 0.5.0):
+
+```javascript
+import HDRWebGPURenderer from "hdr-canvas/three/HDRWebGPURenderer.js";
+
+renderer = new HDRWebGPURenderer({ canvas: canvas, antialias: true });
+```
+
+Nachher (0.6.0, three.js >= r180):
+
+```javascript
+import * as THREE from "three/src/Three.js";
+import WebGPURenderer from "three/src/renderers/webgpu/WebGPURenderer.js";
+
+renderer = new WebGPURenderer({ canvas: canvas, antialias: true, outputType: THREE.HalfFloatType });
+```
+
+Hinweise:
+
+- Das benutzerdefinierte Backend hat seine Leinwand mit dem Farbraum `rec2100-hlg` (BT.2020-Primärfarben) konfiguriert; der Standard-Renderer verwendet sRGB-Primärfarben mit erweitertem Tone-Mapping. Wenn Sie `rec2100-hlg` benötigen, kopieren Sie `three/HDRWebGPURenderer.js` und `three/HDRWebGPUBackend.js` aus dem Tag `0.5.0` in Ihr Projekt und passen Sie die Importe an – das Standard-three.js bietet keine Möglichkeit, den Farbraum der Leinwand festzulegen oder ein benutzerdefiniertes Backend einzubinden.
+- Das `canvas`-Element benötigt außerdem `dynamic-range-limit: unlimited` im CSS, andernfalls beschneidet der Compositor den erweiterten Bereich wieder auf SDR:
+
+```css
+canvas {
+  dynamic-range-limit: unlimited;
+}
+```
+
+- Den HDR-Pfad sichern, damit Browser ohne funktionierende "Extended Tone Mapping"-Canvas weiterhin die SDR-Darstellung beibehalten, anstatt eine abgeschnittene Überblendung anzuzeigen (Safari ignoriert derzeit das angeforderte `rgba16float`-Format, wenn `toneMapping.mode` auf `extended` gesetzt ist, [WebKit-Fehler 333331](https://bugs.webkit.org/show_bug.cgi?id=333331)):
+
+```javascript
+import { checkHDRCanvas, checkWebGPUHDRCanvas, checkDynamicRangeHigh } from "@projektemacher/hdr-canvas";
+
+if ((await checkWebGPUHDRCanvas()) && (checkHDRCanvas() || checkDynamicRangeHigh())) {
+  renderer = new WebGPURenderer({ canvas: canvas, antialias: true, outputType: THREE.HalfFloatType });
+} else {
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+}
+```
+
+- Die Handhabung von UltraHDR-Texturen bleibt unverändert: Laden Sie entweder Half-Float-Texturen hoch (`texture.type = THREE.HalfFloatType`) oder dekodieren Sie Gain-Maps manuell mit `loadUltraHDRImage()` / `loadUltraHDRImageFromBytes()` und geben Sie das Ergebnis als Half-Float-`DataTexture` weiter (ein vollständiges Beispiel finden Sie unter `tests/site/assets/ts/ultrahdr-texture.ts` im Repository).
+
+### Key Changes & New Features
+
+- Steuerung der Gewichtungswerte für die Gain-Map bei der UltraHDR-Decodierung
+  - Neues `UltraHDROptions.weight`: Der Verstärkungsexponent wird nach der Formel `gainFactor = 2^(logBoost * weight)` angewendet. Bei `0` bleibt die SDR-Basis unverändert, bei `1` wird die vollständig kodierte Gain-Map angewendet, Werte über `1` verstärken die Gain-Map (Helligkeitsspitzen überschreiten den kodierten maximalen Boost, Pixel mit minimalem Boost bleiben auf SDR-Niveau). Wenn gesetzt, hat `weight` Vorrang vor `headroom`; ist es nicht gesetzt, bleibt das Verhalten unverändert.
+- Neue Probe `checkWebGPUHDRCanvas()`
+  - Konfiguriert eine temporäre WebGPU-Canvas mit `rgba16float` + erweitertem Tone-Mapping und liest die effektive Konfiguration zurück, sodass Browser, die das Format stillschweigend herabstufen (Safari, [WebKit-Fehler 333331](https://bugs.webkit.org/show_bug.cgi?id=333331)), korrekt als nicht fähig gemeldet werden, anstatt eine beschnittene SDR-Mischung darzustellen. Wird zusammen mit den anderen `check*`-Hilfsfunktionen aus dem Paketeinstiegspunkt exportiert.
+- Demo-Website und Beispiele
+  - Das Three.js-Modell ersetzt nun nur noch seine Basisfarbtextur durch die gain-dekodierte HDR-Version, wenn die Sonde darüberfährt; andernfalls bleibt die ursprüngliche SDR-Textur erhalten und der Boost-Schieberegler wird mit einem erklärenden Hinweis deaktiviert. Alle HDR-Canvases tragen die Eigenschaft `dynamic-range-limit: unlimited`.
+  - Neuer "Gain-Map"-Boost-Schieberegler (mit Reset-Funktion) unterhalb des Modells; er dekodiert die Modelltextur und die "Breakdown"-UltraHDR-Vorschau entsprechend der Schieberegler-Einstellung (entprellt). Die "Breakdown"-Vorschau ist nun ein Float16-Canvas, der demselben Schieberegler folgt und sauber auf SDR zurückfällt, wobei er die volle Breite der anderen Beispielfelder einnimmt. In Safari wird ein Hinweis angezeigt, dass die Unterstützung für `float16`-Canvas hinter einem Feature-Flag (`WebKitExperimentalCanvasPixelFormatEnabled`) liegt, während der WebGPU-Modellpfad davon unberührt bleibt.
+  - `hdr-verify.html` verwendet nun immer den Standard-Renderer (der `rec2100-hlg`-A/B-Schalter wurde mit dem benutzerdefinierten Renderer entfernt).
+- Dokumentation
+  - Die generierte JSDoc-Dokumentation wird nun in ein bereinigtes Zielverzeichnis neu generiert (`npm run jsdoc` löscht zuvor das Ausgabeverzeichnis), sodass entfernte Quelldateien keine verwaisten Seiten mehr hinterlassen.
+- Fehlerbehebungen
+  - `checkFloat16Array()` speichert sein Ergebnis im Cache und gibt bei Nichtunterstützung keine Meldung mehr an die Konsole aus (zuvor wurde bei jedem Test `console.error` wiederholt, z. B. in Safari, wo der `ImageData`-Konstruktor für float16 den Fehler "Illegal constructor" auslöst).
+- Versionssprung von 0.5.0 auf 0.6.0, einschließlich der Synchronisierung von `CITATION.cff` und `codemeta.json` (Veröffentlichungsdatum 28.12.2026).
+
+
 ## Version 0.5.0
 
 ### Einleitung
@@ -150,10 +227,10 @@ Diese Aktualisierungen waren notwendig, um diese Blogbeiträge zu reparieren:
 
 Die Änderungen bei der Initialisierung eines `canvas` für einen Renderer werden in der [Erklärung](https://github.com/ccameron-chromium/webgpu-hdr/blob/main/EXPLAINER.md) beschrieben.
 
-Die wichtigste Änderung ist die Umbenennung von „colorMetadata” in:
+Die wichtigste Änderung ist die Umbenennung von "colorMetadata” in:
 
 ```javascript
-toneMapping: { mode: „extended“ }
+toneMapping: { mode: "extended" }
 ```
 
 ### 0.1.2
@@ -174,15 +251,15 @@ Der Code ist auf [GitHub](https://github.com/cmahnke/hdr-canvas) und [NPM](https
 #### Einleitung
 
 Seit der letzten Veröffentlichung haben sich viele Bereiche der Verarbeitung von HDR-Inhalten im Browser weiterentwickelt.
-Am auffälligsten ist sicherlich die Einführung von „Float16Array” im „ImageData”-Konstruktor:
+Am auffälligsten ist sicherlich die Einführung von "Float16Array” im "ImageData”-Konstruktor:
 
-- Die [WhatWG-Spezifikation](https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedataarray), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/ImageData/ImageData#syntax) und [BCD](https://github.com/mdn/browser-compat-data/issues/27547)) wurden entsprechend aktualisiert. Sie können Ihren eigenen Browser mit `new ImageData(new Float16Array(4), 1, 1, {pixelFormat:„rgba-float16“})` testen.
+- Die [WhatWG-Spezifikation](https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#imagedataarray), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/ImageData/ImageData#syntax) und [BCD](https://github.com/mdn/browser-compat-data/issues/27547)) wurden entsprechend aktualisiert. Sie können Ihren eigenen Browser mit `new ImageData(new Float16Array(4), 1, 1, {pixelFormat:"rgba-float16"})` testen.
   - Noch offen in [Firefox](https://bugzil.la/1958830)
   - In [Safari](https://webkit.org/b/291196) hinter einem Flag versteckt
   - Chromium hat es ab [137](https://source.chromium.org/chromium/chromium/src/+/refs/tags/137.0.7104.0:third_party/blink/renderer/core/html/canvas/image_data.idl) implementiert: \*\*Der Konstruktor `ImageData` akzeptiert nur `Float16Array` anstelle von `Uint16Array`. Dadurch werden ältere Versionen dieses Moduls überflüssig, da sie auf die Chromium-spezifische Lösung ausgerichtet waren.
   - Wenn Safari dies standardmäßig aktiviert, wird es auch in den [Typescript-DOM-Typen](https://github.com/microsoft/TypeScript-DOM-lib-generator/issues/2107) enthalten sein.
 
-Wie [@reitowo](https://github.com/reitowo) bereits angemerkt hat, gab es eine Änderung an der Methode `getContext(„2d“)`. Der Schlüssel `pixelFormat` wurde durch `colorType` ersetzt.
+Wie [@reitowo](https://github.com/reitowo) bereits angemerkt hat, gab es eine Änderung an der Methode `getContext("2d")`. Der Schlüssel `pixelFormat` wurde durch `colorType` ersetzt.
 
 Parallel dazu gab es Änderungen am UltraHDR-Bildformat, insbesondere bei der Kodierung der Metadaten der Gain-Map. Während dies früher in XMP erfolgte, geschieht dies nun gemäß ISO 21496-1. Dies wurde von Google und Apple in neueren Betriebssystemversionen wie Android 15 und iOS 18 übernommen, um eine plattformübergreifende Fragmentierung zu vermeiden. Die [UltraHDR-Bibliothek](https://github.com/google/libultrahdr) wurde bereits so geändert, dass sie [standardmäßig das ISO-Format verwendet](https://github.com/google/libultrahdr/blob/main/docs/building.md).
 

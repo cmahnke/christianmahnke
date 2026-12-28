@@ -17,7 +17,6 @@ Einige der Höhepunkte sind:
 
 ## Neue Seiten
 * [Plastikwarenfabrik](https://plastikwarenfabrik.projektemacher.org/)
-* [Noctual Shadows](https://schatten.yaapb.projektemacher.org/)
 
 ## Neue Funktionen
 

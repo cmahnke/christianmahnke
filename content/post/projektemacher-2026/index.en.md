@@ -17,7 +17,6 @@ Some of the highlights are:
 
 ## New pages
 * [Plastikwarenfabrik](https://plastikwarenfabrik.projektemacher.org/)
-* [Night Shadows](https://schatten.yaapb.projektemacher.org/)
 
 ## New features
 
