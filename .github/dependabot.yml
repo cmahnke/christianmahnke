@@ -35,6 +35,25 @@ updates:
     ignore:
       - dependency-name: "typescript"
         versions: [">=7"]
+      - dependency-name: "sass"
+        versions: [">=2"]
+      - dependency-name: "rollup"
+        versions: [">=5"]
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-mocks:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/Source Files/Mocks/sheet-music/"
+    versioning-strategy: increase
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      - dependency-name: "sass"
+        versions: [">=2"]
     schedule:
       interval: "weekly"
     groups:
