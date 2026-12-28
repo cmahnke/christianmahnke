@@ -35,6 +35,18 @@ body.uranium {
           .post-body {
             font-size: 1.4em;
 
+            /* Cancel base.scss's mobile mix-blend-mode: darken on headings
+               (max-width: 35em): darken(green #96ff00, purple #5107b7) would
+               render the headings near-black. Keep the base mobile underline. */
+            @media (max-width: 35em) {
+              h2,
+              h3,
+              .section-content-title,
+              .update-heading {
+                mix-blend-mode: normal;
+              }
+            }
+
             .gallery {
               background-color: transparent;
               box-shadow: 0 0 2px var(--accents-color);

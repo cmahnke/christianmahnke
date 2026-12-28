@@ -34,6 +34,18 @@ body.night {
           .post-body {
             font-size: 1.4em;
 
+            /* Cancel base.scss's mobile mix-blend-mode: darken on headings
+               (max-width: 35em): darken(white, black) would render the
+               headings black on black. Keep the base mobile underline. */
+            @media (max-width: 35em) {
+              h2,
+              h3,
+              .section-content-title,
+              .update-heading {
+                mix-blend-mode: normal;
+              }
+            }
+
             img {
               background: white;
             }
