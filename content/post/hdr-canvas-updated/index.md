@@ -23,7 +23,7 @@ params:
 tags:
   - JavaScript
   - HDR
-lastmod: 2026-10-13T00:00:00+02:00
+lastmod: 2026-12-28T00:00:00+02:00
 ---
 
 `hdr-canvas` aktualisiert...
@@ -31,6 +31,21 @@ lastmod: 2026-10-13T00:00:00+02:00
 
 Ein Ergebnis meiner Arbeit mit HDR-Inhalten im Browser ist ein NPM-Modul, das auch zur Erstellung der Beiträge in diesem Blog verwendet wurde.
 In diesem Beitrag werden die letzten Änderungen zusammengefasst. Bei neuen Versionen wird er aktualisiert.
+
+## Version 0.5.0
+
+### Einleitung
+
+Diese Version führt die JavaScript-Dekodierung von UltraHDR-Gain-Maps (ISO 21496-1) ein, wodurch HDR-JPEGs mit Werten, die über dem SDR-Weiß liegen, auf der Leinwand und in Three.js-Texturen gerendert werden können, und stellt den empfohlenen Three.js-HDR-Workflow auf den Standard-Renderer um. Es wurden keine exportierten APIs entfernt.
+
+### Wichtige Änderungen und neue Funktionen
+
+- Neues Laden von UltraHDR-Bildern (`src/ultrahdr.ts`)
+  - `loadUltraHDRImage(url, options)` und `loadUltraHDRImageFromBytes(bytes, options)` dekodieren ein UltraHDR-JPEG und wenden dessen Gain-Map in JavaScript an, wobei ein `Float16Image` mit Werten über `1,0` als HDR-Headroom zurückgegeben wird. `loadUltraHDRImageFromBytes()` akzeptiert Rohdaten in Byte-Form, z. B. eine aus einem GLB-Container extrahierte Textur.
+  - `initUltraHDRCanvas(canvas, colourSpace)` / `getUltraHDROptions(colourSpace)` erstellen die entsprechende `float16`-Leinwand mit erweitertem Tonwert-Mapping, und `setUltraHDRJpegDecoder(decoder)` installiert einen benutzerdefinierten JPEG-Decoder außerhalb von Browsern (z. B. für Node-Tests).
+  - Metadaten zur Gain-Map werden aus ISO 21496-1-APP2-Segmenten gelesen und, als Fallback, aus Adobe-/Android-`hdrgm:`-XMP-Metadaten (APP1). Einfache JPEGs ohne Metadaten zur Gain-Map werden abgelehnt (`undefined`) – verwenden Sie hierfür `Float16Image.loadSDRImageData()`.
+  - Optionen: `headroom` interpoliert die angewendete Verstärkung (Standard: volle Verstärkung) und `colourSpace` wählt die Ausgabekodierung aus – `srgb` (Standard, `display-p3` in Safari), `display-p3`, `rec2100-hlg` / `rec2100-pq` (BT.2100, 203 Nits SDR-Referenzweiß) oder `linear-srgb` für Three.js-Texturdaten.
+- Three.js HDR
 
 ## Version 0.4.0
 
