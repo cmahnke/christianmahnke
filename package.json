@@ -6,7 +6,7 @@
     "@projektemacher/vivliostyle-batch-cli": "^0.3.13",
     "aos": "^2.3.4",
     "bootstrap": "^5.3.9",
-    "chroma-js": "^3.3.0",
+    "chroma-js": "^3.3.1",
     "d3": "^7.9.2",
     "d3-chord": "^3.0.2",
     "d3-shape": "^3.2.1",
